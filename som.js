@@ -37,29 +37,40 @@
   const urlEfeito = arquivo => new URL(`som/efeitos/${arquivo}.${EXT}`, RAIZ).href;
   const ARQUIVOS = [...new Set(Object.values(VARIANTES).flat())];
 
-  // Efeitos sem atraso: os arquivos são baixados uma vez (pequenos, ~0,5 MB no total),
-  // decodificados no primeiro clique (Web Audio) e tocados direto da memória.
-  let ctx = null, decodificando = null;
-  const brutos = {}, buffers = {};
-  const baixar = () => Promise.all(ARQUIVOS.map(a => fetch(urlEfeito(a)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) brutos[a] = b; }).catch(() => {})));
-  const baixados = (window.requestIdleCallback ? new Promise(res => requestIdleCallback(res, { timeout: 2500 })) : Promise.resolve()).then(baixar);
+  // Efeitos sem atraso: os arquivos (~0,5 MB no total) são baixados e decodificados
+  // assim que a página abre (Web Audio). O navegador só solta o som depois do
+  // primeiro clique, mas aí o efeito já está pronto na memória.
+  let ctx = null;
+  const buffers = {};
   function contexto() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
-      ctx = new C();
+      try { ctx = new C(); } catch { return null; }
     }
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
   }
-  function decodificar() {
-    if (decodificando) return decodificando;
-    const c = contexto();
-    if (!c) return Promise.resolve();
-    decodificando = baixados.then(() => Promise.all(Object.entries(brutos).map(([a, b]) =>
-      new Promise(res => c.decodeAudioData(b.slice(0), buf => { buffers[a] = buf; res(); }, () => res())))));
-    return decodificando;
+  function decodificarUm(c, bytes) {
+    return new Promise(res => {
+      try {
+        const p = c.decodeAudioData(bytes, res, () => res(null));
+        if (p && p.then) p.then(res, () => res(null));
+      } catch { res(null); }
+    });
   }
+  const efeitosProntos = (async () => {
+    const c = contexto();
+    if (!c) return;
+    await Promise.all(ARQUIVOS.map(async a => {
+      try {
+        const r = await fetch(urlEfeito(a));
+        if (!r.ok) return;
+        const buf = await decodificarUm(c, await r.arrayBuffer());
+        if (buf) buffers[a] = buf;
+      } catch {}
+    }));
+  })();
   const ultimo = {};
   function tocar(nome, volume = 1) {
     const lista = VARIANTES[nome];
@@ -77,9 +88,15 @@
       fonte.start();
       return;
     }
-    // ainda decodificando (só no primeiríssimo clique): toca pelo jeito simples
-    try { const a = new Audio(urlEfeito(arquivo)); a.volume = v; a.play().catch(() => {}); } catch {}
-    decodificar();
+    // efeito ainda chegando (conexão lenta): toca assim que estiver pronto
+    efeitosProntos.then(() => {
+      const b = buffers[arquivo], cc = contexto();
+      if (!b || !cc) return;
+      const fonte = cc.createBufferSource(), ganho = cc.createGain();
+      fonte.buffer = b; ganho.gain.value = v;
+      fonte.connect(ganho).connect(cc.destination);
+      fonte.start();
+    });
   }
 
   // clique: som do elemento (data-som) ou um toque discreto em botões e links
@@ -103,80 +120,127 @@
     }
   }
 
-  /* ---------- música ---------- */
-  let musica = null, faixa = null, nomeFaixa = "", liberado = false, fade = 0, semMusica = false;
-  function pagina() {
-    let p = decodeURIComponent(location.pathname);
+  /* ---------- música ----------
+     Mesma faixa de uma página para outra: continua do ponto em que estava
+     (contando o tempo que a página levou para abrir). O navegador costuma deixar
+     tocar sozinho depois que a pessoa já clicou no site; se não deixar, toca no
+     primeiro clique.
+     Faixa diferente: ao clicar num link do site, a música atual some em ~0,6 s
+     antes de trocar de página, e a nova entra subindo devagar. */
+  let cfg = null, musica = null, faixa = null, nomeFaixa = "", fade = 0, semMusica = false, saindo = false;
+  const chavePagina = url => {
+    let p = decodeURIComponent(url.pathname);
     const r = decodeURIComponent(RAIZ.pathname);
-    p = p.startsWith(r) ? p.slice(r.length) : p.split("/").pop();
+    if (!p.startsWith(r)) return null;
+    p = p.slice(r.length);
     if (p === "" || p.endsWith("/")) p += "index.html";
     return p;
+  };
+  const pagina = () => chavePagina(location) || location.pathname.split("/").pop();
+  // arquivo de música de uma página: própria > clima > clima padrão; "nenhuma" = silêncio
+  function faixaDe(p) {
+    if (!cfg || !p) return { arquivo: null };
+    const propria = cfg.paginas?.[p];
+    if (propria === "nenhuma") return { arquivo: null, silencio: true };
+    const clima = cfg.clima_das_paginas?.[p] || cfg.clima_padrao;
+    const arquivo = propria || (clima && cfg.climas?.[clima]) || null;
+    return { arquivo, clima: propria ? null : clima };
   }
-  async function escolherFaixa() {
-    try {
-      const r = await fetch(new URL("som/musicas.json", RAIZ).href, { cache: "no-cache" });
-      if (!r.ok) return null;
-      const cfg = await r.json();
-      const p = pagina();
-      const propria = cfg.paginas?.[p];
-      // "nenhuma": página fica em silêncio de propósito (não usa o clima)
-      if (propria === "nenhuma") { semMusica = true; return null; }
-      const clima = cfg.clima_das_paginas?.[p] || cfg.clima_padrao;
-      const arquivo = propria || (clima && cfg.climas?.[clima]);
-      if (!arquivo) return null;
-      nomeFaixa = propria ? arquivo : `${arquivo} (clima ${clima})`;
-      return new URL(`som/musica/${arquivo}`, RAIZ).href;
-    } catch { return null; }
-  }
+  const urlMusica = arquivo => new URL(`som/musica/${arquivo}`, RAIZ).href;
+  const cfgPronta = fetch(new URL("som/musicas.json", RAIZ).href, { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : null)).catch(() => null)
+    .then(c => {
+      cfg = c;
+      const f = faixaDe(pagina());
+      semMusica = !!f.silencio;
+      if (f.arquivo) { faixa = urlMusica(f.arquivo); nomeFaixa = f.clima ? `${f.arquivo} (clima ${f.clima})` : f.arquivo; }
+    });
+
   const alvoVolume = () => (prefs.mudo ? 0 : prefs.musica);
-  function aplicarVolume(suave) {
+  function rampa(fim, dur, depois) {
     if (!musica) return;
     cancelAnimationFrame(fade);
-    const fim = alvoVolume();
-    if (!suave) { musica.volume = fim; return; }
-    const ini = musica.volume, t0 = performance.now(), dur = 1800;
+    const ini = musica.volume, t0 = performance.now();
+    if (dur <= 0) { musica.volume = fim; depois?.(); return; }
     const passo = t => {
       const k = Math.min(1, (t - t0) / dur);
-      musica.volume = ini + (fim - ini) * k;
-      if (k < 1) fade = requestAnimationFrame(passo);
+      musica.volume = Math.max(0, Math.min(1, ini + (fim - ini) * k));
+      if (k < 1) fade = requestAnimationFrame(passo); else depois?.();
     };
     fade = requestAnimationFrame(passo);
   }
+  const aplicarVolume = suave => rampa(alvoVolume(), suave ? 1600 : 0);
   function guardarPosicao() {
-    if (!musica || !faixa) return;
-    try { sessionStorage.setItem(CHAVE_POS, JSON.stringify({ faixa, t: musica.currentTime })); } catch {}
+    if (!musica || !faixa || musica.paused) return;
+    try { sessionStorage.setItem(CHAVE_POS, JSON.stringify({ faixa, t: musica.currentTime, em: Date.now() })); } catch {}
   }
-  function iniciarMusica() {
+  function prepararMusica() {
     if (!faixa || musica || prefs.musica <= 0) return;
-    musica = new Audio(faixa);
+    musica = new Audio();
     musica.loop = true;
-    musica.volume = 0;
     musica.preload = "auto";
+    musica.volume = 0;
+    let continua = false;
     try {
       const pos = JSON.parse(sessionStorage.getItem(CHAVE_POS) || "null");
-      if (pos && pos.faixa === faixa && pos.t > 0) musica.currentTime = pos.t;
+      if (pos && pos.faixa === faixa && pos.t >= 0) {
+        continua = true;
+        // posição de quando a página anterior saiu + o tempo que esta levou para abrir
+        const alvo = pos.t + Math.max(0, (Date.now() - (pos.em || Date.now())) / 1000);
+        musica.addEventListener("loadedmetadata", () => {
+          const d = musica.duration;
+          try { musica.currentTime = Number.isFinite(d) && d > 0 ? alvo % d : alvo; } catch {}
+        }, { once: true });
+      }
     } catch {}
+    musica.dataset.continua = continua ? "1" : "";
     musica.addEventListener("error", () => { nomeFaixa = "não achei o arquivo da música"; musica = null; desenharPainel(); }, { once: true });
-    tocarMusica();
+    musica.src = faixa;
   }
   function tocarMusica() {
-    if (!musica || document.hidden || prefs.mudo || prefs.musica <= 0) return;
-    musica.play().then(() => aplicarVolume(true)).catch(() => {});
+    if (!musica || saindo || document.hidden || prefs.mudo || prefs.musica <= 0) return Promise.resolve(false);
+    if (!musica.paused) return Promise.resolve(true);   // já tocando: não mexe na subida de volume
+    return musica.play().then(() => {
+      // mesma faixa da página anterior: volta rápido; faixa nova: entra devagar
+      rampa(alvoVolume(), musica.dataset.continua ? 450 : 1800);
+      return true;
+    }).catch(() => false);
   }
+  // tenta tocar já (vale quando a pessoa já clicou no site antes); senão espera um clique
   function liberar() {
-    if (liberado) return;
-    liberado = true;
-    decodificar();
-    iniciarMusica();
+    contexto();
+    cfgPronta.then(() => { prepararMusica(); tocarMusica(); });
   }
-  addEventListener("pointerdown", liberar, { once: true, capture: true });
-  addEventListener("keydown", liberar, { once: true, capture: true });
+  addEventListener("pointerdown", liberar, { capture: true });
+  addEventListener("keydown", liberar, { capture: true });
+  cfgPronta.then(() => { prepararMusica(); tocarMusica(); if (typeof desenharPainel === "function") desenharPainel(); });
+
+  // sair por um link do site: se a próxima página tem outra música, some antes de ir
+  addEventListener("click", ev => {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const a = ev.target.closest?.("a[href]");
+    if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    let url;
+    try { url = new URL(a.href, location.href); } catch { return; }
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+    guardarPosicao();
+    if (!musica || musica.paused || musica.volume <= 0.01) return;
+    const proxima = faixaDe(chavePagina(url)).arquivo;
+    if (proxima && urlMusica(proxima) === faixa) return;   // mesma música: segue direto
+    ev.preventDefault();
+    saindo = true;
+    try { sessionStorage.removeItem(CHAVE_POS); } catch {}
+    rampa(0, 550, () => { location.href = url.href; });
+    setTimeout(() => { location.href = url.href; }, 900);   // garantia
+  });
+
   document.addEventListener("visibilitychange", () => {
     if (!musica) return;
     if (document.hidden) { guardarPosicao(); musica.pause(); } else tocarMusica();
   });
   addEventListener("pagehide", guardarPosicao);
-  setInterval(guardarPosicao, 5000);
+  addEventListener("pageshow", ev => { if (ev.persisted) { saindo = false; tocarMusica(); } });
+  setInterval(guardarPosicao, 1000);
 
   /* ---------- painel ---------- */
   const css = document.createElement("style");
@@ -222,12 +286,12 @@
     document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !painel.hidden) { painel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); } });
     painel.querySelectorAll("input[type=range]").forEach(r => r.addEventListener("input", () => {
       prefs[r.dataset.k] = Number(r.value) / 100; salvar(); desenharPainel();
-      if (r.dataset.k === "musica") { if (!musica && liberado) iniciarMusica(); else { aplicarVolume(false); tocarMusica(); } }
+      if (r.dataset.k === "musica") { if (!musica) prepararMusica(); aplicarVolume(false); tocarMusica(); }
     }));
     painel.querySelectorAll("input[type=range]").forEach(r => r.addEventListener("change", () => { if (r.dataset.k === "efeitos") tocar("moedas"); }));
     painel.querySelector("[data-k=mudo]").addEventListener("change", e => {
       prefs.mudo = e.target.checked; salvar(); desenharPainel();
-      if (musica) { if (prefs.mudo) musica.pause(); else { aplicarVolume(false); tocarMusica(); } }
+      if (prefs.mudo) musica?.pause(); else { if (!musica) prepararMusica(); aplicarVolume(false); tocarMusica(); }
     });
     desenharPainel();
   }
@@ -243,13 +307,12 @@
       : semMusica ? "Esta página fica sem música, só efeitos." : "Esta página ainda não tem música.";
   }
 
-  const pronto = async () => {
-    montar();
-    faixa = await escolherFaixa();
-    desenharPainel();
-    if (liberado) iniciarMusica();
-  };
+  const pronto = () => { montar(); cfgPronta.then(desenharPainel); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pronto); else pronto();
 
-  window.Som = { tocar, prefs, pagina };
+  // estado(): só leitura, para conferir o que está tocando (console: Som.estado())
+  const estado = () => ({ pagina: pagina(), faixa: nomeFaixa || null, tocando: !!musica && !musica.paused,
+    tempo: musica ? Math.round(musica.currentTime * 10) / 10 : null, volume: musica ? Math.round(musica.volume * 100) / 100 : null,
+    efeitosProntos: Object.keys(buffers).length });
+  window.Som = { tocar, prefs, pagina, estado };
 })();
