@@ -172,7 +172,24 @@
   // confiavel: a entrega veio da própria ficha (compra na Loja do Compêndio).
   // Aí o item mantém os efeitos do compêndio, como no "Adicionar" da ficha.
   // Vindo de outra ficha (prato da equipe), efeitos parados na bolsa são zerados.
+  // Moedas sacadas do caixa da Base da Equipe (base.html): somam na bolsa, não viram item.
+  function receberDinheiro(moedas) {
+    const campos = [["t", "moneyT", "T$"], ["pl", "moneyPL", "PL"], ["po", "moneyPO", "PO"], ["pp", "moneyPP", "PP"], ["pc", "moneyPC", "PC"]];
+    const partes = [];
+    for (const [k, id, rot] of campos) {
+      const n = Math.max(0, Math.trunc(num(moedas?.[k])));
+      const campo = document.getElementById(id);
+      if (!n || !campo) continue;
+      campo.value = num(campo.value) + n;
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+      campo.dispatchEvent(new Event("change", { bubbles: true }));
+      partes.push(`${n} ${rot}`);
+    }
+    return partes.length ? `${partes.join(", ")} do cofre da guilda` : null;
+  }
+
   function receber(bruto, remetente, confiavel) {
+    if (bruto && typeof bruto === "object" && bruto.dinheiroBase) return receberDinheiro(bruto.dinheiroBase);
     if (!bruto || typeof bruto !== "object" || !bruto.nome) return null;
     const item = JSON.parse(JSON.stringify(bruto));
     item.effects = confiavel && Array.isArray(item.effects) ? item.effects : [];

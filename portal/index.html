@@ -37,6 +37,7 @@
 <a class="card" href="../mapa.html" data-theme="gold"><div class="art"><span class="symbol" aria-hidden="true">🗺️</span></div><div class="details"><span class="tag">Atlas</span><span class="name">Mapa <span class="arrow">↗</span></span><span class="desc">Explore continentes, reinos e cidades de Malkharya.</span></div></a>
 <a class="card" href="../combate.html" data-theme="red"><div class="art"><span class="symbol" aria-hidden="true">🛡️</span></div><div class="details"><span class="tag">Batalha</span><span class="name">Combate <span class="arrow">↗</span></span><span class="desc">Acompanhe a ordem de iniciativa e as condições em jogo.</span></div></a>
 
+<a class="card" href="../base.html" data-theme="amber"><div class="art"><span class="symbol" aria-hidden="true">🏰</span></div><div class="details"><span class="tag">Equipe</span><span class="name">Base da Equipe <span class="arrow">↗</span></span><span class="desc">Missões, quem está fora, baú, mantimentos e caixa da casa.</span></div></a>
 </div></main>
 <footer class="footer"><span>✧ &nbsp; LA MAGIE — PORTAL DA CAMPANHA</span><span>Que suas histórias sejam lembradas.</span></footer>
 </div>
@@ -47,7 +48,8 @@ const modalData={
  mundo:{icon:"🗝️",title:"Gestão de Mundo",subtitle:"O que deseja acessar?",choices:[
   {icon:"📜",title:"NPCs",subtitle:"Gerenciamento dos personagens não jogáveis",url:raiz+"npcssync.html"},
   {icon:"🐉",title:"Monstros",subtitle:"Acessar o Monstruário da campanha",url:raiz+"monstruario.html"},
-  {icon:"⚔️",title:"Gerenciador de Combate",subtitle:"Ordem de iniciativa, vida e condições",url:raiz+"combate.html"}
+  {icon:"⚔️",title:"Gerenciador de Combate",subtitle:"Ordem de iniciativa, vida e condições",url:raiz+"combate.html"},
+  {icon:"👥",title:"Gerenciador de Equipes",subtitle:"Equipes da Base: quem faz parte de cada uma",url:raiz+"gerenciador_equipes.html"}
  ]},
  timeline:{icon:"⌛",title:"Timeline",subtitle:"Escolha qual cronologia deseja consultar.",choices:[
   {icon:"👑",title:"Mestre",subtitle:"Linha do tempo principal da campanha",url:raiz+"Timeline.html"},
@@ -64,4 +66,5 @@ closeBtn.addEventListener("click",fechar);
 overlay.addEventListener("click",event=>{if(event.target===overlay)fechar()});
 document.addEventListener("keydown",event=>{if(overlay.hidden)return;if(event.key==="Escape")fechar();if(event.key==="Tab"){const focusables=[...overlay.querySelectorAll("button,a[href]")];const first=focusables[0],last=focusables[focusables.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
 </script>
+<script src="../som.js"></script>
 </body></html>
