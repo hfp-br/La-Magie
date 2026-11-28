@@ -696,3 +696,7 @@ grant execute on function public.base_quem(uuid) to authenticated;
 grant execute on function public.base_tem_membro(uuid, text, text) to authenticated;
 grant execute on function public.base_nome_membro(uuid, text, text) to authenticated;
 grant execute on function public.minhas_bases() to authenticated;
+
+-- funções de gatilho não são para chamar pela API
+revoke execute on function public.base_log_carimbo() from public, anon, authenticated;
+revoke execute on function public.base_missoes_carimbo() from public, anon, authenticated;
