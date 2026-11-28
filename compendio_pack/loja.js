@@ -22,7 +22,8 @@
   // em tibares (T$); mesma tabela do Câmbio / "Preços em"
   const EM_TIBARES = { "T$": 1, "PC": 0.1, "PP": 1, "PE": 5, "PO": 10, "PL": 100, "TC": 0.1, "TP": 1, "TO": 10, "¥O": 10, "¥P": 1, "¥": 0.1 };
   const MOEDAS_EXIBIR = ["T$", "PC", "PP", "PO", "PL"];
-  const MOEDAS = [["pl", "PL", 1000], ["po", "PO", 100], ["pp", "PP", 10], ["pc", "PC", 1]];
+  // T$ primeiro: é a moeda principal da campanha
+  const MOEDAS = [["t", "T$", 10], ["pl", "PL", 1000], ["po", "PO", 100], ["pp", "PP", 10], ["pc", "PC", 1]];
   const CHAVE_FICHA = "laMagie.lojaFicha";
   const CHAVE_MOEDA = "laMagie.lojaMoeda";
   const reduzir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -38,22 +39,23 @@
     return Math.ceil(v * taxa * 10 - 1e-9);
   }
   const converterPc = (pc, moeda) => pc / ((EM_TIBARES[moeda] || 1) * 10);
-  const totalPc = c => c.pc + c.pp * 10 + c.po * 100 + c.pl * 1000;
+  const totalPc = c => c.pc + c.pp * 10 + (c.t || 0) * 10 + c.po * 100 + c.pl * 1000;
   const bolsaTexto = c => MOEDAS.filter(([k]) => c[k]).map(([k, s]) => `${c[k]} ${s}`).join(" · ") || "vazia";
 
-  // mesmo algoritmo de comprar_itens: moedas menores primeiro, troco em moedas menores
+  // mesmo algoritmo de comprar_itens: moedas menores primeiro (PC, PP, T$, PO, PL),
+  // troco ao quebrar PO/PL volta em T$ (PP só recebe troco de PP)
   function pagar(carteira, custo) {
-    const val = [1, 10, 100, 1000], c = [carteira.pc, carteira.pp, carteira.po, carteira.pl].map(n => Math.max(0, n | 0));
-    if (c[0] + c[1] * 10 + c[2] * 100 + c[3] * 1000 < custo) return null;
+    const val = [1, 10, 10, 100, 1000], c = [carteira.pc, carteira.pp, carteira.t || 0, carteira.po, carteira.pl].map(n => Math.max(0, n | 0));
+    if (c[0] + c[1] * 10 + c[2] * 10 + c[3] * 100 + c[4] * 1000 < custo) return null;
     let resto = custo;
-    for (let i = 0; i < 4; i++) { const usar = Math.min(c[i], Math.floor(resto / val[i])); c[i] -= usar; resto -= usar * val[i]; }
+    for (let i = 0; i < 5; i++) { const usar = Math.min(c[i], Math.floor(resto / val[i])); c[i] -= usar; resto -= usar * val[i]; }
     if (resto > 0) {
       const i = c.findIndex(n => n > 0);
       if (i < 0) return null;
       c[i]--; let troco = val[i] - resto; resto = 0;
-      for (let j = i - 1; j >= 0; j--) { c[j] += Math.floor(troco / val[j]); troco %= val[j]; }
+      for (let j = i - 1; j >= 0; j--) { if (j === 1 && i > 2) continue; c[j] += Math.floor(troco / val[j]); troco %= val[j]; }
     }
-    return { pc: c[0], pp: c[1], po: c[2], pl: c[3] };
+    return { pc: c[0], pp: c[1], t: c[2], po: c[3], pl: c[4] };
   }
 
   /* ---------- estado ---------- */
@@ -61,7 +63,7 @@
   const ouvintes = new Set();
   const avisar = () => ouvintes.forEach(f => { try { f(estado); } catch (e) { console.warn(e); } });
   const fichaAtual = () => estado.fichas.find(f => f.id === estado.ficha) || null;
-  const carteiraDe = f => f ? { pc: f.dinheiro_pc | 0, pp: f.dinheiro_pp | 0, po: f.dinheiro_po | 0, pl: f.dinheiro_pl | 0 } : null;
+  const carteiraDe = f => f ? { t: f.dinheiro_t | 0, pc: f.dinheiro_pc | 0, pp: f.dinheiro_pp | 0, po: f.dinheiro_po | 0, pl: f.dinheiro_pl | 0 } : null;
 
   let canal = null;
   async function atualizar() {
@@ -70,7 +72,7 @@
     estado.fichas = []; estado.ficha = null; estado.carteira = null;
     if (estado.sessao) {
       const { data: fs } = await sb.from("fichas")
-        .select("id,nome_personagem,retrato_url,dinheiro_pc,dinheiro_pp,dinheiro_po,dinheiro_pl")
+        .select("id,nome_personagem,retrato_url,dinheiro_t,dinheiro_pc,dinheiro_pp,dinheiro_po,dinheiro_pl")
         .eq("owner_id", estado.sessao.user.id).order("nome_personagem");
       estado.fichas = fs || [];
       let salva = ""; try { salva = localStorage.getItem(CHAVE_FICHA) || ""; } catch {}
@@ -93,7 +95,7 @@
     canal = sb.channel("loja-" + estado.ficha + "-" + Math.random().toString(36).slice(2, 7))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "fichas", filter: `id=eq.${estado.ficha}` }, p => {
         const f = fichaAtual(); if (!f) return;
-        ["dinheiro_pc", "dinheiro_pp", "dinheiro_po", "dinheiro_pl"].forEach(k => { if (k in p.new) f[k] = p.new[k]; });
+        ["dinheiro_t", "dinheiro_pc", "dinheiro_pp", "dinheiro_po", "dinheiro_pl"].forEach(k => { if (k in p.new) f[k] = p.new[k]; });
         estado.carteira = carteiraDe(f); avisar();
       }).subscribe();
   }
@@ -122,6 +124,7 @@
 .loja-moedas{display:inline-flex;gap:6px;font-variant-numeric:tabular-nums}
 .loja-moeda{display:inline-flex;align-items:center;gap:3px;font-weight:700}
 .loja-moeda i{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2)}
+.loja-moeda[data-m="T$"] i{background:radial-gradient(circle at 35% 30%,#fff,#dfe3e6 40%,#8e979e);box-shadow:0 0 0 1.5px #c99a45}
 .loja-moeda[data-m=PL] i{background:radial-gradient(circle at 35% 30%,#fff,#cfd8e3 45%,#8b98a8)}
 .loja-moeda[data-m=PO] i{background:radial-gradient(circle at 35% 30%,#fff3c4,#e3b350 45%,#a7701f)}
 .loja-moeda[data-m=PP] i{background:radial-gradient(circle at 35% 30%,#fff,#c9c9c9 45%,#8a8a8a)}
@@ -358,8 +361,9 @@
         return;
       }
       voarMoedas(btn);
+      window.Som?.tocar("moedas");
       const f = fichaAtual();
-      Object.assign(f, { dinheiro_pc: data.pc, dinheiro_pp: data.pp, dinheiro_po: data.po, dinheiro_pl: data.pl });
+      Object.assign(f, { dinheiro_t: data.t ?? f.dinheiro_t, dinheiro_pc: data.pc, dinheiro_pp: data.pp, dinheiro_po: data.po, dinheiro_pl: data.pl });
       estado.carteira = carteiraDe(f);
       setTimeout(avisar, reduzir ? 0 : 650);
       ouvintesCompra.forEach(fn => { try { fn(atual.validas); } catch {} });

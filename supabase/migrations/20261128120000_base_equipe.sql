@@ -1,12 +1,17 @@
 -- Base da Equipe (Projeto Players): a casa/centro de operações de uma equipe.
 -- Só cria tabelas e funções novas. Não altera nenhuma tabela ou dado existente.
 --
--- Uma base pertence a uma equipe (tabela equipes). Quem pode ver:
+-- Cada linha de bases é uma equipe com a sua casa. A equipe é própria da base
+-- (nome + membros), separada das equipes do Gerenciador de Combate.
+-- As equipes são criadas e editadas no gerenciador_equipes.html (só Mestres).
+-- Quem pode ver:
 --   * Mestres (eh_mestre): tudo, em todas as bases.
---   * Membros: jogador logado que é dono de uma ficha listada em equipes.membros.
+--   * Membros: jogador logado que é dono de uma ficha listada em bases.membros.
+--
+-- Depende de 20261128110000_tibares.sql (fichas.dinheiro_t).
 --
 -- Partes:
---   bases              nome, endereço, patronos, avisos, caixa da casa (moedas)
+--   bases              equipe (nome, membros) + casa (nome, endereço, patronos, avisos) + cofre (T$ e moedas)
 --   base_missoes       quadro de missões; players propõem, Mestre aprova
 --   base_missoes_mestre notas secretas do Mestre por missão
 --   base_status        quem está fora (status manual de cada membro)
@@ -21,11 +26,16 @@
 -- ---------------------------------------------------------------------------
 create table public.bases (
   id uuid primary key default gen_random_uuid(),
-  equipe_id uuid not null unique references public.equipes (id) on delete cascade,
+  equipe_nome text not null check (char_length(btrim(equipe_nome)) between 1 and 80),
+  -- [{ "tipo": "jogador" | "npc", "id": "<id de origem>", "nome": "...", "retrato": "..." }]
+  -- nome e retrato são cópia para exibir; o acesso sempre usa tipo + id
+  membros jsonb not null default '[]'::jsonb
+    check (jsonb_typeof(membros) = 'array' and jsonb_array_length(membros) <= 150 and pg_column_size(membros) <= 200000),
   nome text not null default 'Base da equipe' check (char_length(btrim(nome)) between 1 and 120),
   endereco text not null default '' check (char_length(endereco) <= 300),
   patronos text not null default '' check (char_length(patronos) <= 600),
   avisos text not null default '' check (char_length(avisos) <= 4000),
+  caixa_t integer not null default 0 check (caixa_t >= 0),   -- T$ (tibares), moeda principal
   caixa_pc integer not null default 0 check (caixa_pc >= 0),
   caixa_pp integer not null default 0 check (caixa_pp >= 0),
   caixa_po integer not null default 0 check (caixa_po >= 0),
@@ -36,9 +46,10 @@ create table public.bases (
 alter table public.bases enable row level security;
 revoke all on public.bases from anon, authenticated;
 grant select on public.bases to authenticated;
--- criar/editar/excluir só Mestre; o caixa muda pela função base_caixa
-grant insert, delete on public.bases to authenticated;
-grant update (nome, endereco, patronos, avisos, caixa_pc, caixa_pp, caixa_po, caixa_pl, atualizado_em) on public.bases to authenticated;
+-- criar/editar/excluir só Mestre (políticas abaixo); o caixa só muda pelas funções base_caixa_*
+grant insert (equipe_nome, membros, nome, endereco, patronos, avisos) on public.bases to authenticated;
+grant delete on public.bases to authenticated;
+grant update (equipe_nome, membros, nome, endereco, patronos, avisos, atualizado_em) on public.bases to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Acesso
@@ -49,10 +60,27 @@ create function public.base_minhas_fichas(p_base uuid)
 returns setof text language sql stable security definer set search_path = '' as $$
   select f.id
   from public.bases b
-  join public.equipes e on e.id = b.equipe_id
   join public.fichas f on f.owner_id = (select auth.uid())
   where b.id = p_base
-    and e.membros @> jsonb_build_array(jsonb_build_object('tipo', 'jogador', 'id', f.id));
+    and b.membros @> jsonb_build_array(jsonb_build_object('tipo', 'jogador', 'id', f.id));
+$$;
+
+-- O membro (tipo, id) está na equipe da base?
+create function public.base_tem_membro(p_base uuid, p_tipo text, p_id text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.bases b where b.id = p_base
+    and b.membros @> jsonb_build_array(jsonb_build_object('tipo', p_tipo, 'id', p_id)));
+$$;
+
+-- Nome do membro para o registro (ficha de jogador, ou a cópia guardada em membros).
+create function public.base_nome_membro(p_base uuid, p_tipo text, p_id text)
+returns text language sql stable security definer set search_path = '' as $$
+  select coalesce(
+    case when p_tipo = 'jogador' then
+      (select coalesce(nullif(btrim(f.nome_personagem), ''), f.nome) from public.fichas f where f.id = p_id) end,
+    (select nullif(btrim(m->>'nome'), '') from public.bases b, jsonb_array_elements(b.membros) m
+      where b.id = p_base and m->>'tipo' = p_tipo and m->>'id' = p_id limit 1),
+    p_id);
 $$;
 
 create function public.base_eh_membro(p_base uuid)
@@ -100,15 +128,6 @@ create policy bases_mestre_editar on public.bases for update to authenticated
   using ((select public.eh_mestre())) with check ((select public.eh_mestre()));
 create policy bases_mestre_apagar on public.bases for delete to authenticated
   using ((select public.eh_mestre()));
-
--- Nome e membros da equipe de uma base (equipes só são legíveis por Mestres).
-create function public.base_equipe(p_base uuid)
-returns table (equipe_id uuid, nome text, membros jsonb)
-language sql stable security definer set search_path = '' as $$
-  select e.id, e.nome, e.membros
-  from public.bases b join public.equipes e on e.id = b.equipe_id
-  where b.id = p_base and public.base_pode_ver(p_base);
-$$;
 
 -- ---------------------------------------------------------------------------
 -- Registro
@@ -359,16 +378,10 @@ begin
   -- quantidade fica na coluna; id de inventário não vale fora da ficha
   v_item := p_item - 'quantidade' - 'id';
   if p_dono_id is not null then
-    if p_dono_tipo = 'jogador' then
-      select coalesce(nullif(btrim(f.nome_personagem), ''), f.nome, f.id) into v_dono_nome
-      from public.fichas f where f.id = p_dono_id;
-    else
-      select coalesce(m->>'nome', p_dono_id) into v_dono_nome
-      from public.bases b join public.equipes e on e.id = b.equipe_id,
-           jsonb_array_elements(e.membros) m
-      where b.id = p_base and m->>'tipo' = p_dono_tipo and m->>'id' = p_dono_id;
+    if not public.base_tem_membro(p_base, p_dono_tipo, p_dono_id) then
+      raise exception 'o dono do baú não é membro da equipe';
     end if;
-    v_dono_nome := coalesce(v_dono_nome, p_dono_id);
+    v_dono_nome := public.base_nome_membro(p_base, p_dono_tipo, p_dono_id);
   end if;
   v_quem := public.base_quem(p_base);
 
@@ -386,7 +399,7 @@ begin
     returning id into v_id;
   end if;
   perform public.base_registrar(p_base, 'bau', v_quem || ' guardou ' || p_quantidade || '× ' || (v_item->>'nome')
-    || case when p_dono_id is null then ' no baú comum' else ' no baú de ' || v_dono_nome end);
+    || case when p_dono_id is null then ' no armazém' else ' no baú do quarto de ' || v_dono_nome end);
   return v_id;
 end $$;
 revoke execute on function public.base_bau_guardar(uuid, jsonb, integer, text, text, text) from public, anon;
@@ -415,20 +428,11 @@ begin
      (p_destino_tipo <> 'jogador' or p_destino_id not in (select public.base_minhas_fichas(v_b.base_id))) then
     raise exception 'só dá para retirar para uma ficha sua';
   end if;
-  if not exists (select 1 from public.bases b join public.equipes e on e.id = b.equipe_id
-                 where b.id = v_b.base_id
-                   and e.membros @> jsonb_build_array(jsonb_build_object('tipo', p_destino_tipo, 'id', p_destino_id))) then
+  if not public.base_tem_membro(v_b.base_id, p_destino_tipo, p_destino_id) then
     raise exception 'o destino não é membro da equipe';
   end if;
   v_quem := public.base_quem(v_b.base_id);
-  if p_destino_tipo = 'jogador' then
-    select coalesce(nullif(btrim(f.nome_personagem), ''), f.nome, f.id) into v_nome_destino
-    from public.fichas f where f.id = p_destino_id;
-  else
-    select coalesce(m->>'nome', p_destino_id) into v_nome_destino
-    from public.bases b join public.equipes e on e.id = b.equipe_id, jsonb_array_elements(e.membros) m
-    where b.id = v_b.base_id and m->>'tipo' = 'npc' and m->>'id' = p_destino_id;
-  end if;
+  v_nome_destino := public.base_nome_membro(v_b.base_id, p_destino_tipo, p_destino_id);
   v_item := v_b.item || jsonb_build_object('quantidade', p_quantidade);
 
   -- remetente_ficha = destino: a ficha trata como item "seu" e mantém efeitos e ataque
@@ -442,7 +446,7 @@ begin
     update public.base_bau set quantidade = quantidade - p_quantidade where id = p_bau;
   end if;
   perform public.base_registrar(v_b.base_id, 'bau', v_quem || ' tirou ' || p_quantidade || '× ' || (v_b.item->>'nome')
-    || case when v_b.dono_id is null then ' do baú comum' else ' do baú de ' || v_b.dono_nome end
+    || case when v_b.dono_id is null then ' do armazém' else ' do baú do quarto de ' || v_b.dono_nome end
     || ' para ' || coalesce(v_nome_destino, p_destino_id));
   return p_quantidade;
 end $$;
@@ -472,7 +476,11 @@ begin
   else
     update public.base_bau set quantidade = quantidade - p_quantidade where id = p_bau;
   end if;
-  -- base_bau_guardar confere o acesso ao baú de destino e registra
+  -- registra a saída da origem; base_bau_guardar confere o acesso ao destino e registra a entrada
+  perform public.base_registrar(v_b.base_id, 'bau', public.base_quem(v_b.base_id) || ' tirou ' || p_quantidade || '× '
+    || (v_b.item->>'nome')
+    || case when v_b.dono_id is null then ' do armazém' else ' do baú do quarto de ' || v_b.dono_nome end
+    || ' (mudou de lugar)');
   v_novo := public.base_bau_guardar(v_b.base_id, v_b.item, p_quantidade, p_dono_tipo, p_dono_id, null);
   return v_novo;
 end $$;
@@ -511,49 +519,166 @@ create policy base_mantimentos_escrever on public.base_mantimentos for all to au
 -- ---------------------------------------------------------------------------
 -- Caixa da casa
 -- ---------------------------------------------------------------------------
--- Soma ou tira moedas do caixa (valores negativos tiram). Não mexe nas fichas:
--- quem tira ou põe dinheiro ajusta a própria bolsa na ficha.
-create function public.base_caixa(p_base uuid, p_pc integer, p_pp integer, p_po integer, p_pl integer, p_motivo text)
+-- O dinheiro do cofre anda junto com o das fichas:
+--   * base_caixa_depositar: tira da ficha de jogador e põe no cofre.
+--   * base_caixa_retirar: tira do cofre e põe na ficha de jogador (na hora; a ficha
+--     aberta atualiza pelo Realtime) ou manda para NPC pela caixa de entrega
+--     (entregas_itens com "dinheiroBase"; a ficha do NPC soma ao abrir).
+--   * base_caixa_npc_depositar: a ficha do NPC (aberta pelo Mestre) põe no cofre;
+--     a própria ficha tira as moedas dela depois que o banco confirma.
+--   * base_caixa_ajuste: Mestre põe ou tira sem ficha (pagamento dos patronos, aluguel…).
+-- T$ (tibares) é a moeda principal e vem sempre primeiro.
+-- Moedas não são trocadas: tira-se exatamente as moedas pedidas de cada tipo.
+
+-- Texto "10 T$, 3 PO" para o registro.
+create function public.base_moedas_txt(p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer)
+returns text language sql immutable set search_path = '' as $$
+  select array_to_string(array_remove(array[
+    case when p_t <> 0 then abs(p_t) || ' T$' end,
+    case when p_pl <> 0 then abs(p_pl) || ' PL' end,
+    case when p_po <> 0 then abs(p_po) || ' PO' end,
+    case when p_pp <> 0 then abs(p_pp) || ' PP' end,
+    case when p_pc <> 0 then abs(p_pc) || ' PC' end], null), ', ');
+$$;
+
+create function public.base_moedas_ok(p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer)
+returns boolean language sql immutable set search_path = '' as $$
+  select coalesce(p_t >= 0 and p_pc >= 0 and p_pp >= 0 and p_po >= 0 and p_pl >= 0
+     and p_t + p_pc + p_pp + p_po + p_pl > 0
+     and greatest(p_t, p_pc, p_pp, p_po, p_pl) <= 10000000, false);
+$$;
+
+-- Põe (ou, com valores negativos, tira) moedas do cofre. Uso interno.
+create function public.base_caixa_somar(p_base uuid, p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer)
+returns public.bases language plpgsql security definer set search_path = '' as $$
+declare v public.bases;
+begin
+  select * into v from public.bases where id = p_base for update;
+  if v.id is null then raise exception 'base não encontrada'; end if;
+  if v.caixa_t + p_t < 0 or v.caixa_pc + p_pc < 0 or v.caixa_pp + p_pp < 0 or v.caixa_po + p_po < 0 or v.caixa_pl + p_pl < 0 then
+    raise exception 'o cofre não tem essas moedas (há % T$, % PL, % PO, % PP, % PC)', v.caixa_t, v.caixa_pl, v.caixa_po, v.caixa_pp, v.caixa_pc;
+  end if;
+  update public.bases set caixa_t = caixa_t + p_t, caixa_pc = caixa_pc + p_pc, caixa_pp = caixa_pp + p_pp,
+    caixa_po = caixa_po + p_po, caixa_pl = caixa_pl + p_pl, atualizado_em = now()
+  where id = p_base returning * into v;
+  return v;
+end $$;
+revoke execute on function public.base_caixa_somar(uuid, integer, integer, integer, integer, integer) from public, anon, authenticated;
+
+create function public.base_caixa_depositar(p_base uuid, p_ficha text, p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer, p_motivo text default '')
 returns public.bases language plpgsql security definer set search_path = '' as $$
 declare
   v public.bases;
-  v_partes text[] := '{}';
-  v_quem text;
+  f public.fichas;
 begin
-  if not public.base_pode_ver(p_base) then raise exception 'sem acesso a esta base'; end if;
-  p_pc := coalesce(p_pc, 0); p_pp := coalesce(p_pp, 0); p_po := coalesce(p_po, 0); p_pl := coalesce(p_pl, 0);
-  if p_pc = 0 and p_pp = 0 and p_po = 0 and p_pl = 0 then raise exception 'nenhum valor'; end if;
-  select * into v from public.bases where id = p_base for update;
-  if v.caixa_pc + p_pc < 0 or v.caixa_pp + p_pp < 0 or v.caixa_po + p_po < 0 or v.caixa_pl + p_pl < 0 then
-    raise exception 'o caixa não tem esse tanto';
+  if not public.base_moedas_ok(p_t, p_pc, p_pp, p_po, p_pl) then raise exception 'valores inválidos'; end if;
+  if not (select public.eh_mestre()) and p_ficha not in (select public.base_minhas_fichas(p_base)) then
+    raise exception 'esta ficha não é sua ou não é da equipe';
   end if;
-  update public.bases set caixa_pc = caixa_pc + p_pc, caixa_pp = caixa_pp + p_pp,
-    caixa_po = caixa_po + p_po, caixa_pl = caixa_pl + p_pl, atualizado_em = now()
-  where id = p_base returning * into v;
-  if p_pl <> 0 then v_partes := v_partes || (case when p_pl > 0 then '+' else '' end || p_pl || ' PL'); end if;
-  if p_po <> 0 then v_partes := v_partes || (case when p_po > 0 then '+' else '' end || p_po || ' PO'); end if;
-  if p_pp <> 0 then v_partes := v_partes || (case when p_pp > 0 then '+' else '' end || p_pp || ' PP'); end if;
-  if p_pc <> 0 then v_partes := v_partes || (case when p_pc > 0 then '+' else '' end || p_pc || ' PC'); end if;
-  v_quem := public.base_quem(p_base);
-  perform public.base_registrar(p_base, 'caixa', v_quem || ': caixa ' || array_to_string(v_partes, ', ')
+  if not public.base_tem_membro(p_base, 'jogador', p_ficha) then raise exception 'a ficha não é da equipe'; end if;
+  select * into f from public.fichas where id = p_ficha for update;
+  if coalesce(f.dinheiro_t, 0) < p_t or coalesce(f.dinheiro_pc, 0) < p_pc or coalesce(f.dinheiro_pp, 0) < p_pp
+     or coalesce(f.dinheiro_po, 0) < p_po or coalesce(f.dinheiro_pl, 0) < p_pl then
+    raise exception 'a bolsa da ficha não tem essas moedas';
+  end if;
+  update public.fichas set dinheiro_t = coalesce(dinheiro_t, 0) - p_t, dinheiro_pc = coalesce(dinheiro_pc, 0) - p_pc,
+    dinheiro_pp = coalesce(dinheiro_pp, 0) - p_pp, dinheiro_po = coalesce(dinheiro_po, 0) - p_po,
+    dinheiro_pl = coalesce(dinheiro_pl, 0) - p_pl, updated_at = now()
+  where id = p_ficha;
+  v := public.base_caixa_somar(p_base, p_t, p_pc, p_pp, p_po, p_pl);
+  perform public.base_registrar(p_base, 'caixa', public.base_nome_membro(p_base, 'jogador', p_ficha)
+    || ' depositou ' || public.base_moedas_txt(p_t, p_pc, p_pp, p_po, p_pl) || ' no cofre'
     || coalesce(' — ' || nullif(btrim(left(p_motivo, 300)), ''), ''));
   return v;
 end $$;
-revoke execute on function public.base_caixa(uuid, integer, integer, integer, integer, text) from public, anon;
-grant execute on function public.base_caixa(uuid, integer, integer, integer, integer, text) to authenticated;
+
+create function public.base_caixa_retirar(p_base uuid, p_destino_tipo text, p_destino_id text,
+  p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer, p_motivo text default '')
+returns public.bases language plpgsql security definer set search_path = '' as $$
+declare
+  v public.bases;
+  v_txt text;
+begin
+  if not public.base_moedas_ok(p_t, p_pc, p_pp, p_po, p_pl) then raise exception 'valores inválidos'; end if;
+  if p_destino_tipo not in ('jogador', 'npc') then raise exception 'destino inválido'; end if;
+  if not (select public.eh_mestre()) and
+     (p_destino_tipo <> 'jogador' or p_destino_id not in (select public.base_minhas_fichas(p_base))) then
+    raise exception 'só dá para sacar para uma ficha sua';
+  end if;
+  if not public.base_tem_membro(p_base, p_destino_tipo, p_destino_id) then raise exception 'o destino não é membro da equipe'; end if;
+  v := public.base_caixa_somar(p_base, -p_t, -p_pc, -p_pp, -p_po, -p_pl);
+  v_txt := public.base_moedas_txt(p_t, p_pc, p_pp, p_po, p_pl);
+  if p_destino_tipo = 'jogador' then
+    update public.fichas set dinheiro_t = coalesce(dinheiro_t, 0) + p_t, dinheiro_pc = coalesce(dinheiro_pc, 0) + p_pc,
+      dinheiro_pp = coalesce(dinheiro_pp, 0) + p_pp, dinheiro_po = coalesce(dinheiro_po, 0) + p_po,
+      dinheiro_pl = coalesce(dinheiro_pl, 0) + p_pl, updated_at = now()
+    where id = p_destino_id;
+    if not found then raise exception 'ficha não encontrada'; end if;
+  else
+    insert into public.entregas_itens (destino_tipo, destino_id, item, remetente_nome)
+    values ('npc', p_destino_id,
+      jsonb_build_object('nome', 'Moedas do cofre: ' || v_txt,
+        'dinheiroBase', jsonb_build_object('t', p_t, 'pc', p_pc, 'pp', p_pp, 'po', p_po, 'pl', p_pl)),
+      'Cofre da guilda');
+  end if;
+  perform public.base_registrar(p_base, 'caixa', public.base_quem(p_base) || ' sacou ' || v_txt || ' do cofre para '
+    || public.base_nome_membro(p_base, p_destino_tipo, p_destino_id)
+    || case when p_destino_tipo = 'npc' then ' (chega quando a ficha do NPC abrir)' else '' end
+    || coalesce(' — ' || nullif(btrim(left(p_motivo, 300)), ''), ''));
+  return v;
+end $$;
+
+create function public.base_caixa_npc_depositar(p_base uuid, p_npc text, p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer, p_motivo text default '')
+returns public.bases language plpgsql security definer set search_path = '' as $$
+declare v public.bases;
+begin
+  if not (select public.eh_mestre()) then raise exception 'só o Mestre mexe no dinheiro de NPC'; end if;
+  if not public.base_moedas_ok(p_t, p_pc, p_pp, p_po, p_pl) then raise exception 'valores inválidos'; end if;
+  if not public.base_tem_membro(p_base, 'npc', p_npc) then raise exception 'o NPC não é da equipe'; end if;
+  v := public.base_caixa_somar(p_base, p_t, p_pc, p_pp, p_po, p_pl);
+  perform public.base_registrar(p_base, 'caixa', public.base_nome_membro(p_base, 'npc', p_npc)
+    || ' depositou ' || public.base_moedas_txt(p_t, p_pc, p_pp, p_po, p_pl) || ' no cofre'
+    || coalesce(' — ' || nullif(btrim(left(p_motivo, 300)), ''), ''));
+  return v;
+end $$;
+
+-- Mestre: põe (positivo) ou tira (negativo) sem passar por ficha.
+create function public.base_caixa_ajuste(p_base uuid, p_t integer, p_pc integer, p_pp integer, p_po integer, p_pl integer, p_motivo text default '')
+returns public.bases language plpgsql security definer set search_path = '' as $$
+declare v public.bases;
+begin
+  if not (select public.eh_mestre()) then raise exception 'só o Mestre ajusta o cofre sem ficha'; end if;
+  p_t := coalesce(p_t, 0); p_pc := coalesce(p_pc, 0); p_pp := coalesce(p_pp, 0); p_po := coalesce(p_po, 0); p_pl := coalesce(p_pl, 0);
+  if p_t = 0 and p_pc = 0 and p_pp = 0 and p_po = 0 and p_pl = 0 then raise exception 'nenhum valor'; end if;
+  v := public.base_caixa_somar(p_base, p_t, p_pc, p_pp, p_po, p_pl);
+  perform public.base_registrar(p_base, 'caixa', 'Mestre: '
+    || case when p_t * 10 + p_pc + p_pp * 10 + p_po * 100 + p_pl * 1000 >= 0 then 'entrou ' else 'saiu ' end
+    || public.base_moedas_txt(p_t, p_pc, p_pp, p_po, p_pl)
+    || coalesce(' — ' || nullif(btrim(left(p_motivo, 300)), ''), ''));
+  return v;
+end $$;
+
+revoke execute on function public.base_caixa_depositar(uuid, text, integer, integer, integer, integer, integer, text) from public, anon;
+revoke execute on function public.base_caixa_retirar(uuid, text, text, integer, integer, integer, integer, integer, text) from public, anon;
+revoke execute on function public.base_caixa_npc_depositar(uuid, text, integer, integer, integer, integer, integer, text) from public, anon;
+revoke execute on function public.base_caixa_ajuste(uuid, integer, integer, integer, integer, integer, text) from public, anon;
+grant execute on function public.base_caixa_depositar(uuid, text, integer, integer, integer, integer, integer, text) to authenticated;
+grant execute on function public.base_caixa_retirar(uuid, text, text, integer, integer, integer, integer, integer, text) to authenticated;
+grant execute on function public.base_caixa_npc_depositar(uuid, text, integer, integer, integer, integer, integer, text) to authenticated;
+grant execute on function public.base_caixa_ajuste(uuid, integer, integer, integer, integer, integer, text) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Bases do usuário (para a página e para o botão da ficha)
 -- ---------------------------------------------------------------------------
 -- Mestre: todas. Jogador: as bases das equipes em que tem ficha, com as fichas dele.
 create function public.minhas_bases()
-returns table (id uuid, nome text, equipe_id uuid, equipe_nome text, minhas_fichas text[])
+returns table (id uuid, nome text, equipe_nome text, minhas_fichas text[])
 language sql stable security definer set search_path = '' as $$
-  select b.id, b.nome, e.id, e.nome,
+  select b.id, b.nome, b.equipe_nome,
     coalesce(array(select public.base_minhas_fichas(b.id)), '{}')
-  from public.bases b join public.equipes e on e.id = b.equipe_id
+  from public.bases b
   where (select public.eh_mestre()) or public.base_eh_membro(b.id)
-  order by b.nome;
+  order by b.equipe_nome;
 $$;
 
 -- funções de leitura: só para logados
@@ -561,11 +686,13 @@ revoke execute on function public.base_minhas_fichas(uuid) from public, anon;
 revoke execute on function public.base_eh_membro(uuid) from public, anon;
 revoke execute on function public.base_pode_ver(uuid) from public, anon;
 revoke execute on function public.base_quem(uuid) from public, anon;
-revoke execute on function public.base_equipe(uuid) from public, anon;
+revoke execute on function public.base_tem_membro(uuid, text, text) from public, anon;
+revoke execute on function public.base_nome_membro(uuid, text, text) from public, anon;
 revoke execute on function public.minhas_bases() from public, anon;
 grant execute on function public.base_minhas_fichas(uuid) to authenticated;
 grant execute on function public.base_eh_membro(uuid) to authenticated;
 grant execute on function public.base_pode_ver(uuid) to authenticated;
 grant execute on function public.base_quem(uuid) to authenticated;
-grant execute on function public.base_equipe(uuid) to authenticated;
+grant execute on function public.base_tem_membro(uuid, text, text) to authenticated;
+grant execute on function public.base_nome_membro(uuid, text, text) to authenticated;
 grant execute on function public.minhas_bases() to authenticated;

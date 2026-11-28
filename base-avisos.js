@@ -30,10 +30,10 @@
     const c = cliente();
     const [m, b] = await Promise.all([
       c.from("base_mantimentos").select("id,base_id,nome,quantidade,consumo_pessoa_dia,pessoas,contado_em"),
-      c.from("bases").select("id,nome")
+      c.from("bases").select("id,equipe_nome")
     ]);
     if (m.error || b.error) return;
-    const nomes = Object.fromEntries((b.data || []).map(x => [x.id, x.nome]));
+    const nomes = Object.fromEntries((b.data || []).map(x => [x.id, x.equipe_nome]));
     dados = (m.data || []).map(t => ({ ...t, baseNome: nomes[t.base_id] || "Base" }));
     ultimaBusca = Date.now();
   }

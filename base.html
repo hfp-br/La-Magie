@@ -3,546 +3,720 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Base da Equipe — La Magie</title>
+<title>A Guilda — La Magie</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
-/* Base da Equipe: a casa da equipe em Valkaria.
-   Pergaminho, couro e lacre — o mesmo mundo das fichas, com cara de quartel. */
+/* A Guilda (Base da Equipe). A casa à noite: paredes de nogueira, luz de lanterna.
+   Papel (cartazes, livro, bilhetes) é objeto pendurado na madeira, nunca o fundo. */
 :root{
-  --papel:#f4e9d2;
-  --papel-2:#ead9b6;
-  --papel-3:#e0cba2;
-  --tinta:#2f2216;
-  --tinta-2:#5b4630;
-  --mudo:#86705a;
-  --linha:#c9ad80;
-  --linha-2:#b08f5c;
-  --ouro:#a87a2f;
-  --ouro-2:#c99a45;
-  --lacre:#8e2a1f;
-  --lacre-2:#b8402f;
-  --musgo:#4e6b3a;
-  --mar:#2e5f73;
-  --ambar:#b8741a;
-  --couro:#3b2a1c;
-  --couro-2:#523a26;
-  --raio:10px;
-  --sombra:0 1px 0 rgba(255,255,255,.5) inset,0 8px 22px rgba(59,42,28,.14);
+  --noz:#1c1611;
+  --noz-2:#261d16;
+  --carvalho:#4b3523;
+  --carvalho-2:#6a4b31;
+  --veio:#3a291c;
+  --lanterna:#f0b04a;
+  --lanterna-2:#ffd88a;
+  --pergaminho:#eadcbf;
+  --pergaminho-2:#dccaa4;
+  --tinta:#2b2018;
+  --tinta-2:#5c4a38;
+  --patina:#6f9b86;
+  --lacre:#9b2c22;
+  --cinza-luz:#b9a993;
+  --fell:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --fell-sc:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --texto:Alegreya,Georgia,serif;
 }
 *{box-sizing:border-box}
-html{color-scheme:light}
+html{color-scheme:dark}
 body{
-  margin:0;min-height:100vh;
-  font:17px/1.5 "EB Garamond",Georgia,serif;color:var(--tinta);
+  margin:0;min-height:100vh;color:var(--pergaminho);font:18px/1.55 var(--texto);
   background:
-    radial-gradient(1200px 500px at 50% -120px,rgba(168,122,47,.22),transparent 70%),
-    repeating-linear-gradient(0deg,rgba(91,70,48,.025) 0 2px,transparent 2px 5px),
-    linear-gradient(180deg,#efe1c3,#e9d8b4 40%,#e4cfa5);
+    radial-gradient(900px 520px at 50% -140px,rgba(240,176,74,.20),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 148px),
+    repeating-linear-gradient(90deg,transparent 0 37px,rgba(255,220,160,.018) 37px 39px,transparent 39px 74px),
+    linear-gradient(180deg,#221a13,var(--noz) 60%);
 }
-h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.03em;margin:0;color:var(--couro)}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ouro);outline-offset:2px;border-radius:6px}
-a{color:var(--lacre)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px 90px}
+:focus-visible{outline:2px solid var(--lanterna);outline-offset:3px;border-radius:4px}
 [hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 96px}
+.mudo{color:var(--cinza-luz)}
+.peq{font-size:15px}
 
-/* ---------- cabeçalho ---------- */
-.topo{
-  background:linear-gradient(180deg,var(--couro),#2a1d12);
-  color:#f3e4c4;border-bottom:3px solid var(--ouro);
-  box-shadow:0 6px 18px rgba(30,20,10,.25);
-}
-.topo-in{max-width:1240px;margin:0 auto;padding:22px 18px 0;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
-.brasao{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;
-  background:radial-gradient(circle at 35% 30%,var(--lacre-2),var(--lacre) 60%,#5e1a12);
-  border:2px solid var(--ouro-2);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.15)}
-.topo h1{color:#f6e2b0;font-size:clamp(24px,3.4vw,36px);line-height:1.1}
-.topo .sub{color:#d9c39b;font-size:15px;margin-top:3px}
-.topo .sub b{color:#f0d9a8;font-weight:600}
-.hoje{justify-self:end;text-align:right;font-size:14px;color:#d9c39b}
-.hoje strong{display:block;font:600 16px Cinzel,serif;color:#f6e2b0;letter-spacing:.04em}
-.hoje .sessao{margin-top:6px;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
-.abas{max-width:1240px;margin:16px auto 0;padding:0 18px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
-.aba{border:0;background:transparent;color:#cdb68c;padding:10px 14px 11px;border-radius:9px 9px 0 0;cursor:pointer;
-  font:600 13px Cinzel,serif;letter-spacing:.06em;white-space:nowrap;display:flex;gap:7px;align-items:center}
-.aba:hover{color:#f6e2b0;background:rgba(255,255,255,.05)}
-.aba[aria-selected="true"]{background:var(--papel);color:var(--couro)}
-.aba .n{font:600 11px "EB Garamond",serif;background:var(--lacre);color:#fff;border-radius:999px;padding:0 7px;line-height:18px}
-.aba .n.ok{background:var(--musgo)}
+/* ---------- placa da guilda (topo) ---------- */
+.fachada{text-align:center;padding:26px 16px 10px;position:relative}
+.correntes{display:flex;justify-content:center;gap:min(380px,48vw);height:28px}
+.correntes i{width:3px;background:repeating-linear-gradient(180deg,#8a7356 0 6px,#4a3b2a 6px 9px);border-radius:2px}
+.placa{display:inline-block;max-width:min(760px,100%);padding:16px 44px 14px;border-radius:14px 14px 18px 18px;position:relative;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,var(--carvalho-2),var(--carvalho) 55%,var(--veio));
+  border:2px solid #2a1d13;box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.18),inset 0 -3px 0 rgba(0,0,0,.25)}
+.placa::before,.placa::after{content:"";position:absolute;top:12px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9c08f,#6b5532)}
+.placa::before{left:14px}.placa::after{right:14px}
+.placa h1{margin:0;font:400 clamp(34px,5.4vw,58px)/1.02 var(--fell-sc);color:var(--lanterna-2);letter-spacing:.01em;
+  text-shadow:0 2px 0 #2a1a0d,0 0 26px rgba(240,176,74,.35)}
+.placa .casa{font:italic 18px var(--fell);color:#e7cf9d;margin-top:4px}
+.troca{margin-top:12px;display:inline-flex;gap:8px;align-items:center;font:italic 16px var(--fell);color:var(--cinza-luz)}
+.troca select{background:var(--noz-2);border:1px solid var(--carvalho-2);border-radius:6px;padding:3px 8px;color:var(--lanterna-2)}
+.dia{margin:14px auto 0;max-width:62ch;font:italic 19px/1.5 var(--fell);color:#dcc8a3}
+.dia strong{font-style:normal;color:var(--lanterna-2);font-weight:400}
+.sessao{position:absolute;top:12px;right:16px;display:flex;gap:10px;align-items:center;font-size:15px;color:var(--cinza-luz)}
 
-/* ---------- blocos ---------- */
-.painel{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px 20px}
-.painel+.painel{margin-top:16px}
-.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.cab h2{font-size:20px}
-.cab .acoes{display:flex;gap:8px;flex-wrap:wrap}
-.mudo{color:var(--mudo)}
-.peq{font-size:14px}
-.vazio{padding:22px;text-align:center;color:var(--mudo);font-style:italic;border:1px dashed var(--linha);border-radius:var(--raio);background:rgba(255,255,255,.25)}
-.grade{display:grid;gap:14px}
-.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
-.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.g4{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-section.secao{margin-top:22px}
+/* ---------- navegação: placas penduradas ---------- */
+.rumo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:18px auto 4px;max-width:960px}
+.rumo button{border:1px solid #3a2a1c;background:linear-gradient(180deg,#3b2a1b,#2c2016);color:#e6d2ab;border-radius:6px;
+  padding:5px 13px 6px;font:17px var(--fell);cursor:pointer;box-shadow:0 3px 0 #140f0b}
+.rumo button:hover{color:var(--lanterna-2);border-color:var(--carvalho-2)}
+.rumo button[aria-current="page"]{background:linear-gradient(180deg,#f0c36d,#d39a3d);color:#2a1b0d;border-color:#8b6326;box-shadow:0 3px 0 #6b4a1b,0 0 18px rgba(240,176,74,.35)}
+.rumo .sinal{display:inline-block;min-width:20px;margin-left:6px;border-radius:999px;background:var(--lacre);color:#fff;font:700 12px/20px var(--texto);text-align:center}
 
-/* ---------- botões e campos ---------- */
-.btn{border:1px solid var(--linha-2);background:linear-gradient(180deg,#fbf3e2,#ecdcbc);color:var(--couro);
-  border-radius:8px;padding:6px 13px;cursor:pointer;font-size:15px;line-height:1.3;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
-.btn:hover{border-color:var(--ouro);background:linear-gradient(180deg,#fff8ea,#f1e2c2)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.pri{background:linear-gradient(180deg,var(--lacre-2),var(--lacre));color:#fff3e0;border-color:#6b1d15}
-.btn.pri:hover{background:linear-gradient(180deg,#c94c39,#9a2f22)}
-.btn.verde{background:linear-gradient(180deg,#6a8b50,var(--musgo));color:#f3f7ea;border-color:#3a5229}
-.btn.fino{padding:3px 9px;font-size:14px}
-.btn.claro{background:transparent;border-color:transparent;color:var(--tinta-2)}
-.btn.claro:hover{background:rgba(168,122,47,.12)}
-.topo .btn{background:rgba(255,255,255,.08);color:#f3e4c4;border-color:rgba(201,154,69,.6)}
-.topo .btn:hover{background:rgba(255,255,255,.15)}
-label.campo{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--tinta-2)}
-input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{
-  border:1px solid var(--linha-2);background:#fffaf0;border-radius:7px;padding:6px 9px;font-size:16px;color:var(--tinta);min-width:0}
-textarea{resize:vertical;min-height:70px}
-.linha-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+/* entrar num cômodo: a porta abre (só em resposta ao clique) */
+.lugar{animation:abrir .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes abrir{from{opacity:0;transform:perspective(900px) rotateY(-7deg) translateX(-14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lugar{animation:none}*{transition:none!important}}
+
+.titulo-lugar{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 14px}
+.titulo-lugar h2{margin:0;font:400 clamp(28px,3.6vw,40px)/1.1 var(--fell);color:var(--lanterna-2)}
+.titulo-lugar p{margin:4px 0 0;font:italic 18px var(--fell);color:var(--cinza-luz);max-width:60ch}
+.voltar{border:0;background:none;color:var(--cinza-luz);font:italic 17px var(--fell);cursor:pointer;padding:4px 0}
+.voltar:hover{color:var(--lanterna-2)}
+
+/* ---------- desenhos (game-icons.net, CC BY 3.0): silhueta usada como máscara ---------- */
+.gi{display:inline-block;width:1em;height:1em;background:currentColor;vertical-align:-.12em;
+  -webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
+
+/* ---------- botões ---------- */
+.btn{border:1px solid #7b5a32;background:linear-gradient(180deg,#f2d08b,#d7a650);color:#2a1b0d;border-radius:7px;padding:6px 14px;cursor:pointer;
+  font:600 16px var(--texto);display:inline-flex;gap:6px;align-items:center;white-space:nowrap;box-shadow:0 2px 0 #6b4a1b;text-decoration:none}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #6b4a1b}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.madeira{background:linear-gradient(180deg,#4a3523,#36271a);color:#ead6ad;border-color:#21170f;box-shadow:0 2px 0 #140f0b}
+.btn.lacre{background:linear-gradient(180deg,#b23a2c,var(--lacre));color:#fbe9da;border-color:#5e1a12;box-shadow:0 2px 0 #4a140e}
+.btn.patina{background:linear-gradient(180deg,#86b29d,var(--patina));color:#13241c;border-color:#40604f;box-shadow:0 2px 0 #304a3c}
+.btn.leve{background:none;border-color:transparent;box-shadow:none;color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:4px 6px}
+.btn.peq{padding:3px 10px;font-size:15px}
+
+/* ---------- papel ---------- */
+.papel{color:var(--tinta);background:
+    radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.35),transparent 55%),
+    radial-gradient(90% 70% at 90% 100%,rgba(120,80,30,.16),transparent 60%),
+    linear-gradient(180deg,var(--pergaminho),var(--pergaminho-2));
+  border-radius:3px 6px 4px 7px;box-shadow:0 10px 24px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.4) inset}
+.papel h3{margin:0;font:400 24px/1.15 var(--fell);color:var(--tinta)}
+.papel .mudo{color:var(--tinta-2)}
+.papel a:not(.btn){color:var(--lacre)}
+.vazio{font:italic 18px var(--fell);color:var(--cinza-luz);padding:18px 4px}
+.papel .vazio{color:var(--tinta-2)}
+
+/* ---------- SALÃO: corredor de portas ---------- */
+.corredor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px;margin:26px 0 8px}
+.porta{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:center;color:#e8d4ae}
+.porta .arco{display:block;height:168px;border-radius:80px 80px 6px 6px;position:relative;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 24px),
+    linear-gradient(180deg,#5b412a,#3d2b1c);
+  border:5px solid #2b1f15;box-shadow:inset 0 0 0 2px #6e5236,0 12px 22px rgba(0,0,0,.5)}
+.porta .arco::after{content:"";position:absolute;right:18%;top:56%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4d58e,#7a5a24)}
+.porta .icone{position:absolute;left:50%;top:30px;width:60px;height:60px;margin-left:-30px;transition:transform .2s;
+  background:linear-gradient(160deg,#fff0c2,#e2b35c 45%,#8d6424);filter:drop-shadow(0 2px 0 #2a1d13) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.porta .nome{display:block;margin-top:10px;font:21px/1.15 var(--fell);color:var(--lanterna-2)}
+.porta .novidade{display:block;font:italic 15px/1.35 var(--fell);color:var(--cinza-luz);min-height:2.6em;padding:2px 4px}
+.porta .novidade.urgente{color:#ffb19f}
+.porta:hover .arco,.porta:focus-visible .arco{box-shadow:inset 0 0 0 2px #a07a4b,0 12px 26px rgba(0,0,0,.5),0 0 26px rgba(240,176,74,.28)}
+.porta:hover .icone{transform:translateY(-2px)}
+.porta .luz{position:absolute;inset:auto 0 0;height:46%;background:radial-gradient(60% 80% at 50% 100%,rgba(240,176,74,.45),transparent 70%);opacity:0;transition:opacity .25s}
+.porta:hover .luz,.porta:focus-visible .luz{opacity:1}
+
+.salao-baixo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:26px;margin-top:30px;align-items:start}
+@media(max-width:900px){.salao-baixo{grid-template-columns:1fr}}
+.subtitulo{font:400 26px var(--fell);color:var(--lanterna-2);margin:0 0 4px}
+.legenda{font:italic 16px var(--fell);color:var(--cinza-luz);margin:0 0 14px}
+
+/* mural de presença: placas de madeira em pinos */
+.mural{padding:20px 16px 12px;border-radius:8px;background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 64px),
+    linear-gradient(180deg,#3a2a1b,#2c2016);
+  border:4px solid #20170f;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.mural-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.mural-filtros button{border:1px solid #5a4330;background:transparent;color:#d9c39b;border-radius:999px;padding:2px 12px;font:15px var(--texto);cursor:pointer}
+.mural-filtros button[aria-pressed="true"]{background:#d9b26a;color:#2a1b0d;border-color:#d9b26a}
+.mural-filtros input{background:#1f1711;border:1px solid #5a4330;border-radius:999px;padding:2px 12px;color:var(--pergaminho);width:190px}
+.placas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px 12px}
+.plaquinha{position:relative;padding-top:14px;text-align:center}
+.plaquinha::before{content:"";position:absolute;top:0;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e2c78f,#6b5532);box-shadow:0 2px 2px rgba(0,0,0,.6)}
+.plaquinha .tabua{display:block;width:100%;border:0;cursor:default;border-radius:6px;padding:9px 8px 8px;color:#2a1b0d;text-align:center;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 6px),linear-gradient(180deg,#d9b57a,#b88e52);
+  box-shadow:0 6px 10px rgba(0,0,0,.5);transform:rotate(var(--giro,0deg))}
+.plaquinha.minha .tabua,.plaquinha.mestre .tabua{cursor:pointer}
+.plaquinha .tabua:hover{filter:brightness(1.05)}
+.plaquinha .quem{display:block;font:19px/1.15 var(--fell)}
+.plaquinha .npc{font:italic 13px var(--fell);opacity:.75}
+.plaquinha .onde{display:block;font:italic 14px/1.3 var(--fell);margin-top:3px;color:#4e3820}
+/* fora: placa virada, madeira escura */
+.plaquinha.fora .tabua{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 6px),linear-gradient(180deg,#5b4330,#46331f);color:#e9d3aa}
+.plaquinha.fora .onde{color:#d7bf95}
+.plaquinha.missao .tabua{box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 0 0 2px #6f9b86}
+.plaquinha .voce{display:inline-block;margin-left:4px;font:italic 13px var(--fell);color:var(--lacre)}
+.plaquinha.fora .voce{color:#ffb19f}
+.contagem-presenca{font:italic 17px var(--fell);color:var(--cinza-luz);margin:10px 2px 0}
+
+/* recado do mestre: bilhete pregado */
+.bilhete{padding:20px 22px 18px;position:relative;transform:rotate(-.8deg);margin-bottom:24px}
+.bilhete::before{content:"";position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d55,#7a1d16);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.bilhete p{margin:8px 0 0;white-space:pre-wrap;font:19px/1.5 var(--fell)}
+.boatos{list-style:none;margin:0;padding:0}
+.boatos li{padding:9px 0;border-bottom:1px dashed rgba(217,195,155,.25);font-size:16.5px;color:#dccab0}
+.boatos li small{display:block;font:italic 14px var(--fell);color:var(--cinza-luz)}
+
+/* ---------- QUADRO DE MISSÕES: cortiça ---------- */
+.quadro-cena{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media(max-width:940px){.quadro-cena{grid-template-columns:1fr}}
+.cortica{padding:30px 22px 34px;border-radius:6px;border:12px solid #4a3220;
+  background:
+    radial-gradient(circle at 20% 30%,rgba(0,0,0,.10) 0 1px,transparent 2px) 0 0/9px 9px,
+    radial-gradient(circle at 70% 60%,rgba(255,255,255,.06) 0 1px,transparent 2px) 0 0/7px 7px,
+    linear-gradient(135deg,#b98a57,#a2744a 50%,#b58654);
+  box-shadow:inset 0 0 40px rgba(60,30,10,.45),0 16px 30px rgba(0,0,0,.5)}
+.cartazes{columns:2 300px;column-gap:26px}
+.cartaz{break-inside:avoid;margin:0 0 30px;padding:24px 20px 18px;position:relative;transform:rotate(var(--giro,0deg))}
+.cartaz::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8e2d0,#7c776a);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.cartaz .de{font:italic 15px var(--fell);color:var(--tinta-2);margin:0 0 2px}
+.cartaz h3{font-size:27px}
+.cartaz .paga{margin:10px 0 4px;font:21px var(--fell);color:#5a2a12}
+.cartaz .paga b{font-weight:400;font-size:26px;color:var(--lacre)}
+.cartaz .linhas{font-size:16px;color:var(--tinta-2);margin:4px 0}
+.cartaz .desc{white-space:pre-wrap;font-size:17px;margin:8px 0;max-height:8.2em;overflow:hidden}
+.cartaz .desc.aberta{max-height:none}
+.cartaz .mais{border:0;background:none;padding:0;color:var(--lacre);font:italic 15px var(--fell);cursor:pointer}
+.cartaz .selo{position:absolute;right:14px;top:14px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  font:12px/1.05 var(--fell);color:#fbe9da;transform:rotate(9deg);
+  background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.25),transparent 40%),var(--cor-selo,#9b2c22);
+  box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(0,0,0,.15)}
+.cartaz .assinaturas{margin-top:10px;border-top:1px solid rgba(43,32,24,.25);padding-top:8px}
+.cartaz .assinaturas span{display:inline-block;margin:0 12px 2px 0;font:italic 19px var(--fell);color:#26407a}
+.cartaz .assinaturas .vaga{color:rgba(43,32,24,.35)}
+.cartaz .carimbo{position:absolute;right:14px;bottom:12px;transform:rotate(-9deg);border:3px solid currentColor;border-radius:6px;padding:1px 10px;
+  font:18px var(--fell-sc);letter-spacing:.06em;color:rgba(46,95,115,.85);pointer-events:none;mix-blend-mode:multiply;white-space:nowrap}
+.cartaz:has(.carimbo){padding-bottom:52px}
+.cartaz .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative}
+.cartaz .segredo{margin-top:10px;padding:8px 10px;border:1px dashed #7a5a8c;border-radius:6px;background:rgba(122,90,140,.10);color:#45305a;font-size:16px;white-space:pre-wrap}
+.cartaz .fim{margin-top:8px;font:italic 17px var(--fell);color:var(--tinta-2);white-space:pre-wrap}
+.bandeja{padding:18px 18px 10px}
+.bandeja h3{font-size:22px}
+.pedido{padding:10px 0;border-top:1px dashed rgba(43,32,24,.3)}
+.pedido strong{font:400 19px var(--fell)}
+.pedido .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+details.gaveta{margin-top:26px}
+details.gaveta summary{cursor:pointer;font:20px var(--fell);color:var(--lanterna-2)}
+details.gaveta .cartazes{margin-top:18px}
+.prazo-vencido{color:var(--lacre)}
+
+/* ---------- ARMAZÉM: prateleiras + livro ---------- */
+.armazem{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:940px){.armazem{grid-template-columns:1fr}}
+.estante{padding:16px 14px 6px;border-radius:6px;border:8px solid #2c2016;background:linear-gradient(180deg,#2a1f16,#221912)}
+.estante-busca{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.estante-busca input{flex:1;min-width:160px;background:#1b140f;border:1px solid #5a4330;border-radius:6px;padding:5px 10px;color:var(--pergaminho)}
+/* uma tábua embaixo de cada fileira: fileira de 112px + vão de 28px = período de 140px */
+.prateleira{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:112px;column-gap:12px;row-gap:28px;padding:0 4px 28px;margin:10px -6px 8px;
+  background:repeating-linear-gradient(180deg,transparent 0 114px,#7a5634 114px 123px,#4e3520 123px 126px,rgba(0,0,0,.35) 126px 130px,transparent 130px 140px)}
+.caixote{position:relative;border:0;cursor:pointer;padding:10px 6px 6px;height:100%;overflow:visible;border-radius:4px;color:#2a1b0d;text-align:center;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 15px),linear-gradient(180deg,#c99d62,#a77b45);
+  box-shadow:inset 0 0 0 2px rgba(60,35,15,.35),0 4px 6px rgba(0,0,0,.4)}
+.caixote:hover,.caixote[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #f0c36d,0 4px 6px rgba(0,0,0,.4),0 0 16px rgba(240,176,74,.3)}
+.caixote .ic{display:block;width:40px;height:40px;margin:0 auto;background:#3d2410;opacity:.82;filter:drop-shadow(0 1px 0 rgba(255,230,180,.35))}
+.caixote .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:15px/1.2 var(--fell);margin-top:4px;word-break:break-word}
+.caixote .qt{position:absolute;top:-8px;right:-6px;min-width:28px;padding:0 6px;border-radius:999px;background:#2a1b0d;color:var(--lanterna-2);font:700 14px/24px var(--texto);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.detalhe-item{padding:16px 18px;margin:-4px 0 16px}
+.detalhe-item .d{white-space:pre-wrap;font-size:16.5px;margin:6px 0 10px}
+.livro{padding:22px 22px 16px;position:relative}
+.livro::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(90deg,rgba(80,50,20,.35),transparent);border-radius:3px 0 0 3px}
+.livro h3{font-size:25px}
+.razao{list-style:none;margin:10px 0 0;padding:0}
+.razao li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid rgba(43,32,24,.15);font-size:16px;line-height:1.35}
+.razao .sinal{font:22px/1 var(--fell);text-align:center}
+.razao .entrou{color:#2f6b47}.razao .saiu{color:var(--lacre)}
+.razao small{display:block;font:italic 14px var(--fell);color:var(--tinta-2)}
+
+/* ---------- QUARTO ---------- */
+.quarto{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.quarto{grid-template-columns:1fr}}
+.bau{border-radius:12px 12px 8px 8px;padding:0 0 16px;overflow:hidden;border:6px solid #2a1c12;
+  background:linear-gradient(180deg,#5a3d25,#3e2a19);box-shadow:0 16px 30px rgba(0,0,0,.55)}
+.creditos{margin:40px auto 0;text-align:center;font:italic 14px var(--fell);color:#8d7d68}
+.creditos a{color:inherit}
+.bau .tampa{height:54px;background:
+    linear-gradient(90deg,transparent 0 12%,#8a7356 12% 14%,transparent 14% 86%,#8a7356 86% 88%,transparent 88%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 13px),linear-gradient(180deg,#7a5333,#5a3d25);
+  border-bottom:4px solid #2a1c12;display:flex;align-items:center;justify-content:center;font:22px var(--fell);color:var(--lanterna-2)}
+.bau .dentro{padding:18px 16px 0;background:radial-gradient(80% 60% at 50% 0,rgba(240,176,74,.14),transparent 70%)}
+.bau .prateleira{background:none}
+.portas-quartos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.portas-quartos button{border:1px solid #3a2a1c;background:linear-gradient(180deg,#3b2a1b,#2c2016);color:#e6d2ab;border-radius:22px 22px 4px 4px;padding:12px 10px 10px;cursor:pointer;font:17px/1.2 var(--fell);text-align:center}
+.portas-quartos button:hover,.portas-quartos button[aria-current="true"]{border-color:#a07a4b;color:var(--lanterna-2)}
+.portas-quartos small{display:block;font:italic 13px var(--fell);color:var(--cinza-luz)}
+.bolsa{padding:18px 20px}
+.bolsa .moedas-linha{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:8px;font-size:17px}
+
+/* ---------- COFRE ---------- */
+.cofre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.cofre{grid-template-columns:1fr}}
+.caixa-forte{padding:26px 24px 22px;border-radius:10px;text-align:center;border:3px solid #15110d;
+  background:
+    radial-gradient(circle at 12px 12px,#8f8a80 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#8f8a80 0 4px,transparent 5px),
+    radial-gradient(circle at 12px calc(100% - 12px),#8f8a80 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#8f8a80 0 4px,transparent 5px),
+    linear-gradient(180deg,#3d3a36,#25231f);
+  box-shadow:inset 0 0 0 6px #2f2c28,inset 0 0 0 8px #55504a,0 16px 30px rgba(0,0,0,.55)}
+.caixa-forte .rotulo{font:italic 18px var(--fell);color:#c9c0b0}
+.caixa-forte .tibares{font:400 clamp(56px,9vw,96px)/1 var(--fell);color:#f0e7d4;margin:8px 0 2px;text-shadow:0 2px 0 #000,0 0 30px rgba(220,225,230,.18)}
+.caixa-forte .tibares small{font-size:.38em;color:#c9c0b0;margin-left:6px}
+.caixa-forte .outras{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:17px;color:#d8cfbd}
+.caixa-forte .outras b{font:400 22px var(--fell);color:#f3e3bd}
+.caixa-forte .valor{margin-top:10px;font:italic 15px var(--fell);color:#a69d8e}
+.tesoureiro{padding:22px 22px 18px;display:flex;flex-direction:column;gap:2px}
+.tesoureiro h3{font-size:24px}
+.escolha{display:inline-flex;align-self:flex-start;border:1px solid #7b5a32;border-radius:8px;overflow:hidden;margin:10px 0 12px}
+.escolha label{padding:5px 14px;cursor:pointer;font:17px var(--fell);position:relative}
+.escolha input{position:absolute;opacity:0;pointer-events:none}
+.escolha label:has(input:checked){background:#d7a650;color:#2a1b0d}
+.escolha label:has(input:focus-visible){outline:2px solid var(--lacre)}
+.campo{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--tinta-2)}
+.papel input[type=text],.papel input[type=number],.papel input[type=password],.papel select,.papel textarea{
+  border:1px solid #a88a5c;background:#fbf4e4;border-radius:5px;padding:6px 9px;font-size:17px;color:var(--tinta);min-width:0}
+.campo-tibar input{font:400 30px var(--fell)!important;padding:4px 10px!important;width:100%}
+.linha-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+details.outras-moedas summary{cursor:pointer;font:italic 16px var(--fell);color:var(--tinta-2);margin:10px 0 6px}
+.tesoureiro .btn[type=submit]{align-self:flex-start;margin-top:8px}
+
+/* ---------- DESPENSA ---------- */
+.barris{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.barril{text-align:center}
+.barril .corpo{position:relative;height:170px;margin:0 auto;width:132px;border-radius:40px/18px;overflow:hidden;
+  background:
+    linear-gradient(0deg,transparent 0 18%,#2a1f16 18% 21%,transparent 21% 79%,#2a1f16 79% 82%,transparent 82%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.20) 0 2px,transparent 2px 22px),
+    linear-gradient(90deg,#4e3520,#7a5634 45%,#4e3520);
+  box-shadow:0 12px 20px rgba(0,0,0,.5)}
+.barril .nivel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(240,176,74,.55),rgba(240,176,74,.25));border-top:2px solid var(--lanterna-2);transition:height .4s}
+.barril .nivel.pouco{background:linear-gradient(180deg,rgba(217,120,60,.6),rgba(217,120,60,.25));border-top-color:#ffb07a}
+.barril .nivel.acabou{background:none;border-top:0}
+.barril .qt{position:absolute;inset:auto 0 50%;transform:translateY(50%);font:26px var(--fell);color:#fff3da;text-shadow:0 2px 4px #000}
+.barril .qt small{display:block;font:italic 13px var(--fell)}
+.barril h3{font:21px/1.15 var(--fell);color:var(--lanterna-2);margin:10px 0 2px}
+.barril .ate{font:italic 15px var(--fell);color:var(--cinza-luz)}
+.barril .ate.pouco{color:#ffc07a}.barril .ate.acabou{color:#ffa08c}
+.barril .btn{margin-top:8px}
+.conta-rapida{border:1px dashed #a88a5c;border-radius:6px;padding:10px 12px 12px;margin:2px 0 0;background:rgba(255,250,235,.45)}
+.conta-rapida legend{font:italic 17px var(--fell);color:var(--tinta);padding:0 6px}
+.conta-rapida .dias{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:16px}
+.conta-rapida .dias input{width:70px}
+.conta-rapida .dias button{border:1px solid #a88a5c;background:#fbf4e4;border-radius:999px;padding:1px 11px;cursor:pointer;font:15px var(--texto);color:var(--tinta)}
+.conta-rapida .dias button[aria-pressed="true"]{background:#d7a650;border-color:#7b5a32}
+.conta-rapida .conta{margin:8px 0 0;font:18px var(--fell);color:var(--tinta)}
+.bilhete-cozinha{max-width:620px;margin:6px auto 26px;padding:16px 22px;transform:rotate(.6deg)}
+
+/* ---------- CRÔNICAS ---------- */
+.cronica{padding:28px 30px 20px;max-width:820px;margin:0 auto}
+.cronica .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cronica ol{list-style:none;margin:0;padding:0}
+.cronica li{padding:9px 0;border-bottom:1px solid rgba(43,32,24,.14);font-size:17px}
+.cronica li small{display:block;font:italic 14px var(--fell);color:var(--tinta-2)}
+
+/* ---------- entrar / sem guilda ---------- */
+.porta-entrada{max-width:440px;margin:30px auto 0;padding:26px 26px 20px}
+.porta-entrada form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+/* ---------- diálogos ---------- */
+dialog{border:0;padding:0;width:min(620px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(10,7,4,.62)}
+dialog form{padding:22px 24px 18px;display:flex;flex-direction:column;gap:11px;max-height:calc(100vh - 40px);overflow:auto}
+dialog h3{margin:0;font:400 25px var(--fell)}
+dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
 .data-campo{display:flex;gap:4px}
-.data-campo input{width:58px}.data-campo select{flex:1}.data-campo input.ano{width:76px}
+.data-campo input{width:62px}.data-campo select{flex:1}
+.data-campo input.ano{width:80px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px;max-height:210px;overflow:auto;border:1px solid #c4a978;border-radius:6px;padding:8px;background:#fbf4e4}
+.checks label{display:flex;gap:6px;align-items:center;font-size:16px}
+.secreto{border:1px dashed #7a5a8c;background:rgba(122,90,140,.08);border-radius:6px;padding:8px 10px}
 
-/* ---------- chips ---------- */
-.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:0 9px;font-size:13px;line-height:22px;
-  background:var(--papel-2);border:1px solid var(--linha);color:var(--tinta-2);white-space:nowrap}
-.chip.lacre{background:#f6d9d2;border-color:#d7a094;color:var(--lacre)}
-.chip.musgo{background:#dfe8d2;border-color:#a9bd92;color:#3a5229}
-.chip.mar{background:#d6e6ec;border-color:#9fc0cc;color:#21495a}
-.chip.ambar{background:#f7e3c4;border-color:#ddb57a;color:#7a4a0c}
-.chip.cinza{background:#e6e0d6;border-color:#c8bfb0;color:#5d5448}
-
-/* ---------- aviso ---------- */
-.alerta{border:1px solid #d7a094;background:linear-gradient(180deg,#fbe9e3,#f6d9d2);color:#5e1a12;border-radius:var(--raio);
-  padding:12px 16px;margin-top:18px;display:flex;gap:12px;align-items:flex-start}
-.alerta.ambar{border-color:#ddb57a;background:linear-gradient(180deg,#fbf0dc,#f7e3c4);color:#5c3a08}
-.alerta .ic{font-size:22px;line-height:1}
-.alerta ul{margin:4px 0 0;padding-left:18px}
-
-/* ---------- painel inicial ---------- */
-.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.num{background:linear-gradient(180deg,#fbf3e2,var(--papel-2));border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;cursor:pointer;text-align:left}
-.num:hover{border-color:var(--ouro)}
-.num .v{font:600 28px Cinzel,serif;color:var(--couro);line-height:1.1}
-.num .r{font-size:14px;color:var(--mudo)}
-.avisos{white-space:pre-wrap;font-size:17px;background:rgba(255,255,255,.35);border-left:3px solid var(--ouro);padding:10px 14px;border-radius:0 8px 8px 0}
-
-/* ---------- missões ---------- */
-.colunas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-@media(max-width:980px){.colunas{grid-template-columns:1fr}}
-.coluna{background:rgba(255,255,255,.22);border:1px solid var(--linha);border-radius:var(--raio);padding:12px}
-.coluna>h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}
-.coluna>.lista{display:flex;flex-direction:column;gap:10px}
-.missao{background:#fffaf0;border:1px solid var(--linha);border-radius:9px;padding:12px 13px;position:relative;box-shadow:0 2px 6px rgba(59,42,28,.07)}
-.missao.proposta{border-style:dashed;background:#fdf6e7}
-.missao h4{font-size:16px;line-height:1.25;padding-right:4px}
-.missao .meta{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
-.missao .desc{font-size:15.5px;color:var(--tinta-2);white-space:pre-wrap;margin:6px 0;max-height:7.5em;overflow:hidden;position:relative}
-.missao .desc.aberta{max-height:none}
-.missao .mais{font-size:13px;padding:0;border:0;background:none;color:var(--lacre);cursor:pointer}
-.missao .quem{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.missao .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.missao .segredo{margin-top:8px;font-size:14.5px;background:#efe4f3;border:1px solid #cbb5d6;border-radius:7px;padding:6px 9px;color:#4a2f57;white-space:pre-wrap}
-.missao .resultado{margin-top:6px;font-size:15px;font-style:italic;color:var(--tinta-2);white-space:pre-wrap}
-.missao .por{font-size:13px;color:var(--mudo);margin-top:4px}
-details.arquivo{margin-top:16px}
-details.arquivo summary{cursor:pointer;font:600 14px Cinzel,serif;color:var(--tinta-2);letter-spacing:.04em}
-
-/* ---------- membros ---------- */
-.membro{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;background:#fffaf0;border:1px solid var(--linha);border-radius:9px;padding:9px 11px;position:relative}
-.membro.fora{background:#f8efe0}
-.retrato{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--papel-3);border:2px solid var(--linha-2);display:grid;place-items:center;font:600 18px Cinzel,serif;color:var(--tinta-2);overflow:hidden}
-.retrato img{width:100%;height:100%;object-fit:cover}
-.membro .nome{font-weight:600;font-size:16.5px;line-height:1.2}
-.membro .onde{font-size:14px;color:var(--tinta-2);line-height:1.3;margin-top:2px}
-.membro .editar{position:absolute;top:6px;right:6px}
-.filtros{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.filtros .btn[aria-pressed="true"]{background:var(--couro);color:#f6e2b0;border-color:var(--couro)}
-
-/* ---------- baú ---------- */
-.bau-tabela{width:100%;border-collapse:collapse;font-size:16px}
-.bau-tabela th{text-align:left;font:600 12px Cinzel,serif;letter-spacing:.07em;color:var(--mudo);border-bottom:1px solid var(--linha-2);padding:6px 8px}
-.bau-tabela td{border-bottom:1px solid rgba(201,173,128,.5);padding:7px 8px;vertical-align:top}
-.bau-tabela tr:hover td{background:rgba(255,255,255,.35)}
-.bau-tabela .q{font-variant-numeric:tabular-nums;font-weight:600;width:56px}
-.bau-tabela .ac{text-align:right;white-space:nowrap;width:1%}
-.bau-tabela .d{font-size:14px;color:var(--mudo);margin-top:2px;max-width:70ch}
-.bau-cab{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0 6px}
-.bau-cab h3{font-size:17px}
-
-/* ---------- mantimentos ---------- */
-.barra{height:8px;border-radius:999px;background:var(--papel-3);overflow:hidden;margin-top:5px}
-.barra i{display:block;height:100%;background:var(--musgo);border-radius:999px}
-.barra i.ambar{background:var(--ambar)}.barra i.lacre{background:var(--lacre)}
-
-/* ---------- caixa ---------- */
-.moedas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:560px){.moedas{grid-template-columns:repeat(2,1fr)}}
-.moeda{text-align:center;border:1px solid var(--linha);border-radius:var(--raio);padding:12px 8px;background:linear-gradient(180deg,#fbf3e2,var(--papel-2))}
-.moeda .v{font:600 26px Cinzel,serif}
-.moeda .r{font-size:13px;color:var(--mudo);letter-spacing:.05em}
-.moeda.pl .v{color:#5d6b78}.moeda.po .v{color:var(--ouro)}.moeda.pp .v{color:#7d7d7d}.moeda.pc .v{color:#9a5b2d}
-
-/* ---------- registro ---------- */
-.log{list-style:none;margin:0;padding:0}
-.log li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:7px 4px;border-bottom:1px solid rgba(201,173,128,.5);font-size:16px}
-.log li .q{font-size:13.5px;color:var(--mudo)}
-@media(max-width:600px){.log li{grid-template-columns:1fr;gap:0}}
-
-/* ---------- diálogo ---------- */
-dialog{border:1px solid var(--linha-2);border-radius:12px;padding:0;background:var(--papel);color:var(--tinta);width:min(640px,calc(100vw - 24px));box-shadow:0 20px 50px rgba(30,20,10,.4)}
-dialog::backdrop{background:rgba(30,20,10,.45)}
-dialog form{padding:18px 20px;display:flex;flex-direction:column;gap:11px;max-height:calc(100vh - 60px);overflow:auto}
-dialog h3{font-size:19px}
-dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;position:sticky;bottom:-18px;background:var(--papel);padding:10px 0 2px}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;max-height:220px;overflow:auto;border:1px solid var(--linha);border-radius:8px;padding:8px;background:#fffaf0}
-.checks label{display:flex;gap:6px;align-items:center;font-size:15px}
-.secreto{border:1px solid #cbb5d6;background:#f4ecf7;border-radius:8px;padding:8px 10px}
-
-/* ---------- login ---------- */
-.entrar{max-width:420px;margin:50px auto 0}
-.entrar form{display:flex;flex-direction:column;gap:10px}
-
-/* ---------- aviso flutuante ---------- */
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:9999;max-width:min(92vw,520px);
-  padding:10px 16px;border-radius:12px;background:var(--couro);color:#fbf3e2;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);
-  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);z-index:9999;max-width:min(92vw,540px);
+  padding:11px 18px;border-radius:8px;background:#2a1b0d;color:var(--lanterna-2);border:1px solid #6b4a1b;font:17px var(--fell);
+  box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-#toast.erro{background:var(--lacre)}
+#toast.erro{background:#5e1a12;color:#ffe2d8;border-color:#a33}
 
-@media(max-width:720px){
-  .topo-in{grid-template-columns:auto 1fr}
-  .hoje{grid-column:1/-1;justify-self:start;text-align:left}
-  .hoje .sessao{justify-content:flex-start}
-  .bau-tabela .esconde{display:none}
+@media(max-width:640px){
+  body{font-size:17px}
+  .placa{padding:14px 22px 12px}
+  .sessao{position:static;justify-content:center;margin-bottom:8px}
+  .corredor{grid-template-columns:repeat(2,1fr)}
+  .porta .arco{height:140px}
+  .cartazes{columns:1}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="topo">
-  <div class="topo-in">
-    <div class="brasao" aria-hidden="true">🏰</div>
-    <div>
-      <h1 id="baseNome">Base da Equipe</h1>
-      <div class="sub" id="baseSub">Centro de operações da equipe</div>
-    </div>
-    <div class="hoje">
-      <span>Hoje é</span>
-      <strong id="hojeTxt">…</strong>
-      <div class="sessao">
-        <select id="seletorBase" hidden aria-label="Escolher base"></select>
-        <span id="quemSou" class="peq"></span>
-        <button class="btn fino" id="btnSair" type="button" hidden>Sair</button>
-      </div>
-    </div>
+<header class="fachada">
+  <div class="sessao"><span id="quemSou"></span><button class="btn leve" id="btnSair" type="button" hidden>Sair</button></div>
+  <div class="correntes" aria-hidden="true"><i></i><i></i></div>
+  <div class="placa">
+    <h1 id="nomeEquipe">A Guilda</h1>
+    <div class="casa" id="nomeCasa"></div>
   </div>
-  <nav class="abas" id="abas" role="tablist" hidden>
-    <button class="aba" role="tab" data-aba="painel">Painel</button>
-    <button class="aba" role="tab" data-aba="missoes">Missões <span class="n" id="nMissoes" hidden></span></button>
-    <button class="aba" role="tab" data-aba="membros">Quem está fora <span class="n ok" id="nFora" hidden></span></button>
-    <button class="aba" role="tab" data-aba="bau">Baú</button>
-    <button class="aba" role="tab" data-aba="mantimentos">Mantimentos <span class="n" id="nMant" hidden></span></button>
-    <button class="aba" role="tab" data-aba="caixa">Caixa</button>
-    <button class="aba" role="tab" data-aba="registro">Registro</button>
+  <div><label class="troca" id="troca" hidden>Outra equipe <select id="seletorBase" aria-label="Trocar de equipe"></select></label></div>
+  <p class="dia" id="dia"></p>
+  <nav class="rumo" id="rumo" aria-label="Cômodos da guilda" hidden>
+    <button type="button" data-ir="salao" data-som="porta-fechar">Salão</button>
+    <button type="button" data-ir="missoes" data-som="porta">Quadro de missões<span class="sinal" id="sMissoes" hidden></span></button>
+    <button type="button" data-ir="armazem" data-som="porta">Armazém</button>
+    <button type="button" data-ir="quarto" id="rumoQuarto" data-som="porta">Meu quarto</button>
+    <button type="button" data-ir="cofre" data-som="porta">Cofre</button>
+    <button type="button" data-ir="despensa" data-som="porta">Despensa<span class="sinal" id="sDespensa" hidden></span></button>
+    <button type="button" data-ir="cronicas" data-som="livro">Crônicas</button>
   </nav>
 </header>
 
 <main class="wrap">
-  <!-- login -->
-  <div class="entrar painel" id="telaEntrar" hidden>
-    <h2>Entrar na base</h2>
-    <p class="mudo">Use o mesmo usuário e senha da sua ficha.</p>
+  <section class="papel porta-entrada" id="telaEntrar" hidden>
+    <h3>Bata na porta</h3>
+    <p class="mudo" style="margin:4px 0 0">Entre com o mesmo usuário e senha da sua ficha.</p>
     <form id="formEntrar">
       <label class="campo">Usuário<input type="text" id="usuario" autocomplete="username" required></label>
       <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
-      <button class="btn pri" type="submit">Entrar</button>
-      <p class="peq" id="erroEntrar" style="color:var(--lacre)" hidden></p>
+      <button class="btn" type="submit">Entrar na guilda</button>
+      <p id="erroEntrar" style="color:var(--lacre);margin:0" hidden></p>
     </form>
-  </div>
+  </section>
 
-  <!-- sem base -->
-  <div class="painel" id="telaSemBase" hidden style="margin-top:30px">
-    <h2>Nenhuma base ainda</h2>
+  <section class="papel porta-entrada" id="telaSemBase" hidden>
+    <h3>Nenhuma guilda por aqui</h3>
     <p class="mudo" id="semBaseTxt"></p>
-    <div id="criarBase" hidden>
-      <div class="linha-campos">
-        <label class="campo">Equipe<select id="criarEquipe"></select></label>
-        <label class="campo">Nome da base<input type="text" id="criarNome" value="Casa da equipe em Valkaria" maxlength="120"></label>
+    <p id="criarBase" hidden><a class="btn" href="gerenciador_equipes.html">Abrir o Gerenciador de Equipes</a></p>
+  </section>
+
+  <!-- SALÃO -->
+  <section class="lugar" data-lugar="salao" hidden>
+    <div class="corredor" id="corredor"></div>
+    <div class="salao-baixo">
+      <div>
+        <h2 class="subtitulo">Mural de presença</h2>
+        <p class="legenda">Placa clara: está em casa. Placa escura: saiu, e o bilhete diz para onde.</p>
+        <div class="mural">
+          <div class="mural-filtros" id="filtrosMural">
+            <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-f="base" aria-pressed="false">Em casa</button>
+            <button type="button" data-f="fora" aria-pressed="false">Fora</button>
+            <input type="search" id="buscaMembro" placeholder="Procurar alguém" aria-label="Procurar membro">
+          </div>
+          <div class="placas" id="placas"></div>
+        </div>
+        <p class="contagem-presenca" id="contagemPresenca"></p>
       </div>
-      <p><button class="btn pri" id="btnCriarBase" type="button">Criar base</button></p>
-    </div>
-  </div>
-
-  <div id="alertas"></div>
-
-  <!-- PAINEL -->
-  <section class="secao" data-tela="painel" hidden>
-    <div class="painel">
-      <div class="cab"><h2>Visão geral</h2><div class="acoes"><button class="btn" id="btnEditarBase" type="button" hidden>⚙ Configurar base</button></div></div>
-      <div class="resumo" id="resumo"></div>
-    </div>
-    <div class="painel">
-      <div class="cab"><h2>Avisos da casa</h2></div>
-      <div id="avisos"></div>
-    </div>
-    <div class="painel">
-      <div class="cab"><h2>Últimos acontecimentos</h2><button class="btn claro fino" data-ir="registro" type="button">Ver tudo →</button></div>
-      <ul class="log" id="logCurto"></ul>
+      <aside>
+        <div class="papel bilhete" id="recado"></div>
+        <h2 class="subtitulo">Conversas no salão</h2>
+        <p class="legenda">O que aconteceu por aqui há pouco.</p>
+        <ul class="boatos" id="boatos"></ul>
+        <button class="btn leve" type="button" data-ir="cronicas">Ler as crônicas inteiras</button>
+      </aside>
     </div>
   </section>
 
-  <!-- MISSÕES -->
-  <section class="secao" data-tela="missoes" hidden>
-    <div class="cab">
-      <h2>Quadro de missões</h2>
-      <div class="acoes"><button class="btn pri" id="btnNovaMissao" type="button">✒ Propor missão</button></div>
+  <!-- QUADRO DE MISSÕES -->
+  <section class="lugar" data-lugar="missoes" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Quadro de missões</h2><p>Contratos pregados na cortiça. Assine o seu nome para ir junto.</p></div>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn" id="btnNovaMissao" type="button">Pregar um pedido</button><button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button></div>
     </div>
-    <div class="colunas">
-      <div class="coluna"><h3>Propostas <span class="chip" id="cProp">0</span></h3><div class="lista" id="colProp"></div></div>
-      <div class="coluna"><h3>Disponíveis <span class="chip" id="cDisp">0</span></h3><div class="lista" id="colDisp"></div></div>
-      <div class="coluna"><h3>Em andamento <span class="chip" id="cAnd">0</span></h3><div class="lista" id="colAnd"></div></div>
-    </div>
-    <details class="arquivo">
-      <summary>Arquivo — concluídas, falhas e recusadas (<span id="cArq">0</span>)</summary>
-      <div class="grade g3" id="colArq" style="margin-top:12px"></div>
-    </details>
-  </section>
-
-  <!-- MEMBROS -->
-  <section class="secao" data-tela="membros" hidden>
-    <div class="cab">
-      <h2>Quem está onde</h2>
-      <div class="filtros" id="filtrosMembros">
-        <button class="btn fino" data-f="todos" aria-pressed="true" type="button">Todos</button>
-        <button class="btn fino" data-f="base" aria-pressed="false" type="button">Na base</button>
-        <button class="btn fino" data-f="fora" aria-pressed="false" type="button">Fora</button>
-        <input type="search" id="buscaMembro" placeholder="Buscar…" aria-label="Buscar membro" style="width:150px">
+    <div class="quadro-cena">
+      <div>
+        <div class="cortica"><div class="cartazes" id="cartazes"></div></div>
+        <details class="gaveta">
+          <summary>Gaveta de contratos encerrados (<span id="cArq">0</span>)</summary>
+          <div class="cartazes" id="arquivo"></div>
+        </details>
       </div>
+      <aside class="papel bandeja">
+        <h3>Pedidos esperando o selo</h3>
+        <p class="mudo peq" style="margin:4px 0 6px" id="bandejaTxt"></p>
+        <div id="pedidos"></div>
+      </aside>
     </div>
-    <div class="grade g3" id="listaMembros"></div>
   </section>
 
-  <!-- BAÚ -->
-  <section class="secao" data-tela="bau" hidden>
-    <div class="painel">
-      <div class="cab">
-        <h2>Baú da base</h2>
-        <div class="acoes">
-          <input type="search" id="buscaBau" placeholder="Buscar item…" aria-label="Buscar item">
-          <button class="btn" id="btnNovoItem" type="button" hidden>＋ Item novo</button>
+  <!-- ARMAZÉM -->
+  <section class="lugar" data-lugar="armazem" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Armazém da guilda</h2><p>O que é de todos. Pegue o que precisar; o intendente anota tudo no livro.</p></div>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn madeira" id="btnNovoItem" type="button" hidden>Pôr item novo</button><button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button></div>
+    </div>
+    <div class="armazem">
+      <div>
+        <div class="estante">
+          <div class="estante-busca"><input type="search" id="buscaBau" placeholder="Procurar nas prateleiras" aria-label="Procurar item"></div>
+          <div id="prateleiras"></div>
+        </div>
+        <p class="peq mudo">Para guardar algo, use “Levar para a guilda” no inventário da sua ficha.</p>
+      </div>
+      <aside class="papel livro">
+        <h3>Livro do intendente</h3>
+        <p class="mudo peq" style="margin:2px 0 0">Entradas e saídas do armazém.</p>
+        <ul class="razao" id="razaoArmazem"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- QUARTO -->
+  <section class="lugar" data-lugar="quarto" hidden>
+    <div class="titulo-lugar">
+      <div><h2 id="tituloQuarto">Meu quarto</h2><p id="subQuarto"></p></div>
+      <button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button>
+    </div>
+    <div class="quarto">
+      <div class="bau">
+        <div class="tampa" id="tampaBau">Baú</div>
+        <div class="dentro"><div id="bauQuarto"></div></div>
+      </div>
+      <aside>
+        <div class="papel bolsa" id="bolsaQuarto"></div>
+        <div id="corredorQuartos" style="margin-top:22px" hidden>
+          <h2 class="subtitulo" style="font-size:22px">Corredor dos quartos</h2>
+          <div class="portas-quartos" id="portasQuartos"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- COFRE -->
+  <section class="lugar" data-lugar="cofre" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Cofre</h2><p>O dinheiro da casa. Tudo o que entra e sai passa pelas mãos do tesoureiro.</p></div>
+      <button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button>
+    </div>
+    <div class="cofre">
+      <div>
+        <div class="caixa-forte" id="caixaForte"></div>
+        <div class="papel livro" style="margin-top:22px">
+          <h3>Livro do tesoureiro</h3>
+          <ul class="razao" id="razaoCofre"></ul>
         </div>
       </div>
-      <p class="peq mudo" style="margin:0">Para guardar algo, use o botão 📦 no inventário da sua ficha. O que você tira daqui chega na ficha em alguns segundos.</p>
-      <div id="baus"></div>
-    </div>
-  </section>
-
-  <!-- MANTIMENTOS -->
-  <section class="secao" data-tela="mantimentos" hidden>
-    <div class="painel">
-      <div class="cab">
-        <h2>Mantimentos da base</h2>
-        <div class="acoes"><button class="btn pri" id="btnNovoMant" type="button">＋ Mantimento</button></div>
-      </div>
-      <p class="peq mudo" style="margin:0 0 10px">Baixa manual. A previsão usa o consumo por pessoa e quantos estavam na base na última contagem. Quando a data da Timeline passa do limite, o Mestre recebe o aviso.</p>
-      <div id="listaMant"></div>
-    </div>
-  </section>
-
-  <!-- CAIXA -->
-  <section class="secao" data-tela="caixa" hidden>
-    <div class="painel">
-      <div class="cab"><h2>Caixa da casa</h2><span class="mudo peq" id="caixaTotal"></span></div>
-      <div class="moedas" id="moedas"></div>
-    </div>
-    <div class="painel">
-      <div class="cab"><h2>Movimentar</h2></div>
-      <form id="formCaixa">
-        <div class="filtros" style="margin-bottom:10px">
-          <label class="chip"><input type="radio" name="sentido" value="1" checked> Depositar</label>
-          <label class="chip"><input type="radio" name="sentido" value="-1"> Retirar</label>
+      <form class="papel tesoureiro" id="formCaixa">
+        <h3>Falar com o tesoureiro</h3>
+        <div class="escolha" role="radiogroup" aria-label="Depositar ou sacar">
+          <label><input type="radio" name="sentido" value="dep" checked> Depositar</label>
+          <label><input type="radio" name="sentido" value="saq"> Sacar</label>
         </div>
-        <div class="linha-campos">
-          <label class="campo">PL<input type="number" min="0" step="1" id="cxPl" value="0"></label>
-          <label class="campo">PO<input type="number" min="0" step="1" id="cxPo" value="0"></label>
-          <label class="campo">PP<input type="number" min="0" step="1" id="cxPp" value="0"></label>
-          <label class="campo">PC<input type="number" min="0" step="1" id="cxPc" value="0"></label>
-        </div>
-        <label class="campo" style="margin-top:10px">Motivo<input type="text" id="cxMotivo" maxlength="300" placeholder="ex.: pagamento da escolta, aluguel dos estábulos…"></label>
-        <p class="peq mudo">O caixa não mexe na sua ficha: ajuste a sua bolsa lá também.</p>
-        <button class="btn pri" type="submit">Registrar</button>
+        <label class="campo"><span id="cxFichaRot">Da bolsa de</span><select id="cxFicha"></select></label>
+        <p class="mudo peq" id="cxBolsa" style="margin:6px 0 10px"></p>
+        <label class="campo campo-tibar">Tibares (T$)<input type="number" min="0" step="1" id="cxT" value="0" inputmode="numeric"></label>
+        <details class="outras-moedas">
+          <summary>Outras moedas (PL, PO, PP, PC)</summary>
+          <div class="linha-campos">
+            <label class="campo">PL<input type="number" min="0" step="1" id="cxPl" value="0"></label>
+            <label class="campo">PO<input type="number" min="0" step="1" id="cxPo" value="0"></label>
+            <label class="campo">PP<input type="number" min="0" step="1" id="cxPp" value="0"></label>
+            <label class="campo">PC<input type="number" min="0" step="1" id="cxPc" value="0"></label>
+          </div>
+        </details>
+        <label class="campo" style="margin-top:10px">Motivo<input type="text" id="cxMotivo" maxlength="300" placeholder="opcional"></label>
+        <p class="mudo peq" id="cxAjuda"></p>
+        <button class="btn" type="submit" id="cxOk">Depositar</button>
       </form>
     </div>
-    <div class="painel">
-      <div class="cab"><h2>Histórico do caixa</h2></div>
-      <ul class="log" id="logCaixa"></ul>
-    </div>
   </section>
 
-  <!-- REGISTRO -->
-  <section class="secao" data-tela="registro" hidden>
-    <div class="painel">
-      <div class="cab">
-        <h2>Registro da base</h2>
-        <select id="filtroLog" aria-label="Filtrar registro">
-          <option value="">Tudo</option><option value="missao">Missões</option><option value="status">Quem está fora</option>
-          <option value="bau">Baú</option><option value="mantimento">Mantimentos</option><option value="caixa">Caixa</option><option value="geral">Geral</option>
-        </select>
-      </div>
-      <ul class="log" id="logTudo"></ul>
+  <!-- DESPENSA -->
+  <section class="lugar" data-lugar="despensa" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Despensa</h2><p>Barris, sacos e caixas. A conta segue o calendário da Timeline e quem está em casa.</p></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="btnEstocar" type="button">Estocar para todo mundo</button><button class="btn madeira" id="btnNovoMant" type="button">Trazer mantimento</button><button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button></div>
+    </div>
+    <div id="bilheteCozinha"></div>
+    <div class="barris" id="barris"></div>
+  </section>
+
+  <!-- CRÔNICAS -->
+  <section class="lugar" data-lugar="cronicas" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Crônicas da guilda</h2><p>Tudo o que aconteceu na casa, do mais recente ao mais antigo.</p></div>
+      <button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button>
+    </div>
+    <div class="papel cronica">
+      <div class="filtros"><select id="filtroLog" aria-label="Filtrar crônicas">
+        <option value="">Tudo</option><option value="missao">Missões</option><option value="status">Idas e vindas</option>
+        <option value="bau">Armazém e quartos</option><option value="mantimento">Despensa</option><option value="caixa">Cofre</option><option value="geral">A casa</option>
+      </select></div>
+      <ol id="cronicas"></ol>
     </div>
   </section>
 </main>
 
 <!-- diálogos -->
-<dialog id="dlgMissao"><form method="dialog" id="formMissao">
-  <h3 id="dlgMissaoTit">Missão</h3>
-  <label class="campo">Título<input type="text" id="mTitulo" maxlength="160" required></label>
+<dialog id="dlgMissao" class="papel"><form method="dialog" id="formMissao">
+  <h3 id="dlgMissaoTit">Novo pedido</h3>
+  <label class="campo">Título do cartaz<input type="text" id="mTitulo" maxlength="160" required></label>
   <div class="linha-campos">
-    <label class="campo">Contratante<input type="text" id="mContratante" maxlength="200"></label>
-    <label class="campo">Local<input type="text" id="mLocal" maxlength="200"></label>
+    <label class="campo">Quem contrata<input type="text" id="mContratante" maxlength="200"></label>
+    <label class="campo">Onde<input type="text" id="mLocal" maxlength="200"></label>
   </div>
   <div class="linha-campos">
-    <label class="campo">Recompensa<input type="text" id="mRecompensa" maxlength="400"></label>
-    <label class="campo">Risco<select id="mRisco"><option value="">—</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option><option value="mortal">Mortal</option></select></label>
+    <label class="campo">Recompensa<input type="text" id="mRecompensa" maxlength="400" placeholder="300 T$"></label>
+    <label class="campo">Perigo<select id="mRisco"><option value="">não se sabe</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option><option value="mortal">Mortal</option></select></label>
     <label class="campo">Vagas<input type="number" id="mVagas" min="1" max="60" placeholder="livre"></label>
   </div>
-  <label class="campo">Prazo (data in-game)<span class="data-campo" id="mPrazo"></span></label>
-  <label class="campo">Descrição<textarea id="mDescricao" maxlength="6000" rows="4"></textarea></label>
+  <label class="campo">Prazo<span class="data-campo" id="mPrazo"></span></label>
+  <label class="campo">O que diz o cartaz<textarea id="mDescricao" maxlength="6000" rows="4"></textarea></label>
   <div id="mSoMestre" hidden>
-    <div class="linha-campos">
-      <label class="campo">Situação<select id="mStatus">
-        <option value="proposta">Proposta</option><option value="disponivel">Disponível</option><option value="andamento">Em andamento</option>
-        <option value="concluida">Concluída</option><option value="falhou">Falhou</option><option value="recusada">Recusada</option></select></label>
-    </div>
-    <div class="linha-campos">
+    <label class="campo">Situação<select id="mStatus">
+      <option value="proposta">Pedido (sem selo)</option><option value="disponivel">No quadro</option><option value="andamento">Em andamento</option>
+      <option value="concluida">Cumprido</option><option value="falhou">Fracassado</option><option value="recusada">Recusado</option></select></label>
+    <div class="linha-campos" style="margin-top:8px">
       <label class="campo">Partida<span class="data-campo" id="mPartida"></span></label>
-      <label class="campo">Retorno previsto<span class="data-campo" id="mRetorno"></span></label>
+      <label class="campo">Volta prevista<span class="data-campo" id="mRetorno"></span></label>
     </div>
-    <div class="campo">Participantes<div class="checks" id="mParticipantes"></div></div>
-    <label class="campo">Resultado<textarea id="mResultado" maxlength="4000" rows="2"></textarea></label>
-    <label class="campo secreto">🔒 Notas do Mestre (só Mestres veem)<textarea id="mNotas" maxlength="8000" rows="3"></textarea></label>
+    <div class="campo" style="margin-top:8px">Quem assinou<div class="checks" id="mParticipantes"></div></div>
+    <label class="campo" style="margin-top:8px">Como terminou<textarea id="mResultado" maxlength="4000" rows="2"></textarea></label>
+    <label class="campo secreto" style="margin-top:8px">Notas do Mestre (só Mestres veem)<textarea id="mNotas" maxlength="8000" rows="3"></textarea></label>
   </div>
-  <p class="peq mudo" id="mAjuda"></p>
-  <div class="fim"><button class="btn" value="cancel" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+  <p class="mudo peq" id="mAjuda" style="margin:0"></p>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit" id="mOk">Pregar no quadro</button></div>
 </form></dialog>
 
-<dialog id="dlgStatus"><form method="dialog" id="formStatus">
+<dialog id="dlgStatus" class="papel"><form method="dialog" id="formStatus">
   <h3 id="dlgStatusTit">Onde está</h3>
   <label class="campo">Situação<select id="sStatus">
-    <option value="base">Na base</option><option value="fora">Fora (assunto próprio)</option><option value="viagem">Viajando</option>
-    <option value="ferido">Ferido / se recuperando</option><option value="desaparecido">Desaparecido</option><option value="outro">Outro</option></select></label>
-  <label class="campo">Nota<input type="text" id="sNota" maxlength="400" placeholder="ex.: foi visitar a família em Selentine"></label>
-  <label class="campo">Retorno previsto<span class="data-campo" id="sRetorno"></span></label>
-  <p class="peq mudo" id="sAjuda"></p>
-  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+    <option value="base">Em casa</option><option value="fora">Saiu (assunto próprio)</option><option value="viagem">Viajando</option>
+    <option value="ferido">Ferido, se recuperando</option><option value="desaparecido">Desaparecido</option><option value="outro">Outro</option></select></label>
+  <label class="campo">Bilhete<input type="text" id="sNota" maxlength="400" placeholder="para onde foi"></label>
+  <label class="campo">Volta prevista<span class="data-campo" id="sRetorno"></span></label>
+  <p class="mudo peq" id="sAjuda" style="margin:0"></p>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Pendurar a placa</button></div>
 </form></dialog>
 
-<dialog id="dlgBau"><form method="dialog" id="formBau">
+<dialog id="dlgBau" class="papel"><form method="dialog" id="formBau">
   <h3 id="dlgBauTit">Item</h3>
   <p id="bItemInfo" class="mudo" style="margin:0"></p>
-  <label class="campo">Quantidade<input type="number" id="bQtd" min="1" step="1" value="1" required></label>
-  <label class="campo" id="bDestinoCampo">Para<select id="bDestino"></select></label>
-  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit" id="bOk">Confirmar</button></div>
+  <label class="campo">Quantos<input type="number" id="bQtd" min="1" step="1" value="1" required></label>
+  <label class="campo">Para<select id="bDestino"></select></label>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit" id="bOk">Levar</button></div>
 </form></dialog>
 
-<dialog id="dlgNovoItem"><form method="dialog" id="formNovoItem">
-  <h3>Item novo no baú</h3>
+<dialog id="dlgNovoItem" class="papel"><form method="dialog" id="formNovoItem">
+  <h3>Pôr item novo</h3>
   <label class="campo">Nome<input type="text" id="niNome" maxlength="200" required></label>
   <div class="linha-campos">
-    <label class="campo">Quantidade<input type="number" id="niQtd" min="1" value="1" required></label>
+    <label class="campo">Quantos<input type="number" id="niQtd" min="1" value="1" required></label>
     <label class="campo">Peso (kg, cada)<input type="number" id="niPeso" min="0" step="0.01" value="0"></label>
   </div>
-  <label class="campo">Baú<select id="niBau"></select></label>
+  <label class="campo">Onde guardar<select id="niBau"></select></label>
   <label class="campo">Descrição<textarea id="niDesc" maxlength="3000" rows="3"></textarea></label>
-  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Guardar</button></div>
 </form></dialog>
 
-<dialog id="dlgMant"><form method="dialog" id="formMant">
+<dialog id="dlgMant" class="papel"><form method="dialog" id="formMant">
   <h3 id="dlgMantTit">Mantimento</h3>
   <div class="linha-campos">
-    <label class="campo">Nome<input type="text" id="tNome" maxlength="120" required placeholder="ex.: Rações de viagem"></label>
-    <label class="campo">Unidade<input type="text" id="tUnidade" maxlength="40" placeholder="ex.: porções, barris, kg"></label>
+    <label class="campo">O quê<input type="text" id="tNome" maxlength="120" required placeholder="rações de viagem"></label>
+    <label class="campo">Medida<input type="text" id="tUnidade" maxlength="40" placeholder="porções, barris, kg"></label>
   </div>
   <div class="linha-campos">
-    <label class="campo">Quantidade agora<input type="number" id="tQtd" min="0" step="any" required></label>
-    <label class="campo">Consumo por pessoa/dia<input type="number" id="tConsumo" min="0" step="any" value="0"></label>
-    <label class="campo">Pessoas consumindo<input type="number" id="tPessoas" min="0" step="1"></label>
+    <label class="campo">Quanto há agora<input type="number" id="tQtd" min="0" step="any" required></label>
+    <label class="campo">Gasto por pessoa ao dia<input type="number" id="tConsumo" min="0" step="any" value="0"></label>
+    <label class="campo">Quantos comem<input type="number" id="tPessoas" min="0" step="1"></label>
   </div>
-  <p class="peq mudo" id="tAjuda" style="margin:0"></p>
-  <label class="campo">Nota<input type="text" id="tNota" maxlength="400"></label>
-  <div class="fim"><button class="btn" type="button" id="tApagar" hidden style="margin-right:auto;color:var(--lacre)">Excluir</button><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar contagem</button></div>
+  <fieldset class="conta-rapida">
+    <legend>Conta rápida para todo mundo</legend>
+    <div class="dias">Deixar estoque para
+      <input type="number" id="tDias" min="1" max="365" step="1" value="7" aria-label="dias">
+      dias
+      <button type="button" data-dias="3">3</button><button type="button" data-dias="7">7</button>
+      <button type="button" data-dias="15">15</button><button type="button" data-dias="30">30</button>
+    </div>
+    <p class="conta" id="tConta"></p>
+    <button class="btn madeira peq" type="button" id="tEncher" style="margin-top:6px">Usar essa quantidade</button>
+  </fieldset>
+  <p class="mudo peq" id="tAjuda" style="margin:0"></p>
+  <label class="campo">Bilhete<input type="text" id="tNota" maxlength="400"></label>
+  <div class="fim"><button class="btn leve" type="button" id="tApagar" hidden style="margin-right:auto;color:var(--lacre)">Tirar da despensa</button><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Anotar a contagem</button></div>
 </form></dialog>
 
-<dialog id="dlgBase"><form method="dialog" id="formBase">
-  <h3>Configurar base</h3>
-  <label class="campo">Nome<input type="text" id="cfNome" maxlength="120" required></label>
-  <label class="campo">Endereço<input type="text" id="cfEndereco" maxlength="300" placeholder="ex.: Rua das Lanternas, centro de Valkaria"></label>
-  <label class="campo">Patronos<input type="text" id="cfPatronos" maxlength="600" placeholder="ex.: Lady Fulana de Tal, Duque Beltrano"></label>
-  <label class="campo">Avisos da casa<textarea id="cfAvisos" maxlength="4000" rows="5"></textarea></label>
-  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+<dialog id="dlgBase" class="papel"><form method="dialog" id="formBase">
+  <h3>A casa</h3>
+  <label class="campo">Nome da casa<input type="text" id="cfNome" maxlength="120" required></label>
+  <label class="campo">Endereço<input type="text" id="cfEndereco" maxlength="300" placeholder="rua e bairro"></label>
+  <label class="campo">Patronos<input type="text" id="cfPatronos" maxlength="600" placeholder="quem banca a casa"></label>
+  <label class="campo">Recado do Mestre (fica pregado no salão)<textarea id="cfAvisos" maxlength="4000" rows="5"></textarea></label>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Salvar</button></div>
 </form></dialog>
+
+<p class="creditos">Desenhos de <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> por Lorc, Delapouite, Willdabeast e Lucasms, licença <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-/* Base da Equipe — Projeto Players (Supabase). Tabelas e regras em
-   supabase/migrations/20261128120000_base_equipe.sql. Usa a mesma sessão das fichas. */
+/* A Guilda (Base da Equipe) — Projeto Players (Supabase). Tabelas e regras em
+   supabase/migrations/20261128120000_base_equipe.sql (+ 20261128110000_tibares.sql).
+   Usa a mesma sessão das fichas. Equipes: gerenciador_equipes.html. */
 const sb = supabase.createClient("https://drkcfrhjgkztdtneuofr.supabase.co", "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY");
 
 const MES = ["Caravana","Pomo","Keenvia","Sirravia","Vigília","Prussvia","Ceifa","Contenda","Clausura","Pharstyth","Véu","Pyra"];
 const idx = p => p ? p.y * 360 + p.m * 30 + p.d - 1 : null;
 const partes = i => { const y = Math.floor(i / 360), r = i - y * 360; return { y, m: Math.floor(r / 30), d: r % 30 + 1 }; };
 const fd = p => p ? `${p.d} de ${MES[p.m]} de ${p.y}` : "";
+const fdCurta = p => p ? `${p.d} de ${MES[p.m]}` : "";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = (v, p = 0) => { const n = Number(v); return Number.isFinite(n) ? n : p; };
 const fmt = n => num(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const juntar = l => l.length < 2 ? (l[0] || "") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`;
 
-const RISCO = { baixo: ["Risco baixo", "musgo"], medio: ["Risco médio", "ambar"], alto: ["Risco alto", "lacre"], mortal: ["☠ Mortal", "lacre"] };
-const STATUS_MEMBRO = {
-  base: ["Na base", "musgo"], fora: ["Fora", "ambar"], viagem: ["Viajando", "mar"],
-  ferido: ["Ferido", "lacre"], desaparecido: ["Desaparecido", "lacre"], outro: ["Outro", "cinza"], missao: ["Em missão", "mar"]
-};
-const SIT_MISSAO = { proposta: "Proposta", recusada: "Recusada", disponivel: "Disponível", andamento: "Em andamento", concluida: "Concluída", falhou: "Falhou" };
+const RISCO = { baixo: ["perigo baixo", "#4f7a4f"], medio: ["perigo médio", "#a8701c"], alto: ["perigo alto", "#9b2c22"], mortal: ["mortal", "#2b1b1b"] };
+const STATUS = { base: "em casa", fora: "saiu", viagem: "viajando", ferido: "ferido", desaparecido: "desaparecido", outro: "fora", missao: "em missão" };
+// desenhos em img/icones (game-icons.net, CC BY 3.0; créditos em img/icones/CREDITOS.md)
+const gi = (nome, cls = "") => `<span class="gi ${cls}" style="--src:url('img/icones/${nome}.svg')" aria-hidden="true"></span>`;
+const ICONE = { arma: "arma", armadura: "armadura", escudo: "escudo", consumivel: "pocao", pocao: "pocao", comida: "comida", municao: "municao",
+  ferramenta: "ferramenta", equipamento: "equipamento", tesouro: "tesouro", joia: "joia", pergaminho: "pergaminho", livro: "livro",
+  vestuario: "vestuario", montaria: "montaria", veiculo: "veiculo", servico: "servico", instrumento: "instrumento", magico: "magico", item_magico: "magico" };
+const icone = it => { for (const c of [it?.categoria, ...(Array.isArray(it?.categorias) ? it.categorias : [])]) if (ICONE[c]) return ICONE[c]; return it?.refeicao ? "comida" : "item"; };
+const GIRO = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; };
 
 const E = {
-  user: null, mestre: false, bases: [], baseId: null,
-  base: null, equipe: null, membros: [], minhas: [],
-  missoes: [], notas: {}, status: [], bau: [], mant: [], log: [],
-  hoje: null, aba: "painel", filtroMembro: "todos"
+  user: null, mestre: false, bases: [], baseId: null, base: null, membros: [], minhas: [],
+  missoes: [], notas: {}, status: [], bau: [], mant: [], log: [], hoje: null,
+  lugar: "salao", quarto: null, filtroMural: "todos", itemAberto: null
 };
 
-/* ---------- avisos ---------- */
+/* ---------- avisos e chamadas ---------- */
 function avisar(texto, erro = false) {
   const t = $("toast");
   t.textContent = texto; t.className = erro ? "on erro" : "on";
-  clearTimeout(avisar.t); avisar.t = setTimeout(() => (t.className = erro ? "erro" : ""), erro ? 6000 : 3600);
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => (t.className = erro ? "erro" : ""), erro ? 6500 : 3600);
 }
 const erroMsg = e => (e?.message || String(e)).replace(/^.*?ERROR:\s*/, "");
-async function rodar(promessa, ok) {
+// efeito: som tocado quando dá certo (som.js); erro faz uma batida seca
+async function rodar(promessa, ok, efeito) {
   const { data, error } = await promessa;
-  if (error) { console.warn(error); avisar(erroMsg(error), true); return null; }
+  if (error) { console.warn(error); avisar(erroMsg(error), true); window.Som?.tocar("batida"); return null; }
   if (ok) avisar(ok);
+  if (efeito) window.Som?.tocar(efeito);
   return data ?? true;
 }
-async function registrar(tipo, texto) {
-  await sb.from("base_log").insert({ base_id: E.baseId, tipo, texto: texto.slice(0, 600) });
-}
+async function registrar(tipo, texto) { await sb.from("base_log").insert({ base_id: E.baseId, tipo, texto: texto.slice(0, 600) }); }
 
-/* ---------- campos de data in-game ---------- */
+/* ---------- datas in-game ---------- */
 function campoData(el, valor, vazio = true) {
   el.innerHTML = `<input type="number" min="1" max="30" class="dia" aria-label="dia" placeholder="dia">
-    <select class="mes" aria-label="mês">${vazio ? '<option value="">—</option>' : ""}${MES.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select>
+    <select class="mes" aria-label="mês">${vazio ? '<option value="">sem data</option>' : ""}${MES.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select>
     <input type="number" class="ano" aria-label="ano" placeholder="ano">`;
   const [d, m, y] = [el.querySelector(".dia"), el.querySelector(".mes"), el.querySelector(".ano")];
   if (valor) { d.value = valor.d; m.value = valor.m; y.value = valor.y; }
@@ -553,21 +727,17 @@ function campoData(el, valor, vazio = true) {
   };
 }
 
-/* ---------- login ---------- */
+/* ---------- entrar ---------- */
 async function entrar(usuario, senha) {
   const nome = String(usuario || "").trim().toLowerCase();
   const emails = nome.includes("@") ? [nome] : [`${nome}@players.rpg`, `${nome}@mestre.rpg`];
-  for (const email of emails) {
-    const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-    if (!error) return true;
-  }
+  for (const email of emails) { const { error } = await sb.auth.signInWithPassword({ email, password: senha }); if (!error) return true; }
   return false;
 }
 $("formEntrar").onsubmit = async ev => {
-  ev.preventDefault();
-  $("erroEntrar").hidden = true;
+  ev.preventDefault(); $("erroEntrar").hidden = true;
   if (await entrar($("usuario").value, $("senha").value)) iniciar();
-  else { $("erroEntrar").textContent = "Usuário ou senha incorretos."; $("erroEntrar").hidden = false; }
+  else { $("erroEntrar").textContent = "Usuário ou senha não conferem."; $("erroEntrar").hidden = false; }
 };
 $("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
@@ -576,16 +746,13 @@ async function lerHoje() {
   const { data } = await sb.from("timelines").select("configuracao").eq("slug", "publica").maybeSingle();
   const h = data?.configuracao?.hoje;
   E.hoje = h && Number.isFinite(+h.d) ? { d: +h.d, m: +h.m, y: +h.y } : null;
-  $("hojeTxt").textContent = E.hoje ? `${fd(E.hoje)} DE` : "data desconhecida";
 }
-
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   E.user = session?.user || null;
   await lerHoje();
-  if (!E.user) { $("telaEntrar").hidden = false; return; }
-  $("telaEntrar").hidden = true;
-  $("btnSair").hidden = false;
+  if (!E.user) { $("telaEntrar").hidden = false; $("dia").textContent = E.hoje ? `Hoje é ${fd(E.hoje)}.` : ""; return; }
+  $("telaEntrar").hidden = true; $("btnSair").hidden = false;
   const { data: m } = await sb.rpc("eh_mestre");
   E.mestre = !!m;
   const bases = await rodar(sb.rpc("minhas_bases"));
@@ -594,33 +761,23 @@ async function iniciar() {
   const pedido = new URLSearchParams(location.search).get("base") || localStorage.getItem("la-magie-base");
   E.baseId = (E.bases.find(b => b.id === pedido) || E.bases[0]).id;
   const sel = $("seletorBase");
-  sel.innerHTML = E.bases.map(b => `<option value="${b.id}">${esc(b.nome)}</option>`).join("");
-  sel.value = E.baseId; sel.hidden = E.bases.length < 2;
-  sel.onchange = () => { E.baseId = sel.value; localStorage.setItem("la-magie-base", E.baseId); carregar(); };
-  $("abas").hidden = false;
-  irPara(location.hash.slice(1) || "painel");
+  sel.innerHTML = E.bases.map(b => `<option value="${b.id}">${esc(b.equipe_nome)}</option>`).join("");
+  sel.value = E.baseId; $("troca").hidden = E.bases.length < 2;
+  sel.onchange = () => { E.baseId = sel.value; localStorage.setItem("la-magie-base", E.baseId); E.quarto = null; E.itemAberto = null; carregar(); };
+  $("rumo").hidden = false;
+  lerRota();
   await carregar();
   setInterval(() => { if (!document.hidden && !document.querySelector("dialog[open]")) carregar(true); }, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.querySelector("dialog[open]")) carregar(true); });
 }
-
-async function semBase() {
+function semBase() {
   $("telaSemBase").hidden = false;
-  if (!E.mestre) {
-    $("semBaseTxt").textContent = "Sua equipe ainda não tem uma base, ou sua ficha não está em nenhuma equipe. Fale com o Mestre.";
-    $("quemSou").textContent = "";
-    return;
-  }
-  $("semBaseTxt").textContent = "Escolha a equipe que vai morar na casa. Os membros da equipe (Gerenciador de Combate → Equipes) passam a ver a base.";
-  const { data: eqs } = await sb.from("equipes").select("id,nome").order("nome");
-  $("criarEquipe").innerHTML = (eqs || []).map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join("");
-  $("criarBase").hidden = !(eqs || []).length;
-  $("quemSou").textContent = "Mestre";
+  $("quemSou").textContent = E.mestre ? "Mestre" : "";
+  $("semBaseTxt").textContent = E.mestre
+    ? "Crie uma equipe no Gerenciador de Equipes: o nome, a casa e quem faz parte. Cada equipe tem a sua guilda."
+    : "Sua ficha ainda não faz parte de nenhuma equipe com casa. Fale com o Mestre.";
+  $("criarBase").hidden = !E.mestre;
 }
-$("btnCriarBase").onclick = async () => {
-  const ok = await rodar(sb.from("bases").insert({ equipe_id: $("criarEquipe").value, nome: $("criarNome").value.trim() || "Base da equipe" }).select().single(), "Base criada.");
-  if (ok) { localStorage.setItem("la-magie-base", ok.id); location.reload(); }
-};
 
 let carregando = false;
 async function carregar(silencioso = false) {
@@ -628,9 +785,8 @@ async function carregar(silencioso = false) {
   carregando = true;
   try {
     const b = E.baseId;
-    const [base, eq, mis, st, bau, mant, log, notas] = await Promise.all([
+    const [base, mis, st, bau, mant, log, notas] = await Promise.all([
       sb.from("bases").select("*").eq("id", b).single(),
-      sb.rpc("base_equipe", { p_base: b }),
       sb.from("base_missoes").select("*").eq("base_id", b).order("criado_em"),
       sb.from("base_status").select("*").eq("base_id", b),
       sb.from("base_bau").select("*").eq("base_id", b).order("criado_em"),
@@ -638,12 +794,11 @@ async function carregar(silencioso = false) {
       sb.from("base_log").select("*").eq("base_id", b).order("quando", { ascending: false }).limit(300),
       E.mestre ? sb.from("base_missoes_mestre").select("*") : Promise.resolve({ data: [] })
     ]);
-    const falha = [base, eq, mis, st, bau, mant, log].find(r => r.error);
+    const falha = [base, mis, st, bau, mant, log].find(r => r.error);
     if (falha) throw falha.error;
     if (!silencioso) await lerHoje();
     E.base = base.data;
-    E.equipe = eq.data?.[0] || null;
-    E.membros = Array.isArray(E.equipe?.membros) ? E.equipe.membros : [];
+    E.membros = Array.isArray(E.base.membros) ? E.base.membros : [];
     E.minhas = E.bases.find(x => x.id === b)?.minhas_fichas || [];
     E.missoes = mis.data || []; E.status = st.data || []; E.bau = bau.data || [];
     E.mant = mant.data || []; E.log = log.data || [];
@@ -651,232 +806,297 @@ async function carregar(silencioso = false) {
     desenhar();
   } catch (e) {
     console.warn(e);
-    if (!silencioso) avisar("Não deu para carregar a base: " + erroMsg(e), true);
+    if (!silencioso) avisar("A porta emperrou: " + erroMsg(e), true);
   } finally { carregando = false; }
 }
 
-/* ---------- abas ---------- */
-function irPara(aba) {
-  if (!document.querySelector(`[data-tela="${aba}"]`)) aba = "painel";
-  E.aba = aba;
-  document.querySelectorAll("[data-tela]").forEach(s => (s.hidden = s.dataset.tela !== aba || !E.base));
-  document.querySelectorAll(".aba").forEach(b => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
-  if (location.hash.slice(1) !== aba) history.replaceState(null, "", "#" + aba);
+/* ---------- andar pela casa ---------- */
+const LUGARES = ["salao", "missoes", "armazem", "quarto", "cofre", "despensa", "cronicas"];
+function lerRota() {
+  const [l, q] = location.hash.slice(1).split("=");
+  E.lugar = LUGARES.includes(l) ? l : "salao";
+  if (q) E.quarto = decodeURIComponent(q);
 }
-document.querySelectorAll(".aba").forEach(b => (b.onclick = () => irPara(b.dataset.aba)));
-document.addEventListener("click", ev => { const a = ev.target.closest("[data-ir]"); if (a) irPara(a.dataset.ir); });
+function irPara(lugar, quarto) {
+  if (!LUGARES.includes(lugar)) lugar = "salao";
+  const mudou = lugar !== E.lugar || (!!quarto && quarto !== E.quarto);
+  E.lugar = lugar;
+  if (quarto) E.quarto = quarto;
+  E.itemAberto = null;
+  const hash = "#" + lugar + (lugar === "quarto" && E.quarto ? "=" + encodeURIComponent(E.quarto) : "");
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+  if (lugar === "quarto") desenharQuarto();
+  if (lugar === "armazem") desenharArmazem();
+  mostrarLugar(mudou);
+  if (mudou) window.scrollTo({ top: Math.min(window.scrollY, document.querySelector(".fachada").offsetHeight - 40) });
+}
+function mostrarLugar(animar) {
+  document.querySelectorAll("[data-lugar]").forEach(s => {
+    const ativo = s.dataset.lugar === E.lugar && !!E.base;
+    s.hidden = !ativo;
+    if (ativo && animar) { s.classList.remove("lugar"); void s.offsetWidth; s.classList.add("lugar"); }
+  });
+  document.querySelectorAll(".rumo [data-ir]").forEach(b => b.setAttribute("aria-current", b.dataset.ir === E.lugar ? "page" : "false"));
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-ir]");
+  if (a) { ev.preventDefault(); irPara(a.dataset.ir, a.dataset.quarto); }
+});
+window.addEventListener("hashchange", () => { lerRota(); if (E.base) { desenharQuarto(); mostrarLugar(true); } });
 document.querySelectorAll("[data-fechar]").forEach(b => (b.onclick = () => b.closest("dialog").close()));
 
 /* ---------- quem é quem ---------- */
 const chave = m => `${m.tipo}:${m.id}`;
-const nomeMembro = (tipo, id) => E.membros.find(m => m.tipo === tipo && m.id === id)?.nome || id;
 const ehMeu = m => m.tipo === "jogador" && E.minhas.includes(m.id);
 const meusMembros = () => E.membros.filter(ehMeu);
+const membroDe = k => E.membros.find(m => chave(m) === k);
 function estadoMembro(m) {
   const k = chave(m);
   const emMissao = E.missoes.find(x => x.status === "andamento" && (x.participantes || []).some(p => chave(p) === k));
   const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
   const inscrito = E.missoes.filter(x => x.status === "disponivel" && (x.participantes || []).some(p => chave(p) === k));
-  if (emMissao) return { tipo: "missao", texto: `Em missão: ${emMissao.titulo}`, retorno: emMissao.retorno_previsto, nota: st?.status === "base" ? "" : st?.nota, inscrito };
-  if (st && st.status !== "base") return { tipo: st.status, texto: STATUS_MEMBRO[st.status][0], retorno: st.retorno, nota: st.nota, inscrito };
-  return { tipo: "base", texto: "Na base", nota: st?.nota || "", inscrito };
+  if (emMissao) return { tipo: "missao", missao: emMissao, retorno: emMissao.retorno_previsto, nota: "", inscrito };
+  if (st && st.status !== "base") return { tipo: st.status, retorno: st.retorno, nota: st.nota, inscrito };
+  return { tipo: "base", nota: st?.nota || "", inscrito };
 }
-const naBase = () => E.membros.filter(m => estadoMembro(m).tipo === "base").length;
+const emCasa = () => E.membros.filter(m => estadoMembro(m).tipo === "base").length;
 
-function retratoHtml(m) {
-  const ini = esc((m.nome || "?").trim().charAt(0).toUpperCase());
-  const url = m.retrato && /^https?:\/\//.test(m.retrato) ? m.retrato : "";
-  return `<div class="retrato">${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${ini}'))">` : ini}</div>`;
-}
-
-/* ---------- mantimentos: previsão ---------- */
+/* ---------- despensa: previsão ---------- */
 function previsao(t) {
   const consumoDia = num(t.consumo_pessoa_dia) * num(t.pessoas);
   const h = idx(E.hoje), c = idx(t.contado_em);
-  if (!(consumoDia > 0) || h == null || c == null) return { semConsumo: true, agora: num(t.quantidade) };
-  const dias = num(t.quantidade) / consumoDia;
-  const fim = c + Math.floor(dias);
-  const passados = Math.max(0, h - c);
-  const agora = Math.max(0, num(t.quantidade) - consumoDia * passados);
+  if (!(consumoDia > 0) || h == null || c == null) return { semConsumo: true, agora: num(t.quantidade), frac: num(t.quantidade) > 0 ? 1 : 0 };
+  const fim = c + Math.floor(num(t.quantidade) / consumoDia);
+  const agora = Math.max(0, num(t.quantidade) - consumoDia * Math.max(0, h - c));
   const restam = fim - h;
-  return { consumoDia, dias, fim, restam, agora, estado: restam < 0 ? "acabou" : restam <= 3 ? "acabando" : "ok", frac: Math.max(0, Math.min(1, agora / Math.max(num(t.quantidade), 1e-9))) };
+  return { consumoDia, fim, restam, agora, estado: restam < 0 ? "acabou" : restam <= 3 ? "pouco" : "ok", frac: Math.max(0, Math.min(1, agora / Math.max(num(t.quantidade), 1e-9))) };
 }
+const ruins = () => E.mant.map(t => ({ t, p: previsao(t) })).filter(x => !x.p.semConsumo && x.p.estado !== "ok");
 
 /* ---------- desenhar ---------- */
 function desenhar() {
-  const b = E.base;
-  if (!b) return;
+  const b = E.base; if (!b) return;
   $("telaSemBase").hidden = true;
-  $("baseNome").textContent = b.nome;
-  document.title = `${b.nome} — La Magie`;
-  const sub = [b.endereco && `📍 ${esc(b.endereco)}`, b.patronos && `Patronos: <b>${esc(b.patronos)}</b>`, E.equipe && `Equipe: ${esc(E.equipe.nome)} · ${E.membros.length} membros`].filter(Boolean);
-  $("baseSub").innerHTML = sub.join(" &nbsp;·&nbsp; ") || "Centro de operações da equipe";
-  $("quemSou").textContent = E.mestre ? "Mestre" : meusMembros().map(m => m.nome).join(", ");
-  $("btnEditarBase").hidden = !E.mestre;
+  $("nomeEquipe").textContent = b.equipe_nome;
+  $("nomeCasa").textContent = [b.nome, b.endereco].filter(Boolean).join(", ");
+  document.title = `${b.equipe_nome} — La Magie`;
+  const eu = meusMembros().map(m => m.nome);
+  $("quemSou").textContent = E.mestre ? "Mestre" : juntar(eu);
+  $("rumoQuarto").textContent = E.mestre ? "Quartos" : "Meu quarto";
+  const casa = emCasa(), total = E.membros.length;
+  const quem = E.mestre ? "Mestre" : (eu[0] || "viajante");
+  $("dia").innerHTML = `${E.hoje ? `Hoje é <strong>${esc(fd(E.hoje))}</strong>. ` : ""}Bem-vindo de volta, ${esc(quem)}. ${casa === total ? "A casa está cheia" : `${plural(casa, "membro está", "membros estão")} em casa, de ${total}`}${b.patronos ? `, sob a proteção de ${esc(b.patronos)}` : ""}.`;
   $("btnNovoItem").hidden = !E.mestre;
-  $("btnNovaMissao").textContent = E.mestre ? "✒ Nova missão" : "✒ Propor missão";
-  irPara(E.aba);
-  desenharAlertas(); desenharPainel(); desenharMissoes(); desenharMembros(); desenharBau(); desenharMant(); desenharCaixa(); desenharLog();
+  $("btnNovaMissao").textContent = E.mestre ? "Pregar um contrato" : "Pregar um pedido";
+  const propostas = E.missoes.filter(m => m.status === "proposta").length, novas = E.missoes.filter(m => m.status === "disponivel").length;
+  const sm = E.mestre ? propostas : novas;
+  $("sMissoes").hidden = !sm; $("sMissoes").textContent = sm;
+  const r = ruins().length; $("sDespensa").hidden = !r; $("sDespensa").textContent = r;
+  desenharCorredor(); desenharMural(); desenharRecado(); desenharBoatos();
+  desenharQuadro(); desenharArmazem(); desenharQuarto(); desenharCofre(); desenharDespensa(); desenharCronicas();
+  mostrarLugar(false);
 }
 
-function desenharAlertas() {
-  const box = $("alertas"); box.innerHTML = "";
-  if (!E.hoje) return;
-  const lista = E.mant.map(t => ({ t, p: previsao(t) })).filter(x => !x.p.semConsumo && x.p.estado !== "ok");
-  if (!lista.length) return;
-  const acabou = lista.filter(x => x.p.estado === "acabou");
-  // aviso forte só para o Mestre; jogadores veem o mesmo estado nos chips dos mantimentos
-  if (E.mestre || acabou.length) {
-    const d = document.createElement("div");
-    d.className = "alerta" + (acabou.length ? "" : " ambar");
-    d.innerHTML = `<span class="ic">${acabou.length ? "⚠" : "⏳"}</span><div><strong>${acabou.length ? "Mantimentos esgotados pela data da Timeline" : "Mantimentos acabando"}</strong>
-      <ul>${lista.map(({ t, p }) => `<li>${esc(t.nome)}: ${p.estado === "acabou" ? `acabou em ${fd(partes(p.fim + 1))}` : `dura até ${fd(partes(p.fim))} (${p.restam} dia${p.restam === 1 ? "" : "s"})`}</li>`).join("")}</ul>
-      ${E.mestre ? '<span class="peq">Dê baixa ou reponha na aba Mantimentos.</span>' : ""}</div>`;
-    box.append(d);
-  }
+/* ---------- SALÃO ---------- */
+function quando(iso) {
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 90) return "agora há pouco";
+  if (s < 3600) return `há ${Math.round(s / 60)} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 }
-
-function desenharPainel() {
-  const fora = E.membros.length - naBase();
-  const disp = E.missoes.filter(m => m.status === "disponivel").length;
-  const and = E.missoes.filter(m => m.status === "andamento").length;
+function desenharCorredor() {
+  const disp = E.missoes.filter(m => m.status === "disponivel").length, and = E.missoes.filter(m => m.status === "andamento").length;
   const prop = E.missoes.filter(m => m.status === "proposta").length;
-  const ruins = E.mant.filter(t => { const p = previsao(t); return !p.semConsumo && p.estado !== "ok"; }).length;
-  const itensComum = E.bau.filter(i => !i.dono_id).reduce((s, i) => s + i.quantidade, 0);
-  const totalPO = (E.base.caixa_pl * 1000 + E.base.caixa_po * 100 + E.base.caixa_pp * 10 + E.base.caixa_pc) / 100;
-  const cards = [
-    ["membros", naBase(), `na base · ${fora} fora`],
-    ["missoes", disp, `missões disponíveis · ${and} em andamento${prop ? ` · ${prop} proposta${prop > 1 ? "s" : ""}` : ""}`],
-    ["bau", itensComum, "itens no baú comum"],
-    ["mantimentos", E.mant.length, ruins ? `mantimentos · ${ruins} acabando` : "mantimentos em estoque"],
-    ["caixa", fmt(totalPO), "PO no caixa (em valor)"]
+  const soma = l => l.reduce((s, i) => s + i.quantidade, 0);
+  const comum = E.bau.filter(i => !i.dono_id);
+  const meu = E.bau.filter(i => i.dono_tipo === "jogador" && E.minhas.includes(i.dono_id));
+  const rs = ruins(), acabou = rs.filter(x => x.p.estado === "acabou");
+  const b = E.base;
+  const missoesTxt = disp ? `${plural(disp, "contrato", "contratos")} no quadro${and ? `, ${and} em andamento` : ""}` : and ? `${plural(and, "grupo", "grupos")} em missão` : "nenhum contrato novo";
+  const portas = [
+    ["missoes", "missoes", "Quadro de missões", E.mestre && prop ? `${missoesTxt}; ${plural(prop, "pedido espera", "pedidos esperam")} o selo` : missoesTxt, false],
+    ["armazem", "armazem", "Armazém", comum.length ? `${plural(soma(comum), "coisa", "coisas")} nas prateleiras` : "prateleiras vazias", false],
+    ["quarto", "quarto", E.mestre ? "Quartos" : "Meu quarto", E.mestre ? `${plural(E.membros.length, "porta", "portas")} no corredor` : meu.length ? `${plural(soma(meu), "coisa", "coisas")} no seu baú` : "seu baú está vazio", false],
+    ["cofre", "cofre", "Cofre", `${fmt(b.caixa_t)} T$ guardados`, false],
+    ["despensa", "despensa", "Despensa", acabou.length ? `acabou: ${juntar(acabou.map(x => x.t.nome.toLowerCase()))}` : rs.length ? `${rs[0].t.nome.toLowerCase()} quase no fim` : E.mant.length ? "despensa abastecida" : "nada estocado", rs.length > 0],
+    ["cronicas", "cronicas", "Crônicas", E.log[0] ? `última nota ${quando(E.log[0].quando)}` : "livro em branco", false]
   ];
-  $("resumo").innerHTML = cards.map(([a, v, r]) => `<button class="num" type="button" data-ir="${a}"><div class="v">${esc(v)}</div><div class="r">${esc(r)}</div></button>`).join("");
-  $("avisos").innerHTML = E.base.avisos ? `<div class="avisos">${esc(E.base.avisos)}</div>` : `<div class="vazio">Nenhum aviso.${E.mestre ? " Use “Configurar base” para escrever." : ""}</div>`;
-  $("logCurto").innerHTML = linhasLog(E.log.slice(0, 8));
-
-  const nm = E.mestre ? prop : disp;
-  $("nMissoes").hidden = !nm; $("nMissoes").textContent = nm;
-  $("nMissoes").className = "n" + (E.mestre ? "" : " ok");
-  $("nFora").hidden = !fora; $("nFora").textContent = fora;
-  $("nMant").hidden = !ruins; $("nMant").textContent = ruins;
+  $("corredor").innerHTML = portas.map(([l, ic, nome, nov, urgente]) => `<button class="porta" type="button" data-ir="${l}" data-som="${l === "cronicas" ? "livro" : "porta"}">
+    <span class="arco">${gi(ic, "icone")}<span class="luz"></span></span>
+    <span class="nome">${esc(nome)}</span><span class="novidade ${urgente ? "urgente" : ""}">${esc(nov)}</span></button>`).join("");
+}
+function desenharMural() {
+  const f = E.filtroMural, busca = $("buscaMembro").value.trim().toLowerCase();
+  const ordem = { base: 0, missao: 1, viagem: 2, fora: 3, ferido: 4, desaparecido: 5, outro: 6 };
+  const lista = E.membros.map(m => ({ m, s: estadoMembro(m) }))
+    .filter(({ s }) => f === "todos" || (f === "base" ? s.tipo === "base" : s.tipo !== "base"))
+    .filter(({ m }) => !busca || (m.nome || "").toLowerCase().includes(busca))
+    .sort((a, b) => (ehMeu(b.m) - ehMeu(a.m)) || (ordem[a.s.tipo] - ordem[b.s.tipo]) || (a.m.nome || "").localeCompare(b.m.nome || "", "pt-BR"));
+  $("placas").innerHTML = lista.length ? lista.map(({ m, s }) => {
+    const pode = E.mestre || ehMeu(m);
+    let onde = STATUS[s.tipo];
+    if (s.tipo === "missao") onde = `em missão: ${s.missao.titulo}`;
+    else if (s.nota) onde = s.tipo === "base" ? s.nota : `${STATUS[s.tipo]}: ${s.nota}`;
+    if (s.retorno) onde += `, volta lá por ${fdCurta(s.retorno)}`;
+    if (s.tipo === "base" && !s.nota && s.inscrito.length) onde = `assinou “${s.inscrito[0].titulo}”`;
+    const cls = ["plaquinha", s.tipo !== "base" && "fora", s.tipo === "missao" && "missao", ehMeu(m) && "minha", E.mestre && "mestre"].filter(Boolean).join(" ");
+    const tag = pode ? "button" : "div";
+    return `<div class="${cls}" style="--giro:${GIRO(m.id)}deg"><${tag} class="tabua" ${pode ? `type="button" data-membro="${esc(chave(m))}" title="Mudar a placa de ${esc(m.nome)}"` : ""}>
+      <span class="quem">${esc(m.nome || m.id)}${ehMeu(m) ? '<span class="voce">você</span>' : ""}${m.tipo === "npc" ? ' <span class="npc">(NPC)</span>' : ""}</span>
+      <span class="onde">${esc(onde)}</span></${tag}></div>`;
+  }).join("") : `<p class="vazio">Ninguém com esse nome no mural.</p>`;
+  const fora = E.membros.length - emCasa();
+  $("contagemPresenca").textContent = `${plural(emCasa(), "placa clara", "placas claras")} e ${plural(fora, "escura", "escuras")} no mural.`;
+}
+$("filtrosMural").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-f]"); if (!b) return;
+  E.filtroMural = b.dataset.f;
+  $("filtrosMural").querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  desenharMural();
+});
+$("buscaMembro").oninput = desenharMural;
+function desenharRecado() {
+  const b = E.base;
+  $("recado").innerHTML = `<h3>Recado do Mestre da casa</h3>${b.avisos ? `<p>${esc(b.avisos)}</p>` : `<p class="mudo">Nenhum recado pregado.</p>`}
+    ${E.mestre ? `<p style="margin-top:12px;font:inherit"><button class="btn madeira peq" type="button" id="btnEditarBase">Escrever o recado</button> <a class="btn leve" href="gerenciador_equipes.html?equipe=${esc(b.id)}">Quem faz parte</a></p>` : ""}`;
+  $("btnEditarBase")?.addEventListener("click", abrirBase);
+}
+const textoLog = l => l.texto.startsWith(l.quem) ? l.texto : `${l.quem}: ${l.texto}`;
+function desenharBoatos() {
+  $("boatos").innerHTML = E.log.slice(0, 7).map(l => `<li>${esc(textoLog(l))}<small>${quando(l.quando)}</small></li>`).join("") || `<li class="mudo">O salão está quieto.</li>`;
 }
 
-/* ---------- missões ---------- */
-function cartaoMissao(m) {
-  const vagas = m.vagas ? `${(m.participantes || []).length}/${m.vagas} vagas` : `${(m.participantes || []).length} inscrito${(m.participantes || []).length === 1 ? "" : "s"}`;
+let membroEditando = null;
+$("placas").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-membro]"); if (!b) return;
+  const m = membroDe(b.dataset.membro); if (!m) return;
+  membroEditando = m;
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  const s = estadoMembro(m);
+  $("dlgStatusTit").textContent = ehMeu(m) && !E.mestre ? "Onde você está?" : `Onde está ${m.nome || m.id}?`;
+  $("sStatus").value = st?.status || "base"; $("sNota").value = st?.nota || "";
+  campoData($("sRetorno"), st?.retorno);
+  $("sAjuda").textContent = s.tipo === "missao" ? `Está em “${s.missao.titulo}”. Enquanto a missão estiver em andamento, a placa mostra a missão.` : "";
+  $("dlgStatus").showModal();
+});
+$("formStatus").onsubmit = async ev => {
+  ev.preventDefault();
+  const m = membroEditando; if (!m) return;
+  const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: $("sStatus").value, nota: $("sNota").value.trim(), retorno: $("sRetorno").ler(), atualizado_em: new Date().toISOString() };
+  if (await rodar(sb.from("base_status").upsert(linha), "Placa pendurada.", "batida")) {
+    await registrar("status", linha.status === "base" ? `${m.nome || m.id} está em casa${linha.nota ? ` (${linha.nota})` : ""}` : `${m.nome || m.id} ${STATUS[linha.status]}${linha.nota ? `: ${linha.nota}` : ""}${linha.retorno ? `, volta lá por ${fd(linha.retorno)}` : ""}`);
+    $("dlgStatus").close(); carregar(true);
+  }
+};
+
+/* ---------- QUADRO DE MISSÕES ---------- */
+function cartaz(m) {
+  const parts = m.participantes || [];
   const risco = RISCO[m.risco];
-  const prazoPassou = m.prazo && E.hoje && idx(m.prazo) < idx(E.hoje) && ["disponivel", "andamento", "proposta"].includes(m.status);
-  const meta = [
-    m.contratante && `<span class="chip">👤 ${esc(m.contratante)}</span>`,
-    m.local && `<span class="chip">📍 ${esc(m.local)}</span>`,
-    m.recompensa && `<span class="chip ambar">💰 ${esc(m.recompensa)}</span>`,
-    risco && `<span class="chip ${risco[1]}">${risco[0]}</span>`,
-    m.prazo && `<span class="chip ${prazoPassou ? "lacre" : ""}">⏳ ${prazoPassou ? "prazo vencido: " : "até "}${fd(m.prazo)}</span>`,
-    m.partida && m.status !== "disponivel" && `<span class="chip mar">Partiu ${fd(m.partida)}</span>`,
-    m.retorno_previsto && m.status === "andamento" && `<span class="chip mar">Volta ~${fd(m.retorno_previsto)}</span>`,
-    ["disponivel", "andamento"].includes(m.status) && `<span class="chip">${vagas}</span>`,
-    ["concluida", "falhou", "recusada"].includes(m.status) && `<span class="chip ${m.status === "concluida" ? "musgo" : m.status === "falhou" ? "lacre" : "cinza"}">${SIT_MISSAO[m.status]}</span>`
-  ].filter(Boolean).join("");
-  const quem = (m.participantes || []).map(p => `<span class="chip ${ehMeu(p) ? "mar" : ""}">${esc(p.nome || p.id)}</span>`).join("");
-  const minhasLivres = meusMembros().filter(f => !(m.participantes || []).some(p => chave(p) === chave(f)));
-  const minhasDentro = meusMembros().filter(f => (m.participantes || []).some(p => chave(p) === chave(f)));
+  const vencido = m.prazo && E.hoje && idx(m.prazo) < idx(E.hoje) && ["disponivel", "andamento"].includes(m.status);
+  const linhas = [m.local && `Em ${esc(m.local)}.`, m.prazo && `<span class="${vencido ? "prazo-vencido" : ""}">${vencido ? "O prazo venceu em" : "Até"} ${esc(fd(m.prazo))}.</span>`,
+    m.status === "andamento" && m.partida && `Partiram em ${esc(fdCurta(m.partida))}${m.retorno_previsto ? `, voltam lá por ${esc(fdCurta(m.retorno_previsto))}` : ""}.`].filter(Boolean).join(" ");
+  const vagasLivres = m.vagas ? Math.max(0, m.vagas - parts.length) : 0;
+  const ass = parts.map(p => `<span>${esc(p.nome || p.id)}</span>`).join("") + (["disponivel", "andamento"].includes(m.status) ? Array.from({ length: Math.min(vagasLivres, 6) }, () => `<span class="vaga" aria-hidden="true">________</span>`).join("") : "");
+  const meus = meusMembros();
+  const livres = meus.filter(f => !parts.some(p => chave(p) === chave(f))), dentro = meus.filter(f => parts.some(p => chave(p) === chave(f)));
+  const varios = meus.length > 1, cheia = m.vagas && parts.length >= m.vagas;
   const ac = [];
-  const meuPedido = m.criado_por === E.user?.id;
   if (["disponivel", "andamento"].includes(m.status)) {
-    const cheia = m.vagas && (m.participantes || []).length >= m.vagas;
-    minhasLivres.forEach(f => ac.push(`<button class="btn fino verde" data-ac="entrar" data-f="${esc(f.id)}" ${cheia ? "disabled" : ""} type="button">＋ ${minhasLivres.length + minhasDentro.length > 1 ? esc(f.nome) : "Entrar"}</button>`));
-    minhasDentro.forEach(f => ac.push(`<button class="btn fino" data-ac="sair" data-f="${esc(f.id)}" type="button">Sair${minhasLivres.length + minhasDentro.length > 1 ? " (" + esc(f.nome) + ")" : ""}</button>`));
+    livres.forEach(f => ac.push(`<button class="btn peq" data-ac="entrar" data-f="${esc(f.id)}" type="button" ${cheia ? "disabled" : ""}>Assinar${varios ? ` como ${esc(f.nome)}` : ""}</button>`));
+    dentro.forEach(f => ac.push(`<button class="btn madeira peq" data-ac="sair" data-f="${esc(f.id)}" type="button">Riscar${varios ? ` ${esc(f.nome)}` : " meu nome"}</button>`));
   }
   if (E.mestre) {
-    if (m.status === "proposta") ac.push(`<button class="btn fino verde" data-ac="st" data-v="disponivel" type="button">✓ Aprovar</button>`, `<button class="btn fino" data-ac="st" data-v="recusada" type="button">✗ Recusar</button>`);
-    if (m.status === "disponivel") ac.push(`<button class="btn fino pri" data-ac="st" data-v="andamento" type="button">⚑ Partiram</button>`);
-    if (m.status === "andamento") ac.push(`<button class="btn fino verde" data-ac="st" data-v="concluida" type="button">✓ Concluída</button>`, `<button class="btn fino" data-ac="st" data-v="falhou" type="button">✗ Falhou</button>`);
-    if (["concluida", "falhou", "recusada"].includes(m.status)) ac.push(`<button class="btn fino" data-ac="st" data-v="disponivel" type="button">↺ Reabrir</button>`);
-    ac.push(`<button class="btn fino claro" data-ac="editar" type="button">✎ Editar</button>`);
-  } else if (meuPedido && m.status === "proposta") {
-    ac.push(`<button class="btn fino claro" data-ac="editar" type="button">✎ Editar</button>`);
+    if (m.status === "disponivel") ac.push(`<button class="btn patina peq" data-ac="st" data-v="andamento" type="button">O grupo partiu</button>`);
+    if (m.status === "andamento") ac.push(`<button class="btn patina peq" data-ac="st" data-v="concluida" type="button">Cumprida</button>`, `<button class="btn madeira peq" data-ac="st" data-v="falhou" type="button">Fracassou</button>`);
+    if (["concluida", "falhou", "recusada"].includes(m.status)) ac.push(`<button class="btn madeira peq" data-ac="st" data-v="disponivel" type="button">Pregar de novo</button>`);
+    ac.push(`<button class="btn leve" data-ac="editar" type="button">Editar</button>`, `<button class="btn leve" data-ac="apagar" type="button">Arrancar</button>`);
   }
-  if (E.mestre || (meuPedido && ["proposta", "recusada"].includes(m.status))) ac.push(`<button class="btn fino claro" data-ac="apagar" type="button" title="Excluir">🗑</button>`);
-  const desc = m.descricao ? `<div class="desc">${esc(m.descricao)}</div>${m.descricao.length > 260 || m.descricao.split("\n").length > 5 ? '<button class="mais" type="button" data-ac="mais">ler tudo</button>' : ""}` : "";
-  return `<article class="missao ${m.status}" data-m="${m.id}">
-    <h4>${esc(m.titulo)}</h4>
-    <div class="meta">${meta}</div>
-    ${desc}
-    ${quem ? `<div class="quem">${quem}</div>` : ""}
-    ${m.resultado ? `<div class="resultado">${esc(m.resultado)}</div>` : ""}
-    ${E.mestre && E.notas[m.id] ? `<div class="segredo">🔒 ${esc(E.notas[m.id])}</div>` : ""}
-    ${m.status === "proposta" || m.status === "recusada" ? `<div class="por">Proposta por ${esc(m.proposta_por || "?")}</div>` : ""}
+  const carimbo = { andamento: "Em andamento", concluida: "Cumprido", falhou: "Fracassado", recusada: "Recusado" }[m.status];
+  const corCarimbo = { falhou: "rgba(155,44,34,.8)", recusada: "rgba(155,44,34,.8)", concluida: "rgba(47,107,71,.85)" }[m.status];
+  const longa = m.descricao && (m.descricao.length > 280 || m.descricao.split("\n").length > 6);
+  return `<article class="papel cartaz" data-m="${m.id}" style="--giro:${GIRO(m.id)}deg">
+    ${risco ? `<span class="selo" style="--cor-selo:${risco[1]}">${risco[0]}</span>` : ""}
+    <p class="de">${m.contratante ? `Contrato de ${esc(m.contratante)}` : "Contrato"}</p>
+    <h3 style="padding-right:${risco ? 56 : 0}px">${esc(m.titulo)}</h3>
+    ${m.recompensa ? `<p class="paga">Paga <b>${esc(m.recompensa)}</b></p>` : ""}
+    ${linhas ? `<p class="linhas">${linhas}</p>` : ""}
+    ${m.descricao ? `<div class="desc">${esc(m.descricao)}</div>${longa ? '<button class="mais" type="button" data-ac="mais">ler o cartaz inteiro</button>' : ""}` : ""}
+    ${ass ? `<div class="assinaturas">${ass}</div>` : ""}
+    ${m.resultado ? `<p class="fim">${esc(m.resultado)}</p>` : ""}
+    ${E.mestre && E.notas[m.id] ? `<div class="segredo">Só o Mestre vê: ${esc(E.notas[m.id])}</div>` : ""}
+    ${carimbo ? `<span class="carimbo" ${corCarimbo ? `style="color:${corCarimbo}"` : ""}>${carimbo}</span>` : ""}
     ${ac.length ? `<div class="acoes">${ac.join("")}</div>` : ""}
   </article>`;
 }
-function desenharMissoes() {
-  const por = s => E.missoes.filter(m => s.includes(m.status));
+function desenharQuadro() {
   const prazo = (a, b) => (idx(a.prazo) ?? 1e12) - (idx(b.prazo) ?? 1e12);
-  const col = (id, cont, lista, vazio) => { $(id).innerHTML = lista.length ? lista.map(cartaoMissao).join("") : `<div class="vazio">${vazio}</div>`; $(cont).textContent = lista.length; };
-  col("colProp", "cProp", por(["proposta"]), E.mestre ? "Nenhuma proposta esperando." : "Tem uma ideia de trabalho? Proponha.");
-  col("colDisp", "cDisp", por(["disponivel"]).sort(prazo), "Nenhuma missão no quadro.");
-  col("colAnd", "cAnd", por(["andamento"]), "Ninguém em missão.");
-  const arq = por(["concluida", "falhou", "recusada"]).reverse();
-  $("colArq").innerHTML = arq.length ? arq.map(cartaoMissao).join("") : `<div class="vazio">Nada no arquivo ainda.</div>`;
+  const quadro = [...E.missoes.filter(m => m.status === "disponivel").sort(prazo), ...E.missoes.filter(m => m.status === "andamento")];
+  $("cartazes").innerHTML = quadro.length ? quadro.map(cartaz).join("") : `<p class="vazio" style="color:#3b2414">A cortiça está vazia. ${E.mestre ? "Pregue o primeiro contrato." : "Pregue um pedido e o Mestre decide se vale o selo."}</p>`;
+  const arq = E.missoes.filter(m => ["concluida", "falhou", "recusada"].includes(m.status)).reverse();
+  $("arquivo").innerHTML = arq.map(cartaz).join("") || `<p class="vazio">A gaveta está vazia.</p>`;
   $("cArq").textContent = arq.length;
+  const pedidos = E.missoes.filter(m => m.status === "proposta");
+  $("bandejaTxt").textContent = E.mestre ? "Ideias dos membros. Com o seu selo, vão para o quadro." : "Sua ideia de trabalho fica aqui até o Mestre pôr o selo.";
+  $("pedidos").innerHTML = pedidos.length ? pedidos.map(m => {
+    const meu = m.criado_por === E.user?.id;
+    const ac = E.mestre ? `<button class="btn lacre peq" data-ac="st" data-v="disponivel" type="button">Pôr o selo</button><button class="btn madeira peq" data-ac="st" data-v="recusada" type="button">Recusar</button><button class="btn leve" data-ac="editar" type="button">Editar</button>`
+      : meu ? `<button class="btn leve" data-ac="editar" type="button">Editar</button><button class="btn leve" data-ac="apagar" type="button">Retirar</button>` : "";
+    return `<div class="pedido" data-m="${m.id}"><strong>${esc(m.titulo)}</strong><div class="mudo peq">pedido de ${esc(m.proposta_por || "alguém")}${m.recompensa ? `, paga ${esc(m.recompensa)}` : ""}</div>
+      ${m.descricao ? `<div class="peq" style="white-space:pre-wrap;margin-top:4px">${esc(m.descricao.slice(0, 240))}</div>` : ""}${ac ? `<div class="acoes">${ac}</div>` : ""}</div>`;
+  }).join("") : `<p class="vazio">Nenhum pedido na bandeja.</p>`;
 }
-document.querySelector('[data-tela="missoes"]').addEventListener("click", async ev => {
+document.querySelector('[data-lugar="missoes"]').addEventListener("click", async ev => {
   const b = ev.target.closest("[data-ac]"); if (!b) return;
   const m = E.missoes.find(x => x.id === b.closest("[data-m]")?.dataset.m); if (!m) return;
   const ac = b.dataset.ac;
-  if (ac === "mais") { const d = b.previousElementSibling; d.classList.toggle("aberta"); b.textContent = d.classList.contains("aberta") ? "recolher" : "ler tudo"; return; }
+  if (ac === "mais") { const d = b.previousElementSibling; d.classList.toggle("aberta"); b.textContent = d.classList.contains("aberta") ? "dobrar o cartaz" : "ler o cartaz inteiro"; return; }
   if (ac === "editar") return abrirMissao(m);
   if (ac === "entrar" || ac === "sair") {
     b.disabled = true;
-    const ok = await rodar(sb.rpc("base_missao_participar", { p_missao: m.id, p_ficha: b.dataset.f, p_entrar: ac === "entrar" }), ac === "entrar" ? "Inscrito na missão." : "Você saiu da missão.");
+    const ok = await rodar(sb.rpc("base_missao_participar", { p_missao: m.id, p_ficha: b.dataset.f, p_entrar: ac === "entrar" }), ac === "entrar" ? "Nome assinado no contrato." : "Nome riscado do contrato.", "papel");
     if (ok) carregar(true); else b.disabled = false;
     return;
   }
   if (ac === "apagar") {
-    if (!confirm(`Excluir a missão “${m.titulo}”? Não dá para desfazer.`)) return;
-    if (await rodar(sb.from("base_missoes").delete().eq("id", m.id), "Missão excluída.")) { await registrar("missao", `Missão “${m.titulo}” excluída`); carregar(true); }
+    if (!confirm(`Arrancar o cartaz “${m.titulo}”? Ele some de vez.`)) return;
+    if (await rodar(sb.from("base_missoes").delete().eq("id", m.id), "Cartaz arrancado.", "papel")) { await registrar("missao", `O cartaz “${m.titulo}” foi arrancado do quadro`); carregar(true); }
     return;
   }
   if (ac === "st") {
-    const novo = b.dataset.v;
-    const muda = { status: novo };
+    const novo = b.dataset.v, muda = { status: novo };
     if (novo === "andamento" && !m.partida && E.hoje) muda.partida = E.hoje;
-    if (novo === "andamento" && !(m.participantes || []).length && !confirm("Ninguém está inscrito nesta missão. Marcar como em andamento mesmo assim?")) return;
+    if (novo === "andamento" && !(m.participantes || []).length && !confirm("Ninguém assinou este contrato. Marcar que o grupo partiu mesmo assim?")) return;
     if (novo === "concluida" || novo === "falhou") {
       const r = prompt(novo === "concluida" ? "Como terminou? (opcional)" : "O que deu errado? (opcional)", m.resultado || "");
       if (r === null) return;
       muda.resultado = r.trim();
     }
-    if (await rodar(sb.from("base_missoes").update(muda).eq("id", m.id), `Missão: ${SIT_MISSAO[novo].toLowerCase()}.`)) {
-      const txt = { disponivel: m.status === "proposta" ? "aprovada e posta no quadro" : "reaberta", recusada: "recusada", andamento: "começou (o grupo partiu)", concluida: "concluída", falhou: "falhou" }[novo];
-      await registrar("missao", `Missão “${m.titulo}” ${txt}`);
-      carregar(true);
-    }
+    const txt = { disponivel: m.status === "proposta" ? "ganhou o selo e foi para o quadro" : "foi pregado de novo", recusada: "foi recusado", andamento: "começou: o grupo partiu", concluida: "foi cumprido", falhou: "fracassou" }[novo];
+    if (await rodar(sb.from("base_missoes").update(muda).eq("id", m.id), `O contrato ${txt}.`, novo === "disponivel" && m.status === "proposta" ? "selo" : "papel")) { await registrar("missao", `O contrato “${m.titulo}” ${txt}`); carregar(true); }
   }
 });
-
 let missaoEditando = null;
 function abrirMissao(m = null) {
   missaoEditando = m;
-  const novo = !m;
-  $("dlgMissaoTit").textContent = novo ? (E.mestre ? "Nova missão" : "Propor missão") : "Editar missão";
+  $("dlgMissaoTit").textContent = m ? "Reescrever o cartaz" : E.mestre ? "Novo contrato" : "Novo pedido";
+  $("mOk").textContent = m ? "Salvar o cartaz" : E.mestre ? "Pregar no quadro" : "Deixar na bandeja";
   $("mTitulo").value = m?.titulo || ""; $("mContratante").value = m?.contratante || ""; $("mLocal").value = m?.local || "";
   $("mRecompensa").value = m?.recompensa || ""; $("mRisco").value = m?.risco || ""; $("mVagas").value = m?.vagas || "";
   $("mDescricao").value = m?.descricao || "";
   campoData($("mPrazo"), m?.prazo);
   $("mSoMestre").hidden = !E.mestre;
-  $("mAjuda").textContent = E.mestre ? "" : "Sua proposta vai para o Mestre aprovar antes de entrar no quadro.";
+  $("mAjuda").textContent = E.mestre ? "" : "O pedido fica na bandeja até o Mestre pôr o selo.";
   if (E.mestre) {
     $("mStatus").value = m?.status || "disponivel";
     campoData($("mPartida"), m?.partida); campoData($("mRetorno"), m?.retorno_previsto);
     const dentro = new Set((m?.participantes || []).map(chave));
-    $("mParticipantes").innerHTML = E.membros.map(x => `<label><input type="checkbox" value="${esc(chave(x))}" ${dentro.has(chave(x)) ? "checked" : ""}> ${esc(x.nome || x.id)}${x.tipo === "npc" ? ' <span class="mudo peq">(NPC)</span>' : ""}</label>`).join("") || '<span class="mudo">Equipe sem membros.</span>';
+    $("mParticipantes").innerHTML = E.membros.map(x => `<label><input type="checkbox" value="${esc(chave(x))}" ${dentro.has(chave(x)) ? "checked" : ""}> ${esc(x.nome || x.id)}${x.tipo === "npc" ? " (NPC)" : ""}</label>`).join("") || "Equipe sem membros.";
     $("mResultado").value = m?.resultado || "";
     $("mNotas").value = (m && E.notas[m.id]) || "";
   }
-  $("dlgMissao").showModal();
-  $("mTitulo").focus();
+  $("dlgMissao").showModal(); $("mTitulo").focus();
 }
 $("btnNovaMissao").onclick = () => abrirMissao();
 $("formMissao").onsubmit = async ev => {
@@ -888,159 +1108,137 @@ $("formMissao").onsubmit = async ev => {
   };
   if (!linha.titulo) return;
   if (E.mestre) {
-    linha.status = $("mStatus").value;
-    linha.partida = $("mPartida").ler(); linha.retorno_previsto = $("mRetorno").ler();
+    linha.status = $("mStatus").value; linha.partida = $("mPartida").ler(); linha.retorno_previsto = $("mRetorno").ler();
     linha.resultado = $("mResultado").value.trim();
     const marcados = new Set([...$("mParticipantes").querySelectorAll("input:checked")].map(i => i.value));
     linha.participantes = E.membros.filter(x => marcados.has(chave(x))).map(x => ({ tipo: x.tipo, id: x.id, nome: x.nome || x.id }));
   }
   const m = missaoEditando;
-  const res = m
-    ? await rodar(sb.from("base_missoes").update(linha).eq("id", m.id).select().single(), "Missão salva.")
-    : await rodar(sb.from("base_missoes").insert({ ...linha, base_id: E.baseId }).select().single(), E.mestre ? "Missão posta no quadro." : "Proposta enviada ao Mestre.");
+  const res = m ? await rodar(sb.from("base_missoes").update(linha).eq("id", m.id).select().single(), "Cartaz reescrito.", "papel")
+    : await rodar(sb.from("base_missoes").insert({ ...linha, base_id: E.baseId }).select().single(), E.mestre ? "Contrato pregado no quadro." : "Pedido deixado na bandeja do Mestre.", "papel");
   if (!res) return;
   if (E.mestre) {
     const notas = $("mNotas").value.trim();
     if (notas || E.notas[res.id]) await rodar(sb.from("base_missoes_mestre").upsert({ missao_id: res.id, notas, atualizado_em: new Date().toISOString() }));
   }
-  if (!m) await registrar("missao", E.mestre ? `Missão nova no quadro: “${res.titulo}”` : `Proposta de missão: “${res.titulo}”`);
-  $("dlgMissao").close();
-  carregar(true);
+  if (!m) await registrar("missao", E.mestre ? `Contrato novo no quadro: “${res.titulo}”` : `Pedido novo na bandeja: “${res.titulo}”`);
+  $("dlgMissao").close(); carregar(true);
 };
 
-/* ---------- membros ---------- */
-function desenharMembros() {
-  const f = E.filtroMembro, busca = $("buscaMembro").value.trim().toLowerCase();
-  const ordem = { missao: 0, viagem: 1, fora: 2, ferido: 3, desaparecido: 4, outro: 5, base: 9 };
-  const lista = E.membros.map(m => ({ m, s: estadoMembro(m) }))
-    .filter(({ s }) => f === "todos" || (f === "base" ? s.tipo === "base" : s.tipo !== "base"))
-    .filter(({ m }) => !busca || (m.nome || "").toLowerCase().includes(busca))
-    .sort((a, b) => (ordem[a.s.tipo] - ordem[b.s.tipo]) || (a.m.nome || "").localeCompare(b.m.nome || "", "pt-BR"));
-  $("listaMembros").innerHTML = lista.length ? lista.map(({ m, s }) => {
-    const [rot, cor] = STATUS_MEMBRO[s.tipo];
-    const pode = E.mestre || ehMeu(m);
-    const detalhes = [
-      s.tipo === "missao" ? esc(s.texto.replace(/^Em missão: /, "")) : "",
-      s.nota ? esc(s.nota) : "",
-      s.retorno ? `volta ~${fd(s.retorno)}` : "",
-      s.inscrito?.length ? `inscrito: ${s.inscrito.map(x => esc(x.titulo)).join(", ")}` : ""
-    ].filter(Boolean).join(" · ");
-    return `<div class="membro ${s.tipo === "base" ? "" : "fora"}">
-      ${retratoHtml(m)}
-      <div><div class="nome">${esc(m.nome || m.id)}${m.tipo === "npc" ? ' <span class="mudo peq">NPC</span>' : ""}${ehMeu(m) ? ' <span class="chip mar">você</span>' : ""}</div>
-      <div class="onde"><span class="chip ${cor}">${rot}</span> ${detalhes}</div></div>
-      ${pode ? `<button class="btn fino claro editar" type="button" data-membro="${esc(chave(m))}" title="Mudar onde está">✎</button>` : ""}
-    </div>`;
-  }).join("") : `<div class="vazio">Ninguém aqui.</div>`;
+/* ---------- ARMAZÉM e QUARTO: itens ---------- */
+function caixotes(lista, vazio, busca = "") {
+  const f = (busca ? lista.filter(i => `${i.item?.nome} ${i.item?.descricao || ""}`.toLowerCase().includes(busca)) : lista)
+    .slice().sort((a, b) => String(a.item?.nome).localeCompare(String(b.item?.nome), "pt-BR"));
+  if (!f.length) return `<p class="vazio">${busca ? "Nada com esse nome nas prateleiras." : vazio}</p>`;
+  const aberto = f.find(x => x.id === E.itemAberto);
+  return `<div class="prateleira">${f.map(x => `<button class="caixote" type="button" data-som="${x.dono_id ? "trinco" : "pano"}" data-b="${x.id}" aria-expanded="${E.itemAberto === x.id}" title="${esc(x.item?.nome)}">
+      <span class="qt">${x.quantidade}</span>${gi(icone(x.item), "ic")}<span class="nm">${esc(x.item?.nome)}</span></button>`).join("")}</div>`
+    + (aberto ? detalheItem(aberto) : "");
 }
-$("filtrosMembros").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-f]"); if (!b) return;
-  E.filtroMembro = b.dataset.f;
-  $("filtrosMembros").querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  desenharMembros();
-});
-$("buscaMembro").oninput = desenharMembros;
-let membroEditando = null;
-$("listaMembros").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-membro]"); if (!b) return;
-  const m = E.membros.find(x => chave(x) === b.dataset.membro); if (!m) return;
-  membroEditando = m;
-  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
-  const s = estadoMembro(m);
-  $("dlgStatusTit").textContent = `Onde está ${m.nome || m.id}?`;
-  $("sStatus").value = st?.status || "base"; $("sNota").value = st?.nota || "";
-  campoData($("sRetorno"), st?.retorno);
-  $("sAjuda").textContent = s.tipo === "missao" ? `Está em “${s.texto.replace(/^Em missão: /, "")}”: enquanto a missão estiver em andamento, aparece como em missão.` : "";
-  $("dlgStatus").showModal();
-});
-$("formStatus").onsubmit = async ev => {
-  ev.preventDefault();
-  const m = membroEditando; if (!m) return;
-  const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: $("sStatus").value, nota: $("sNota").value.trim(), retorno: $("sRetorno").ler(), atualizado_em: new Date().toISOString() };
-  if (await rodar(sb.from("base_status").upsert(linha), "Atualizado.")) {
-    await registrar("status", `${m.nome || m.id}: ${STATUS_MEMBRO[linha.status][0].toLowerCase()}${linha.nota ? ` — ${linha.nota}` : ""}${linha.retorno ? ` (volta ~${fd(linha.retorno)})` : ""}`);
-    $("dlgStatus").close(); carregar(true);
+function detalheItem(x) {
+  const it = x.item || {}, comum = !x.dono_id;
+  const podeTirar = E.mestre || comum || ehMeu({ tipo: x.dono_tipo, id: x.dono_id });
+  return `<div class="papel detalhe-item" data-b="${x.id}">
+    <h3>${esc(it.nome)} <span class="mudo" style="font-size:18px">(${x.quantidade})</span></h3>
+    ${it.descricao ? `<div class="d">${esc(String(it.descricao).slice(0, 600))}</div>` : ""}
+    <p class="mudo peq" style="margin:0 0 10px">Guardado por ${esc(x.depositado_por || "alguém")}.</p>
+    ${podeTirar ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn peq" data-ac="retirar" type="button">Levar para a ficha</button>
+      <button class="btn madeira peq" data-ac="mover" type="button">${comum ? "Levar para o quarto" : "Levar para o armazém"}</button>
+      ${E.mestre ? '<button class="btn leve" data-ac="apagar" type="button">Jogar fora</button>' : ""}</div>` : ""}
+  </div>`;
+}
+function desenharArmazem() {
+  $("prateleiras").innerHTML = caixotes(E.bau.filter(i => !i.dono_id), "As prateleiras estão vazias. Guarde algo pela sua ficha, em “Levar para a guilda”.", $("buscaBau").value.trim().toLowerCase());
+  const linhas = E.log.filter(l => l.tipo === "bau" && /armazém/.test(l.texto)).slice(0, 40);
+  $("razaoArmazem").innerHTML = linhas.map(l => {
+    const entrou = /guardou/.test(l.texto);
+    return `<li><span class="sinal ${entrou ? "entrou" : "saiu"}" aria-label="${entrou ? "entrada" : "saída"}">${entrou ? "+" : "−"}</span><span>${esc(textoLog(l))}<small>${quando(l.quando)}</small></span></li>`;
+  }).join("") || `<li class="mudo" style="display:block">Nenhuma anotação ainda.</li>`;
+}
+$("buscaBau").oninput = desenharArmazem;
+
+function quartoAtual() {
+  const q = E.quarto && membroDe(E.quarto);
+  if (q && (E.mestre || ehMeu(q))) return q;
+  return meusMembros()[0] || (E.mestre ? E.membros[0] : null);
+}
+function desenharQuarto() {
+  if (!E.base) return;
+  const m = quartoAtual();
+  $("corredorQuartos").hidden = !(E.mestre || meusMembros().length > 1);
+  const portas = E.mestre ? E.membros : meusMembros();
+  $("portasQuartos").innerHTML = portas.map(x => {
+    const n = E.bau.filter(i => i.dono_tipo === x.tipo && i.dono_id === x.id).reduce((s, i) => s + i.quantidade, 0);
+    return `<button type="button" data-ir="quarto" data-som="porta" data-quarto="${esc(chave(x))}" aria-current="${!!m && chave(m) === chave(x)}">${esc(x.nome || x.id)}<small>${n ? plural(n, "coisa no baú", "coisas no baú") : "baú vazio"}</small></button>`;
+  }).join("");
+  if (!m) {
+    $("tituloQuarto").textContent = "Quarto"; $("subQuarto").textContent = "Sua ficha não tem quarto nesta guilda.";
+    $("tampaBau").textContent = "Baú"; $("bauQuarto").innerHTML = ""; $("bolsaQuarto").innerHTML = ""; return;
   }
-};
-
-/* ---------- baú ---------- */
-function linhaBau(i) {
-  const it = i.item || {};
-  const desc = String(it.descricao || "").slice(0, 240);
-  return `<tr data-b="${i.id}">
-    <td class="q">${i.quantidade}×</td>
-    <td><strong>${esc(it.nome)}</strong>${it.categoria ? ` <span class="chip">${esc(it.categoria)}</span>` : ""}${desc ? `<div class="d">${esc(desc)}${String(it.descricao).length > 240 ? "…" : ""}</div>` : ""}</td>
-    <td class="esconde mudo peq">${esc(i.depositado_por)}</td>
-    <td class="ac"><button class="btn fino" data-ac="retirar" type="button">Tirar</button> <button class="btn fino claro" data-ac="mover" type="button" title="Mover para outro baú">⇄</button>${E.mestre ? ' <button class="btn fino claro" data-ac="apagar" type="button" title="Excluir do baú">🗑</button>' : ""}</td>
-  </tr>`;
+  const meu = ehMeu(m);
+  $("tituloQuarto").textContent = meu && !E.mestre ? "Meu quarto" : `Quarto de ${m.nome || m.id}`;
+  $("subQuarto").textContent = meu && !E.mestre ? "Só você e o Mestre têm a chave do baú." : "O Mestre tem a chave de todos os quartos.";
+  $("tampaBau").textContent = `Baú de ${m.nome || m.id}`;
+  $("bauQuarto").innerHTML = caixotes(E.bau.filter(i => i.dono_tipo === m.tipo && i.dono_id === m.id), "O baú está vazio. Guarde algo pela ficha, em “Levar para a guilda”, escolhendo o baú do quarto.");
+  const s = estadoMembro(m);
+  const situacao = s.tipo === "base" ? "Está em casa." : s.tipo === "missao" ? `Em missão: ${s.missao.titulo}.` : `${STATUS[s.tipo][0].toUpperCase()}${STATUS[s.tipo].slice(1)}${s.nota ? `: ${s.nota}` : ""}.`;
+  $("bolsaQuarto").innerHTML = `<h3>A bolsa de ${esc(m.nome || m.id)}</h3>
+    <p class="mudo" style="margin:4px 0 0">${esc(situacao)}</p>
+    <div class="moedas-linha" id="bolsaMoedas">${m.tipo === "jogador" ? "Abrindo a bolsa…" : "A bolsa do NPC fica na ficha dele."}</div>
+    ${m.tipo === "jogador" ? `<p style="margin:12px 0 0"><button class="btn peq" type="button" data-ir="cofre">Ir ao cofre</button></p>` : ""}`;
+  if (m.tipo === "jogador") lerBolsa(m.id).then(b => { const el = $("bolsaMoedas"); if (el && b) el.innerHTML = bolsaHtml(b); });
 }
-function tabelaBau(lista, vazio) {
-  const busca = $("buscaBau").value.trim().toLowerCase();
-  const f = busca ? lista.filter(i => `${i.item?.nome} ${i.item?.descricao || ""}`.toLowerCase().includes(busca)) : lista;
-  if (!f.length) return `<div class="vazio">${busca ? "Nada com esse nome." : vazio}</div>`;
-  f.sort((a, b) => String(a.item?.nome).localeCompare(String(b.item?.nome), "pt-BR"));
-  return `<table class="bau-tabela"><thead><tr><th>Qtd</th><th>Item</th><th class="esconde">Guardado por</th><th></th></tr></thead><tbody>${f.map(linhaBau).join("")}</tbody></table>`;
+async function lerBolsa(id) {
+  const { data } = await sb.from("fichas").select("dinheiro_t,dinheiro_pl,dinheiro_po,dinheiro_pp,dinheiro_pc").eq("id", id).maybeSingle();
+  return data;
 }
-function desenharBau() {
-  const comum = E.bau.filter(i => !i.dono_id);
-  let html = `<div class="bau-cab"><h3>🗝 Baú comum</h3><span class="mudo peq">${comum.length} tipo${comum.length === 1 ? "" : "s"} de item · todos da equipe podem tirar</span></div>${tabelaBau(comum, "O baú comum está vazio.")}`;
-  const donos = E.mestre
-    ? E.membros.filter(m => E.bau.some(i => i.dono_tipo === m.tipo && i.dono_id === m.id))
-    : meusMembros();
-  donos.forEach(m => {
-    const meus = E.bau.filter(i => i.dono_tipo === m.tipo && i.dono_id === m.id);
-    html += `<div class="bau-cab"><h3>🔒 Baú de ${esc(m.nome || m.id)}</h3><span class="mudo peq">${E.mestre && !ehMeu(m) ? "pessoal" : "só você (e o Mestre) vê"}</span></div>${tabelaBau(meus, "Seu baú pessoal está vazio.")}`;
-  });
-  $("baus").innerHTML = html;
-}
-$("buscaBau").oninput = desenharBau;
+const bolsaHtml = b => [`<span><b style="font:400 26px var(--fell)">${fmt(b.dinheiro_t ?? 0)}</b> T$</span>`,
+  ...[["pl", "PL"], ["po", "PO"], ["pp", "PP"], ["pc", "PC"]].filter(([k]) => b["dinheiro_" + k]).map(([k, s]) => `<span>${fmt(b["dinheiro_" + k])} ${s}</span>`)].join(" &nbsp; ");
 
 let bauAcao = null;
-const destinosRetirar = () => (E.mestre ? E.membros : meusMembros());
-function destinosMover(i) {
-  const lista = [{ v: "", t: "Baú comum" }];
-  (E.mestre ? E.membros : meusMembros()).forEach(m => lista.push({ v: chave(m), t: `Baú de ${m.nome || m.id}` }));
-  return lista.filter(d => d.v !== (i.dono_id ? `${i.dono_tipo}:${i.dono_id}` : ""));
-}
-$("baus").addEventListener("click", async ev => {
+function cliqueCaixote(ev) {
+  const c = ev.target.closest(".caixote");
+  if (c) { E.itemAberto = E.itemAberto === c.dataset.b ? null : c.dataset.b; desenharArmazem(); desenharQuarto(); return; }
   const b = ev.target.closest("[data-ac]"); if (!b) return;
   const i = E.bau.find(x => x.id === b.closest("[data-b]")?.dataset.b); if (!i) return;
   if (b.dataset.ac === "apagar") {
-    if (!confirm(`Excluir ${i.quantidade}× ${i.item?.nome} do baú? O item some (não vai para nenhuma ficha).`)) return;
-    if (await rodar(sb.from("base_bau").delete().eq("id", i.id), "Item excluído.")) { await registrar("bau", `${i.quantidade}× ${i.item?.nome} excluído do baú pelo Mestre`); carregar(true); }
+    if (!confirm(`Jogar fora ${i.quantidade}× ${i.item?.nome}? O item some e não vai para nenhuma ficha.`)) return;
+    rodar(sb.from("base_bau").delete().eq("id", i.id), "Jogado fora.").then(async ok => { if (ok) { await registrar("bau", `O Mestre jogou fora ${i.quantidade}× ${i.item?.nome} ${i.dono_id ? `do baú do quarto de ${i.dono_nome}` : "do armazém"}`); E.itemAberto = null; carregar(true); } });
     return;
   }
   bauAcao = { tipo: b.dataset.ac, i };
   $("bQtd").max = i.quantidade; $("bQtd").value = i.quantidade;
-  $("bItemInfo").textContent = `${i.item?.nome} — há ${i.quantidade} no baú`;
+  $("bItemInfo").textContent = `${i.item?.nome}: há ${i.quantidade}.`;
   if (b.dataset.ac === "retirar") {
-    const d = destinosRetirar();
-    if (!d.length) return avisar("Sua ficha não está nesta equipe.", true);
-    $("dlgBauTit").textContent = "Tirar do baú";
-    $("bDestino").innerHTML = d.map(m => `<option value="${esc(chave(m))}">Ficha de ${esc(m.nome || m.id)}${m.tipo === "npc" ? " (NPC)" : ""}</option>`).join("");
-    $("bOk").textContent = "Mandar para a ficha";
+    const d = E.mestre ? E.membros : meusMembros();
+    if (!d.length) return avisar("Sua ficha não faz parte desta equipe.", true);
+    $("dlgBauTit").textContent = "Levar para a ficha";
+    $("bDestino").innerHTML = d.map(m => `<option value="${esc(chave(m))}">Inventário de ${esc(m.nome || m.id)}${m.tipo === "npc" ? " (NPC)" : ""}</option>`).join("");
+    const q = quartoAtual(); if (i.dono_id && q) $("bDestino").value = chave(q);
   } else {
-    $("dlgBauTit").textContent = "Mover para outro baú";
-    $("bDestino").innerHTML = destinosMover(i).map(d => `<option value="${esc(d.v)}">${esc(d.t)}</option>`).join("");
-    $("bOk").textContent = "Mover";
+    $("dlgBauTit").textContent = i.dono_id ? "Levar para o armazém" : "Levar para o quarto";
+    const opcoes = [{ v: "", t: "Armazém da guilda" }, ...(E.mestre ? E.membros : meusMembros()).map(m => ({ v: chave(m), t: `Baú do quarto de ${m.nome || m.id}` }))]
+      .filter(d => d.v !== (i.dono_id ? `${i.dono_tipo}:${i.dono_id}` : ""));
+    $("bDestino").innerHTML = opcoes.map(d => `<option value="${esc(d.v)}">${esc(d.t)}</option>`).join("");
   }
   $("dlgBau").showModal();
-});
+}
+$("prateleiras").addEventListener("click", cliqueCaixote);
+$("bauQuarto").addEventListener("click", cliqueCaixote);
 $("formBau").onsubmit = async ev => {
   ev.preventDefault();
   const { tipo, i } = bauAcao || {}; if (!i) return;
-  const q = Math.trunc(num($("bQtd").value));
-  const v = $("bDestino").value;
+  const q = Math.trunc(num($("bQtd").value)), v = $("bDestino").value;
   const [dt, ...resto] = v.split(":"); const did = resto.join(":");
   const ok = tipo === "retirar"
-    ? await rodar(sb.rpc("base_bau_retirar", { p_bau: i.id, p_quantidade: q, p_destino_tipo: dt, p_destino_id: did }), dt === "npc" ? "Enviado. Chega quando a ficha do NPC estiver aberta." : "Enviado. Chega na ficha em alguns segundos.")
-    : await rodar(sb.rpc("base_bau_mover", { p_bau: i.id, p_quantidade: q, p_dono_tipo: v ? dt : null, p_dono_id: v ? did : null }), "Movido.");
-  if (ok) { $("dlgBau").close(); carregar(true); }
+    ? await rodar(sb.rpc("base_bau_retirar", { p_bau: i.id, p_quantidade: q, p_destino_tipo: dt, p_destino_id: did }), dt === "npc" ? "Separado. Chega quando a ficha do NPC abrir." : "Chega na ficha em alguns segundos.", "couro")
+    : await rodar(sb.rpc("base_bau_mover", { p_bau: i.id, p_quantidade: q, p_dono_tipo: v ? dt : null, p_dono_id: v ? did : null }), "Levado.", "trinco");
+  if (ok) { E.itemAberto = null; $("dlgBau").close(); carregar(true); }
 };
-
 $("btnNovoItem").onclick = () => {
   $("niNome").value = ""; $("niQtd").value = 1; $("niPeso").value = 0; $("niDesc").value = "";
-  $("niBau").innerHTML = `<option value="">Baú comum</option>` + E.membros.map(m => `<option value="${esc(chave(m))}">Baú de ${esc(m.nome || m.id)}</option>`).join("");
+  $("niBau").innerHTML = `<option value="">Armazém da guilda</option>` + E.membros.map(m => `<option value="${esc(chave(m))}">Baú do quarto de ${esc(m.nome || m.id)}</option>`).join("");
   $("dlgNovoItem").showModal();
 };
 $("formNovoItem").onsubmit = async ev => {
@@ -1048,52 +1246,135 @@ $("formNovoItem").onsubmit = async ev => {
   const v = $("niBau").value; const [dt, ...resto] = v.split(":");
   const item = { nome: $("niNome").value.trim(), descricao: $("niDesc").value.trim(), peso: num($("niPeso").value), categoria: "outro", estado: "normal", effects: [], resources: [], schemaVersion: 4 };
   if (!item.nome) return;
-  if (await rodar(sb.rpc("base_bau_guardar", { p_base: E.baseId, p_item: item, p_quantidade: Math.max(1, Math.trunc(num($("niQtd").value, 1))), p_dono_tipo: v ? dt : null, p_dono_id: v ? resto.join(":") : null, p_origem_ficha: null }), "Guardado.")) {
+  if (await rodar(sb.rpc("base_bau_guardar", { p_base: E.baseId, p_item: item, p_quantidade: Math.max(1, Math.trunc(num($("niQtd").value, 1))), p_dono_tipo: v ? dt : null, p_dono_id: v ? resto.join(":") : null, p_origem_ficha: null }), "Guardado.", "couro")) {
     $("dlgNovoItem").close(); carregar(true);
   }
 };
 
-/* ---------- mantimentos ---------- */
-function desenharMant() {
-  if (!E.mant.length) { $("listaMant").innerHTML = `<div class="vazio">Nenhum mantimento cadastrado. Comece com rações, água, forragem para os cavalos…</div>`; return; }
-  $("listaMant").innerHTML = `<table class="bau-tabela"><thead><tr><th>Mantimento</th><th>Agora (estimado)</th><th class="esconde">Consumo</th><th>Dura até</th><th></th></tr></thead><tbody>` +
-    E.mant.map(t => {
-      const p = previsao(t);
-      const un = esc(t.unidade || "");
-      let dura = '<span class="mudo">sem consumo</span>', cor = "";
-      if (!p.semConsumo) {
-        cor = p.estado === "acabou" ? "lacre" : p.estado === "acabando" ? "ambar" : "";
-        dura = p.estado === "acabou" ? `<span class="chip lacre">Acabou em ${fd(partes(p.fim + 1))}</span>`
-          : `<span class="chip ${p.estado === "acabando" ? "ambar" : "musgo"}">${fd(partes(p.fim))}</span> <span class="mudo peq">${p.restam} dia${p.restam === 1 ? "" : "s"}</span>`;
-      }
-      return `<tr data-t="${t.id}">
-        <td><strong>${esc(t.nome)}</strong>${t.nota ? `<div class="d">${esc(t.nota)}</div>` : ""}<div class="d">contado em ${t.contado_em ? fd(t.contado_em) : "?"}: ${fmt(t.quantidade)} ${un}</div></td>
-        <td>${fmt(p.agora)} ${un}${p.semConsumo ? "" : `<div class="barra"><i class="${cor}" style="width:${Math.round(p.frac * 100)}%"></i></div>`}</td>
-        <td class="esconde">${num(t.consumo_pessoa_dia) ? `${fmt(t.consumo_pessoa_dia)} ${un}/pessoa/dia × ${t.pessoas ?? 0}` : "—"}</td>
-        <td>${dura}</td>
-        <td class="ac"><button class="btn fino" data-ac="contar" type="button">Dar baixa / repor</button></td>
-      </tr>`;
-    }).join("") + `</tbody></table><p class="peq mudo">Na base agora: <strong>${naBase()}</strong> pessoa${naBase() === 1 ? "" : "s"}. Ao salvar uma contagem, a data vira a de hoje na Timeline.</p>`;
+/* ---------- COFRE ---------- */
+function desenharCofre() {
+  const b = E.base;
+  const outras = [["pl", "PL", "platina"], ["po", "PO", "ouro"], ["pp", "PP", "prata"], ["pc", "PC", "cobre"]];
+  const valorT = b.caixa_t + b.caixa_pc / 10 + b.caixa_pp + b.caixa_po * 10 + b.caixa_pl * 100;
+  $("caixaForte").innerHTML = `<div class="rotulo">Guardado no cofre</div>
+    <div class="tibares">${fmt(b.caixa_t)}<small>T$</small></div>
+    <div class="outras">${outras.map(([k, s, n]) => `<span title="${n}"><b>${fmt(b["caixa_" + k])}</b> ${s}</span>`).join("")}</div>
+    <div class="valor">Tudo somado vale ${fmt(valorT)} T$.</div>`;
+  const linhas = E.log.filter(l => l.tipo === "caixa").slice(0, 30);
+  $("razaoCofre").innerHTML = linhas.map(l => {
+    const entrou = /depositou|entrou/.test(l.texto);
+    return `<li><span class="sinal ${entrou ? "entrou" : "saiu"}" aria-label="${entrou ? "entrada" : "saída"}">${entrou ? "+" : "−"}</span><span>${esc(textoLog(l))}<small>${quando(l.quando)}</small></span></li>`;
+  }).join("") || `<li class="mudo" style="display:block">Nenhuma moeda entrou ou saiu ainda.</li>`;
+  if (!document.activeElement?.closest?.("#formCaixa")) opcoesCaixa();
+}
+const cxSentido = () => document.querySelector('input[name="sentido"]:checked').value;
+function opcoesCaixa() {
+  const dep = cxSentido() === "dep";
+  const lista = (E.mestre ? E.membros : meusMembros()).filter(m => !dep || m.tipo === "jogador");
+  const atual = $("cxFicha").value;
+  $("cxFicha").innerHTML = lista.map(m => `<option value="${esc(chave(m))}">${esc(m.nome || m.id)}${m.tipo === "npc" ? " (NPC)" : ""}</option>`).join("")
+    + (E.mestre ? `<option value="ajuste">ninguém: ajuste do Mestre</option>` : "");
+  if ([...$("cxFicha").options].some(o => o.value === atual)) $("cxFicha").value = atual;
+  $("cxFichaRot").textContent = dep ? "Da bolsa de" : "Para a bolsa de";
+  $("cxOk").textContent = dep ? "Depositar" : "Sacar";
+  $("cxOk").disabled = !$("cxFicha").options.length;
+  mostrarBolsaCofre();
+}
+async function mostrarBolsaCofre() {
+  const v = $("cxFicha").value, dep = cxSentido() === "dep";
+  const npcs = E.membros.some(m => m.tipo === "npc");
+  $("cxAjuda").textContent = v === "ajuste" ? "Entra ou sai do cofre sem passar por nenhuma bolsa: patronos, aluguel, multas."
+    : v.startsWith("npc:") ? "As moedas chegam na ficha do NPC quando ela estiver aberta."
+    : dep ? (E.mestre && npcs ? "Sai da bolsa da ficha na hora. Para NPC, use o botão Cofre da guilda na ficha dele." : "Sai da bolsa da ficha na hora.")
+    : "Entra na bolsa da ficha na hora.";
+  $("cxBolsa").textContent = "";
+  if (!v.startsWith("jogador:")) return;
+  const b = await lerBolsa(v.slice(8));
+  if (b && $("cxFicha").value === v) $("cxBolsa").innerHTML = `Na bolsa: ${bolsaHtml(b)}`;
+}
+document.querySelectorAll('input[name="sentido"]').forEach(r => (r.onchange = opcoesCaixa));
+$("cxFicha").onchange = mostrarBolsaCofre;
+$("formCaixa").onsubmit = async ev => {
+  ev.preventDefault();
+  const dep = cxSentido() === "dep";
+  const q = id => Math.max(0, Math.trunc(num($(id).value)));
+  const m = { p_t: q("cxT"), p_pc: q("cxPc"), p_pp: q("cxPp"), p_po: q("cxPo"), p_pl: q("cxPl") };
+  if (!(m.p_t + m.p_pc + m.p_pp + m.p_po + m.p_pl > 0)) return avisar("Diga quantas moedas.", true);
+  const v = $("cxFicha").value, motivo = $("cxMotivo").value.trim();
+  const [tipo, ...resto] = v.split(":"); const id = resto.join(":");
+  let chamada;
+  if (v === "ajuste") {
+    const s = dep ? 1 : -1;
+    chamada = sb.rpc("base_caixa_ajuste", { p_base: E.baseId, p_t: s * m.p_t, p_pc: s * m.p_pc, p_pp: s * m.p_pp, p_po: s * m.p_po, p_pl: s * m.p_pl, p_motivo: motivo });
+  } else if (dep) chamada = sb.rpc("base_caixa_depositar", { p_base: E.baseId, p_ficha: id, ...m, p_motivo: motivo });
+  else chamada = sb.rpc("base_caixa_retirar", { p_base: E.baseId, p_destino_tipo: tipo, p_destino_id: id, ...m, p_motivo: motivo });
+  if (await rodar(chamada, dep ? "Depositado no cofre." : "Sacado do cofre.", "moedas")) {
+    ["cxT", "cxPc", "cxPp", "cxPo", "cxPl"].forEach(i => ($(i).value = 0)); $("cxMotivo").value = "";
+    carregar(true);
+  }
+};
+
+/* ---------- DESPENSA ---------- */
+function desenharDespensa() {
+  const rs = ruins();
+  $("bilheteCozinha").innerHTML = rs.length ? `<div class="papel bilhete bilhete-cozinha"><h3>Bilhete da cozinha</h3><p>${esc(rs.map(({ t, p }) =>
+    p.estado === "acabou" ? `${t.nome} acabou em ${fdCurta(partes(p.fim + 1))}.` : `${t.nome} dá só até ${fdCurta(partes(p.fim))}${p.restam ? `, mais ${plural(p.restam, "dia", "dias")}` : ", hoje é o último dia"}.`).join("\n"))}${E.mestre ? "\n\nDê baixa ou reponha antes da próxima sessão." : ""}</p></div>` : "";
+  $("barris").innerHTML = E.mant.length ? E.mant.map(t => {
+    const p = previsao(t), un = t.unidade || "";
+    const est = p.semConsumo ? "" : p.estado === "acabou" ? "acabou" : p.estado === "pouco" ? "pouco" : "";
+    const ate = p.semConsumo ? "não está sendo gasto" : p.estado === "acabou" ? `acabou em ${fdCurta(partes(p.fim + 1))}` : `dá até ${fdCurta(partes(p.fim))}`;
+    return `<div class="barril"><div class="corpo"><div class="nivel ${est}" style="height:${Math.round(p.frac * 100)}%"></div>
+      <div class="qt">${fmt(Math.round(p.agora * 10) / 10)}<small>${esc(un || "restam")}</small></div></div>
+      <h3>${esc(t.nome)}</h3><div class="ate ${est}">${ate}</div>
+      ${t.nota ? `<div class="ate">${esc(t.nota)}</div>` : ""}
+      <button class="btn madeira peq" type="button" data-t="${t.id}">Contar ou repor</button></div>`;
+  }).join("") : `<p class="vazio">A despensa está vazia. Traga rações, água, forragem para os cavalos…</p>`;
 }
 let mantEditando = null;
-function abrirMant(t = null) {
+// conta rápida: pessoas × gasto por pessoa ao dia × dias
+function contaRapida() {
+  const pessoas = Math.max(0, Math.trunc(num($("tPessoas").value))), gasto = Math.max(0, num($("tConsumo").value));
+  const dias = Math.max(1, Math.trunc(num($("tDias").value, 7)));
+  const total = Math.round(pessoas * gasto * dias * 100) / 100;
+  const un = $("tUnidade").value.trim();
+  $("tConta").textContent = gasto > 0
+    ? `${plural(pessoas, "pessoa", "pessoas")} × ${fmt(gasto)} por dia × ${plural(dias, "dia", "dias")} = ${fmt(total)}${un ? " " + un : ""}`
+    : "Diga quanto cada pessoa gasta por dia para fazer a conta.";
+  $("tEncher").disabled = !(gasto > 0 && pessoas > 0);
+  document.querySelectorAll(".conta-rapida [data-dias]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.dias === dias)));
+  return total;
+}
+["tPessoas", "tConsumo", "tDias", "tUnidade"].forEach(id => $(id).addEventListener("input", contaRapida));
+document.querySelectorAll(".conta-rapida [data-dias]").forEach(b => (b.onclick = () => { $("tDias").value = b.dataset.dias; $("tQtd").value = contaRapida(); }));
+$("tEncher").onclick = () => { $("tQtd").value = contaRapida(); };
+
+function abrirMant(t = null, rapido = false) {
   mantEditando = t;
   const p = t ? previsao(t) : null;
-  $("dlgMantTit").textContent = t ? `Contagem — ${t.nome}` : "Mantimento novo";
+  $("dlgMantTit").textContent = t ? `Contar: ${t.nome}` : "Trazer mantimento";
   $("tNome").value = t?.nome || ""; $("tUnidade").value = t?.unidade || "";
   $("tQtd").value = t ? Math.round(p.agora * 100) / 100 : "";
   $("tConsumo").value = t?.consumo_pessoa_dia ?? 0;
-  $("tPessoas").value = naBase();
+  $("tPessoas").value = emCasa();
   $("tNota").value = t?.nota || "";
-  $("tAjuda").textContent = `Hoje: ${E.hoje ? fd(E.hoje) : "?"}. ${naBase()} membro(s) na base agora — ajuste se houver criados, hóspedes ou cavalos.` + (t ? ` A quantidade já vem com o consumo estimado desde ${fd(t.contado_em)}.` : "");
+  $("tAjuda").textContent = `Hoje é ${E.hoje ? fd(E.hoje) : "dia desconhecido"}. ${plural(emCasa(), "membro está", "membros estão")} em casa agora; some criados, hóspedes ou cavalos se for o caso.` + (t ? ` A quantidade já desconta o gasto estimado desde ${fdCurta(t.contado_em)}.` : "");
   $("tApagar").hidden = !t;
+  $("tDias").value = 7;
+  if (rapido) {
+    $("dlgMantTit").textContent = "Estocar para todo mundo";
+    if (!t) { $("tNome").value = "Rações de viagem"; $("tUnidade").value = "porções"; }
+    if (!(num($("tConsumo").value) > 0)) $("tConsumo").value = 1;
+  }
+  const total = contaRapida();
+  if (rapido) {
+    $("tQtd").value = total;
+    $("tAjuda").textContent = `Hoje é ${E.hoje ? fd(E.hoje) : "dia desconhecido"}. A conta usa quem está em casa agora; some criados, hóspedes ou cavalos se for o caso. Ao anotar, o estoque passa a ser essa quantidade.`;
+  }
   $("dlgMant").showModal();
 }
 $("btnNovoMant").onclick = () => abrirMant();
-$("listaMant").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-ac='contar']"); if (!b) return;
-  abrirMant(E.mant.find(x => x.id === b.closest("[data-t]").dataset.t));
-});
+$("btnEstocar").onclick = () => abrirMant(E.mant.find(t => /^ra[cç][oõ]es/i.test(t.nome)) || null, true);
+$("barris").addEventListener("click", ev => { const b = ev.target.closest("[data-t]"); if (b) abrirMant(E.mant.find(x => x.id === b.dataset.t)); });
 $("formMant").onsubmit = async ev => {
   ev.preventDefault();
   const t = mantEditando;
@@ -1103,67 +1384,45 @@ $("formMant").onsubmit = async ev => {
     contado_em: E.hoje, nota: $("tNota").value.trim(), atualizado_em: new Date().toISOString()
   };
   if (!linha.nome) return;
-  const ok = t ? await rodar(sb.from("base_mantimentos").update(linha).eq("id", t.id), "Contagem salva.")
-    : await rodar(sb.from("base_mantimentos").insert({ ...linha, base_id: E.baseId }), "Mantimento adicionado.");
+  const antes = t ? Math.round(previsao(t).agora * 10) / 10 : 0;
+  const ok = t ? await rodar(sb.from("base_mantimentos").update(linha).eq("id", t.id), "Contagem anotada.", "pano")
+    : await rodar(sb.from("base_mantimentos").insert({ ...linha, base_id: E.baseId }), "Guardado na despensa.", "pano");
   if (!ok) return;
   const un = linha.unidade ? " " + linha.unidade : "";
-  await registrar("mantimento", t ? `${linha.nome}: contagem ${fmt(t.quantidade)} → ${fmt(linha.quantidade)}${un}` : `Mantimento novo: ${linha.nome} (${fmt(linha.quantidade)}${un})`);
+  await registrar("mantimento", t ? `${linha.nome}: contagem de ${fmt(antes)} para ${fmt(linha.quantidade)}${un}` : `Chegou na despensa: ${fmt(linha.quantidade)}${un} de ${linha.nome.toLowerCase()}`);
   $("dlgMant").close(); carregar(true);
 };
 $("tApagar").onclick = async () => {
-  const t = mantEditando; if (!t || !confirm(`Excluir “${t.nome}” dos mantimentos?`)) return;
-  if (await rodar(sb.from("base_mantimentos").delete().eq("id", t.id), "Excluído.")) { await registrar("mantimento", `Mantimento excluído: ${t.nome}`); $("dlgMant").close(); carregar(true); }
+  const t = mantEditando; if (!t || !confirm(`Tirar “${t.nome}” da despensa?`)) return;
+  if (await rodar(sb.from("base_mantimentos").delete().eq("id", t.id), "Tirado da despensa.")) { await registrar("mantimento", `${t.nome} saiu da despensa`); $("dlgMant").close(); carregar(true); }
 };
 
-/* ---------- caixa ---------- */
-function desenharCaixa() {
-  const b = E.base;
-  $("moedas").innerHTML = [["pl", "Platina", b.caixa_pl], ["po", "Ouro", b.caixa_po], ["pp", "Prata", b.caixa_pp], ["pc", "Cobre", b.caixa_pc]]
-    .map(([k, n, v]) => `<div class="moeda ${k}"><div class="v">${fmt(v)}</div><div class="r">${k.toUpperCase()} · ${n}</div></div>`).join("");
-  $("caixaTotal").textContent = `Valor total: ${fmt((b.caixa_pl * 1000 + b.caixa_po * 100 + b.caixa_pp * 10 + b.caixa_pc) / 100)} PO`;
-  $("logCaixa").innerHTML = linhasLog(E.log.filter(l => l.tipo === "caixa").slice(0, 30)) || '<li class="mudo">Nenhuma movimentação.</li>';
-}
-$("formCaixa").onsubmit = async ev => {
-  ev.preventDefault();
-  const s = num(document.querySelector('input[name="sentido"]:checked').value, 1);
-  const v = id => s * Math.max(0, Math.trunc(num($(id).value)));
-  const ok = await rodar(sb.rpc("base_caixa", { p_base: E.baseId, p_pc: v("cxPc"), p_pp: v("cxPp"), p_po: v("cxPo"), p_pl: v("cxPl"), p_motivo: $("cxMotivo").value.trim() }), s > 0 ? "Depositado no caixa." : "Retirado do caixa.");
-  if (ok) { ["cxPc", "cxPp", "cxPo", "cxPl"].forEach(id => ($(id).value = 0)); $("cxMotivo").value = ""; carregar(true); }
-};
-
-/* ---------- registro ---------- */
-function linhasLog(lista) {
-  return lista.map(l => {
-    const d = new Date(l.quando);
-    const q = d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-    const quemNoTexto = l.texto.startsWith(l.quem);
-    return `<li><span class="q">${q}</span><span>${quemNoTexto ? "" : `<strong>${esc(l.quem)}</strong>: `}${esc(l.texto)}</span></li>`;
-  }).join("");
-}
-function desenharLog() {
+/* ---------- CRÔNICAS ---------- */
+function desenharCronicas() {
   const f = $("filtroLog").value;
-  $("logTudo").innerHTML = linhasLog(E.log.filter(l => !f || l.tipo === f)) || '<li class="mudo">Nada registrado.</li>';
+  $("cronicas").innerHTML = E.log.filter(l => !f || l.tipo === f).map(l => {
+    const d = new Date(l.quando);
+    return `<li>${esc(textoLog(l))}<small>${d.toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</small></li>`;
+  }).join("") || `<li class="mudo">Nada escrito ainda.</li>`;
 }
-$("filtroLog").onchange = desenharLog;
+$("filtroLog").onchange = desenharCronicas;
 
-/* ---------- configurar base ---------- */
-$("btnEditarBase").onclick = () => {
+/* ---------- a casa ---------- */
+function abrirBase() {
   const b = E.base;
   $("cfNome").value = b.nome; $("cfEndereco").value = b.endereco; $("cfPatronos").value = b.patronos; $("cfAvisos").value = b.avisos;
   $("dlgBase").showModal();
-};
+}
 $("formBase").onsubmit = async ev => {
   ev.preventDefault();
   const linha = { nome: $("cfNome").value.trim(), endereco: $("cfEndereco").value.trim(), patronos: $("cfPatronos").value.trim(), avisos: $("cfAvisos").value, atualizado_em: new Date().toISOString() };
   if (!linha.nome) return;
-  if (await rodar(sb.from("bases").update(linha).eq("id", E.baseId), "Base salva.")) {
-    const b = E.bases.find(x => x.id === E.baseId); if (b) b.nome = linha.nome;
-    $("dlgBase").close(); carregar(true);
-  }
+  if (await rodar(sb.from("bases").update(linha).eq("id", E.baseId), "Salvo.")) { $("dlgBase").close(); carregar(true); }
 };
 
 iniciar();
 </script>
 <script src="portal-link.js"></script>
+<script src="som.js"></script>
 </body>
 </html>

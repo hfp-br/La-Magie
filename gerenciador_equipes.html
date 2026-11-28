@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerenciador de Equipes — La Magie</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Gerenciador de Equipes: quem faz parte de cada equipe da Base da Equipe.
+   Mesmo pergaminho e couro da base.html. */
+:root{
+  --papel:#f4e9d2;--papel-2:#ead9b6;--papel-3:#e0cba2;
+  --tinta:#2f2216;--tinta-2:#5b4630;--mudo:#86705a;
+  --linha:#c9ad80;--linha-2:#b08f5c;--ouro:#a87a2f;--ouro-2:#c99a45;
+  --lacre:#8e2a1f;--lacre-2:#b8402f;--musgo:#4e6b3a;--mar:#2e5f73;
+  --couro:#3b2a1c;--raio:10px;
+  --sombra:0 1px 0 rgba(255,255,255,.5) inset,0 8px 22px rgba(59,42,28,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:17px/1.5 "EB Garamond",Georgia,serif;color:var(--tinta);
+  background:radial-gradient(1200px 500px at 50% -120px,rgba(168,122,47,.22),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(91,70,48,.025) 0 2px,transparent 2px 5px),linear-gradient(180deg,#efe1c3,#e9d8b4 40%,#e4cfa5)}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.03em;margin:0;color:var(--couro)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.topo{background:linear-gradient(180deg,var(--couro),#2a1d12);color:#f3e4c4;border-bottom:3px solid var(--ouro);box-shadow:0 6px 18px rgba(30,20,10,.25)}
+.topo-in{max-width:1240px;margin:0 auto;padding:20px 18px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topo h1{color:#f6e2b0;font-size:clamp(22px,3vw,32px)}
+.topo .sub{color:#d9c39b;font-size:15px}
+.topo .btn{background:rgba(255,255,255,.08);color:#f3e4c4;border-color:rgba(201,154,69,.6)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 90px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.painel{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:16px 18px}
+.painel+.painel{margin-top:16px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cab h2{font-size:19px}
+.mudo{color:var(--mudo)}.peq{font-size:14px}
+.btn{border:1px solid var(--linha-2);background:linear-gradient(180deg,#fbf3e2,#ecdcbc);color:var(--couro);border-radius:8px;padding:6px 13px;cursor:pointer;font-size:15px;line-height:1.3;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--ouro)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:linear-gradient(180deg,var(--lacre-2),var(--lacre));color:#fff3e0;border-color:#6b1d15}
+.btn.fino{padding:3px 9px;font-size:14px}
+.btn.claro{background:transparent;border-color:transparent;color:var(--tinta-2)}
+.btn.perigo{color:var(--lacre);border-color:#d7a094;background:#fbe9e3}
+label.campo{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--tinta-2)}
+input[type=text],input[type=password],input[type=search],select{border:1px solid var(--linha-2);background:#fffaf0;border-radius:7px;padding:6px 9px;font-size:16px;color:var(--tinta);min-width:0}
+.linha-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.equipes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.equipes button{width:100%;text-align:left;border:1px solid var(--linha);background:#fffaf0;border-radius:9px;padding:9px 12px;cursor:pointer}
+.equipes button:hover{border-color:var(--ouro)}
+.equipes button[aria-current="true"]{background:var(--couro);color:#f6e2b0;border-color:var(--couro)}
+.equipes .n{display:block;font:600 15px Cinzel,serif;letter-spacing:.03em}
+.equipes .d{display:block;font-size:13.5px;opacity:.8}
+.membros{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.membro{display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;background:#fffaf0;border:1px solid var(--linha);border-radius:9px;padding:6px 8px}
+.retrato{width:38px;height:38px;border-radius:50%;background:var(--papel-3);border:2px solid var(--linha-2);display:grid;place-items:center;font:600 15px Cinzel,serif;color:var(--tinta-2);overflow:hidden}
+.retrato img{width:100%;height:100%;object-fit:cover}
+.membro .nome{font-weight:600;line-height:1.15;font-size:15.5px}
+.membro .tipo{font-size:12.5px;color:var(--mudo)}
+.membro.novo{border-color:var(--musgo);background:#f1f6e9}
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--linha-2);margin-bottom:10px;flex-wrap:wrap}
+.abas button{border:0;background:none;padding:7px 12px;border-radius:8px 8px 0 0;cursor:pointer;font:600 13px Cinzel,serif;letter-spacing:.05em;color:var(--tinta-2)}
+.abas button[aria-selected="true"]{background:var(--couro);color:#f6e2b0}
+.lista-add{max-height:420px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:2px}
+.lista-add .membro{cursor:pointer}
+.lista-add .membro:hover{border-color:var(--ouro)}
+.lista-add .membro.dentro{opacity:.5;cursor:default}
+.ferramentas{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.sujo{background:#fbf0dc;border:1px solid #ddb57a;border-radius:9px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:8px;z-index:5;box-shadow:0 6px 16px rgba(59,42,28,.15)}
+.vazio{padding:20px;text-align:center;color:var(--mudo);font-style:italic;border:1px dashed var(--linha);border-radius:var(--raio)}
+.entrar{max-width:420px;margin:50px auto 0}
+.entrar form{display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:9999;max-width:min(92vw,520px);padding:10px 16px;border-radius:12px;background:var(--couro);color:#fbf3e2;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.erro{background:var(--lacre)}
+</style>
+</head>
+<body>
+<header class="topo"><div class="topo-in">
+  <div><h1>👥 Gerenciador de Equipes</h1><div class="sub">Quem faz parte de cada equipe e da sua base. Só Mestres.</div></div>
+  <div style="display:flex;gap:8px;align-items:center"><a class="btn" href="base.html">Ir para a guilda</a><button class="btn" id="btnSair" type="button" hidden>Sair</button></div>
+</div></header>
+
+<main class="wrap">
+  <div class="entrar painel" id="telaEntrar" hidden>
+    <h2>Entrar como Mestre</h2>
+    <form id="formEntrar">
+      <label class="campo">Usuário<input type="text" id="usuario" autocomplete="username" required></label>
+      <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+      <button class="btn pri" type="submit">Entrar</button>
+      <p class="peq" id="erroEntrar" style="color:var(--lacre)" hidden></p>
+    </form>
+  </div>
+  <div class="painel" id="telaNaoMestre" hidden style="margin-top:30px"><h2>Só Mestres</h2><p class="mudo">Esta conta não é de Mestre. <a href="base.html">Voltar para a base</a>.</p></div>
+
+  <div class="layout" id="telaMestre" hidden>
+    <aside class="painel">
+      <div class="cab"><h2>Equipes</h2><button class="btn fino pri" id="btnNova" type="button">＋ Nova</button></div>
+      <ul class="equipes" id="listaEquipes"></ul>
+    </aside>
+
+    <section id="editor">
+      <div class="painel" id="semEquipe"><div class="vazio">Crie uma equipe ou escolha uma na lista.</div></div>
+      <div id="comEquipe" hidden>
+        <div class="sujo" id="avisoSujo" hidden><span>Alterações não salvas.</span><span style="display:flex;gap:8px"><button class="btn fino" id="btnDescartar" type="button">Descartar</button><button class="btn fino pri" id="btnSalvar" type="button">Salvar alterações</button></span></div>
+        <div class="painel">
+          <div class="cab"><h2 id="tituloEquipe">Equipe</h2><a class="btn fino" id="lnkBase" href="base.html">Abrir a base →</a></div>
+          <div class="linha-campos">
+            <label class="campo">Nome da equipe<input type="text" id="eqNome" maxlength="80" placeholder="nome da equipe"></label>
+            <label class="campo">Nome da casa / base<input type="text" id="eqCasa" maxlength="120" placeholder="nome da casa"></label>
+          </div>
+        </div>
+        <div class="painel">
+          <div class="cab"><h2>Membros <span class="mudo peq" id="contaMembros"></span></h2>
+            <input type="search" id="buscaMembro" placeholder="Filtrar membros…" aria-label="Filtrar membros"></div>
+          <div class="membros" id="listaMembros"></div>
+        </div>
+        <div class="painel">
+          <div class="cab"><h2>Adicionar</h2></div>
+          <div class="abas" role="tablist">
+            <button type="button" role="tab" data-aba="jogadores" aria-selected="true">Jogadores</button>
+            <button type="button" role="tab" data-aba="npcs" aria-selected="false">NPCs</button>
+            <button type="button" role="tab" data-aba="combate" aria-selected="false">Copiar do Combate</button>
+          </div>
+          <div data-painel="jogadores">
+            <div class="ferramentas"><input type="search" id="buscaJog" placeholder="Buscar ficha…" aria-label="Buscar ficha"></div>
+            <div class="lista-add" id="listaJog"></div>
+          </div>
+          <div data-painel="npcs" hidden>
+            <div id="npcLogin" hidden>
+              <p class="mudo peq" style="margin-top:0">Os NPCs ficam no banco "Npcs Do Mestre". Entre lá com o mesmo usuário de Mestre:</p>
+              <form id="formNpc" class="linha-campos" style="align-items:end">
+                <label class="campo">Usuário<input type="text" id="npcUsuario" required></label>
+                <label class="campo">Senha<input type="password" id="npcSenha" required></label>
+                <button class="btn pri" type="submit">Entrar</button>
+              </form>
+              <p class="peq" id="npcErro" style="color:var(--lacre)"></p>
+            </div>
+            <div id="npcLista" hidden>
+              <div class="ferramentas">
+                <select id="npcPasta" aria-label="Pasta"></select>
+                <input type="search" id="buscaNpc" placeholder="Buscar NPC…" aria-label="Buscar NPC">
+                <button class="btn fino" id="btnPastaToda" type="button">＋ Pasta inteira</button>
+              </div>
+              <div class="lista-add" id="listaNpc"></div>
+            </div>
+          </div>
+          <div data-painel="combate" hidden>
+            <p class="mudo peq" style="margin-top:0">Copia os membros de uma equipe do Gerenciador de Combate. Depois disso as duas são independentes.</p>
+            <div class="ferramentas"><select id="eqCombate" aria-label="Equipe do Combate"></select><button class="btn fino" id="btnCopiar" type="button">Copiar membros</button></div>
+          </div>
+        </div>
+        <div class="painel">
+          <div class="cab"><h2>Excluir equipe</h2></div>
+          <p class="peq mudo" style="margin-top:0">Apaga a equipe <strong>e tudo da base dela</strong>: missões, quem está fora, baús, mantimentos, caixa e registro. As fichas não são mexidas.</p>
+          <button class="btn perigo" id="btnExcluir" type="button">Excluir esta equipe…</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* Gerenciador de Equipes da Base da Equipe. Uma equipe = uma linha de bases
+   (equipe_nome + membros). Jogadores vêm de fichas (Projeto Players); NPCs vêm
+   do banco "Npcs Do Mestre" (mesma sessão da biblioteca de NPCs). */
+const sbP = supabase.createClient("https://drkcfrhjgkztdtneuofr.supabase.co", "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY");
+const sbM = supabase.createClient("https://deugjkzscsbmpahlrlpr.supabase.co", "sb_publishable_WZiiRJhBAqPU_Ea3aEgamg_17v0qKXS");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const chave = m => `${m.tipo}:${m.id}`;
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+const E = { equipes: [], atual: null, rascunho: null, fichas: [], npcs: [], pastas: [], combate: [], aba: "jogadores" };
+
+function avisar(t, erro = false) {
+  const el = $("toast"); el.textContent = t; el.className = erro ? "on erro" : "on";
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => (el.className = erro ? "erro" : ""), erro ? 6000 : 3200);
+}
+async function rodar(p, ok) {
+  const { data, error } = await p;
+  if (error) { console.warn(error); avisar(error.message || String(error), true); return null; }
+  if (ok) avisar(ok);
+  return data ?? true;
+}
+
+/* ---------- login ---------- */
+$("formEntrar").onsubmit = async ev => {
+  ev.preventDefault();
+  const nome = $("usuario").value.trim().toLowerCase(), senha = $("senha").value;
+  const emails = nome.includes("@") ? [nome] : [`${nome}@mestre.rpg`, `${nome}@players.rpg`];
+  let ok = false;
+  for (const email of emails) { const { error } = await sbP.auth.signInWithPassword({ email, password: senha }); if (!error) { ok = true; break; } }
+  if (!ok) { $("erroEntrar").textContent = "Usuário ou senha incorretos."; $("erroEntrar").hidden = false; return; }
+  // tenta o banco de NPCs com o mesmo login
+  const { data: s } = await sbM.auth.getSession();
+  if (!s?.session && !nome.includes("@")) await sbM.auth.signInWithPassword({ email: `${nome}@mestre.rpg`, password: senha });
+  iniciar();
+};
+$("btnSair").onclick = async () => { await sbP.auth.signOut(); location.reload(); };
+$("formNpc").onsubmit = async ev => {
+  ev.preventDefault();
+  const nome = $("npcUsuario").value.trim().toLowerCase();
+  const { error } = await sbM.auth.signInWithPassword({ email: nome.includes("@") ? nome : `${nome}@mestre.rpg`, password: $("npcSenha").value });
+  if (error) { $("npcErro").textContent = "Usuário ou senha incorretos."; return; }
+  await carregarNpcs(); desenharAdd();
+};
+
+async function iniciar() {
+  const { data: { session } } = await sbP.auth.getSession();
+  if (!session) { $("telaEntrar").hidden = false; return; }
+  $("telaEntrar").hidden = true; $("btnSair").hidden = false;
+  const { data: mestre } = await sbP.rpc("eh_mestre");
+  if (!mestre) { $("telaNaoMestre").hidden = false; return; }
+  $("telaMestre").hidden = false;
+  await Promise.all([carregarEquipes(), carregarFichas(), carregarNpcs(), carregarCombate()]);
+  const pedido = new URLSearchParams(location.search).get("equipe");
+  escolher(E.equipes.find(e => e.id === pedido) || E.equipes[0] || null);
+}
+
+/* ---------- dados ---------- */
+async function carregarEquipes() {
+  const { data, error } = await sbP.from("bases").select("id,equipe_nome,nome,membros").order("equipe_nome");
+  if (error) return avisar("Não deu para ler as equipes: " + error.message, true);
+  E.equipes = data || [];
+  desenharEquipes();
+}
+async function carregarFichas() {
+  const { data } = await sbP.from("fichas").select("id,nome,nome_personagem,retrato_url").order("nome_personagem");
+  E.fichas = (data || []).map(f => ({ tipo: "jogador", id: f.id, nome: (f.nome_personagem || "").trim() || f.nome || f.id, retrato: f.retrato_url || "" }));
+}
+async function carregarNpcs() {
+  const { data: s } = await sbM.auth.getSession();
+  if (!s?.session) { E.npcs = []; $("npcLogin").hidden = false; $("npcLista").hidden = true; return; }
+  const [n, p] = await Promise.all([
+    sbM.from("npcs").select("id,nome,retrato,pasta_id").order("nome"),
+    sbM.from("npc_pastas").select("id,nome").order("nome")
+  ]);
+  E.npcs = (n.data || []).map(x => ({ tipo: "npc", id: x.id, nome: x.nome || "NPC sem nome", retrato: x.retrato || "", pasta: x.pasta_id || "" }));
+  E.pastas = p.data || [];
+  $("npcLogin").hidden = true; $("npcLista").hidden = false;
+  $("npcPasta").innerHTML = `<option value="">Todas as pastas</option><option value="-">Sem pasta</option>` + E.pastas.map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join("");
+}
+async function carregarCombate() {
+  const { data } = await sbP.from("equipes").select("id,nome,membros").order("nome");
+  E.combate = data || [];
+  $("eqCombate").innerHTML = E.combate.map(e => `<option value="${e.id}">${esc(e.nome)} (${(e.membros || []).length})</option>`).join("") || `<option value="">Nenhuma equipe no Combate</option>`;
+}
+
+/* ---------- lista de equipes ---------- */
+function desenharEquipes() {
+  $("listaEquipes").innerHTML = E.equipes.length ? E.equipes.map(e => `<li><button type="button" data-id="${e.id}" aria-current="${E.atual?.id === e.id}">
+    <span class="n">${esc(e.equipe_nome)}</span><span class="d">${(e.membros || []).length} membros · ${esc(e.nome)}</span></button></li>`).join("")
+    : `<li class="vazio">Nenhuma equipe ainda.</li>`;
+}
+$("listaEquipes").onclick = ev => {
+  const b = ev.target.closest("[data-id]"); if (!b) return;
+  if (sujo() && !confirm("Há alterações não salvas nesta equipe. Trocar mesmo assim e perder as alterações?")) return;
+  escolher(E.equipes.find(e => e.id === b.dataset.id));
+};
+
+$("btnNova").onclick = async () => {
+  if (sujo() && !confirm("Há alterações não salvas. Criar outra equipe e perder as alterações?")) return;
+  const nome = prompt("Nome da nova equipe:", "Equipe ");
+  if (!nome || !nome.trim()) return;
+  const res = await rodar(sbP.from("bases").insert({ equipe_nome: nome.trim().slice(0, 80), nome: "Base da equipe", membros: [] }).select("id,equipe_nome,nome,membros").single(), "Equipe criada.");
+  if (!res) return;
+  E.equipes.push(res); E.equipes.sort((a, b) => a.equipe_nome.localeCompare(b.equipe_nome, "pt-BR"));
+  escolher(res);
+};
+
+/* ---------- editor ---------- */
+function escolher(eq) {
+  E.atual = eq;
+  E.rascunho = eq ? { equipe_nome: eq.equipe_nome, nome: eq.nome, membros: JSON.parse(JSON.stringify(eq.membros || [])) } : null;
+  $("semEquipe").hidden = !!eq; $("comEquipe").hidden = !eq;
+  if (eq) {
+    $("eqNome").value = eq.equipe_nome; $("eqCasa").value = eq.nome;
+    $("lnkBase").href = `base.html?base=${eq.id}`;
+    history.replaceState(null, "", `?equipe=${eq.id}`);
+  }
+  desenharEquipes(); desenharEditor();
+}
+const original = () => E.atual ? JSON.stringify({ equipe_nome: E.atual.equipe_nome, nome: E.atual.nome, membros: E.atual.membros || [] }) : "";
+const sujo = () => !!E.rascunho && JSON.stringify(E.rascunho) !== original();
+const dentro = () => new Set((E.rascunho?.membros || []).map(chave));
+
+function retrato(m) {
+  const ini = esc((m.nome || "?").trim().charAt(0).toUpperCase());
+  const url = m.retrato && /^https?:\/\//.test(m.retrato) ? m.retrato : "";
+  return `<div class="retrato">${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${ini}'))">` : ini}</div>`;
+}
+function desenharEditor() {
+  if (!E.rascunho) return;
+  $("tituloEquipe").textContent = E.rascunho.equipe_nome || "Equipe sem nome";
+  $("avisoSujo").hidden = !sujo();
+  const antes = new Set((E.atual.membros || []).map(chave));
+  const busca = norm($("buscaMembro").value);
+  const lista = E.rascunho.membros.filter(m => !busca || norm(m.nome).includes(busca))
+    .sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === "jogador" ? -1 : 1) || String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  const nj = E.rascunho.membros.filter(m => m.tipo === "jogador").length;
+  $("contaMembros").textContent = `${E.rascunho.membros.length} (${nj} jogador${nj === 1 ? "" : "es"}, ${E.rascunho.membros.length - nj} NPC${E.rascunho.membros.length - nj === 1 ? "" : "s"})`;
+  $("listaMembros").innerHTML = lista.length ? lista.map(m => `<div class="membro ${antes.has(chave(m)) ? "" : "novo"}">${retrato(m)}
+    <div><div class="nome">${esc(m.nome)}</div><div class="tipo">${m.tipo === "npc" ? "NPC" : "Jogador"}${antes.has(chave(m)) ? "" : " · novo"}</div></div>
+    <button class="btn fino claro" type="button" data-tirar="${esc(chave(m))}" title="Tirar da equipe" aria-label="Tirar ${esc(m.nome)} da equipe">✕</button></div>`).join("")
+    : `<div class="vazio">${busca ? "Ninguém com esse nome." : "Equipe sem membros. Adicione abaixo."}</div>`;
+  desenharAdd();
+}
+$("eqNome").oninput = () => { E.rascunho.equipe_nome = $("eqNome").value; desenharEditor(); };
+$("eqCasa").oninput = () => { E.rascunho.nome = $("eqCasa").value; $("avisoSujo").hidden = !sujo(); };
+$("buscaMembro").oninput = desenharEditor;
+$("listaMembros").onclick = ev => {
+  const b = ev.target.closest("[data-tirar]"); if (!b) return;
+  E.rascunho.membros = E.rascunho.membros.filter(m => chave(m) !== b.dataset.tirar);
+  desenharEditor();
+};
+function adicionar(lista) {
+  const ja = dentro();
+  const novos = lista.filter(m => !ja.has(chave(m))).map(m => ({ tipo: m.tipo, id: m.id, nome: m.nome, retrato: m.retrato || "" }));
+  if (E.rascunho.membros.length + novos.length > 150) return avisar("Uma equipe pode ter no máximo 150 membros.", true);
+  E.rascunho.membros.push(...novos);
+  desenharEditor();
+  if (novos.length > 1) avisar(`${novos.length} adicionados. Não esqueça de salvar.`);
+}
+
+/* ---------- adicionar ---------- */
+document.querySelectorAll(".abas [data-aba]").forEach(b => (b.onclick = () => {
+  E.aba = b.dataset.aba;
+  document.querySelectorAll(".abas [data-aba]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  document.querySelectorAll("[data-painel]").forEach(p => (p.hidden = p.dataset.painel !== E.aba));
+}));
+function cartoes(lista) {
+  const ja = dentro();
+  return lista.length ? lista.slice(0, 400).map(m => `<div class="membro ${ja.has(chave(m)) ? "dentro" : ""}" data-add="${esc(chave(m))}" role="button" tabindex="0" title="${ja.has(chave(m)) ? "Já está na equipe" : "Adicionar"}">${retrato(m)}
+    <div><div class="nome">${esc(m.nome)}</div><div class="tipo">${ja.has(chave(m)) ? "na equipe" : "clique para adicionar"}</div></div><span>${ja.has(chave(m)) ? "✓" : "＋"}</span></div>`).join("")
+    : `<div class="vazio">Nada encontrado.</div>`;
+}
+function npcsFiltrados() {
+  const p = $("npcPasta").value, busca = norm($("buscaNpc").value);
+  return E.npcs.filter(n => (!p || (p === "-" ? !n.pasta : n.pasta === p)) && (!busca || norm(n.nome).includes(busca)));
+}
+function desenharAdd() {
+  if (!E.rascunho) return;
+  const bj = norm($("buscaJog").value);
+  $("listaJog").innerHTML = cartoes(E.fichas.filter(f => !bj || norm(f.nome).includes(bj) || norm(f.id).includes(bj)));
+  if (!$("npcLista").hidden) $("listaNpc").innerHTML = cartoes(npcsFiltrados());
+}
+$("buscaJog").oninput = desenharAdd; $("buscaNpc").oninput = desenharAdd; $("npcPasta").onchange = desenharAdd;
+function cliqueAdd(ev) {
+  const c = ev.target.closest("[data-add]"); if (!c || c.classList.contains("dentro")) return;
+  if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return;
+  ev.preventDefault();
+  const m = [...E.fichas, ...E.npcs].find(x => chave(x) === c.dataset.add);
+  if (m) adicionar([m]);
+}
+["listaJog", "listaNpc"].forEach(id => { $(id).onclick = cliqueAdd; $(id).onkeydown = cliqueAdd; });
+$("btnPastaToda").onclick = () => {
+  const lista = npcsFiltrados();
+  if (!lista.length) return avisar("Nenhum NPC nesse filtro.", true);
+  if (!confirm(`Adicionar ${lista.length} NPC(s) desta lista à equipe?`)) return;
+  adicionar(lista);
+};
+$("btnCopiar").onclick = () => {
+  const eq = E.combate.find(e => e.id === $("eqCombate").value);
+  if (!eq) return;
+  adicionar((eq.membros || []).filter(m => m && (m.tipo === "jogador" || m.tipo === "npc") && m.id).map(m => ({ tipo: m.tipo, id: String(m.id), nome: m.nome || String(m.id), retrato: m.retrato || "" })));
+};
+
+/* ---------- salvar / descartar / excluir ---------- */
+$("btnDescartar").onclick = () => escolher(E.atual);
+$("btnSalvar").onclick = async () => {
+  const r = E.rascunho;
+  r.equipe_nome = r.equipe_nome.trim(); r.nome = r.nome.trim() || "Base da equipe";
+  if (!r.equipe_nome) return avisar("Dê um nome para a equipe.", true);
+  const saem = (E.atual.membros || []).filter(m => !r.membros.some(x => chave(x) === chave(m)));
+  if (saem.length && !confirm(`Vão sair da equipe: ${saem.map(m => m.nome).join(", ")}.\n\nO que estiver no baú pessoal deles continua guardado (o Mestre ainda vê). Salvar?`)) return;
+  $("btnSalvar").disabled = true;
+  const res = await rodar(sbP.from("bases").update({ equipe_nome: r.equipe_nome, nome: r.nome, membros: r.membros, atualizado_em: new Date().toISOString() })
+    .eq("id", E.atual.id).select("id,equipe_nome,nome,membros").single(), "Equipe salva.");
+  $("btnSalvar").disabled = false;
+  if (!res) return;
+  const entram = r.membros.filter(m => !(E.atual.membros || []).some(x => chave(x) === chave(m)));
+  const partes = [entram.length && `entraram ${entram.map(m => m.nome).join(", ")}`, saem.length && `saíram ${saem.map(m => m.nome).join(", ")}`].filter(Boolean);
+  if (partes.length) await sbP.from("base_log").insert({ base_id: res.id, tipo: "geral", texto: `Equipe: ${partes.join("; ")}`.slice(0, 600) });
+  Object.assign(E.atual, res);
+  E.equipes.sort((a, b) => a.equipe_nome.localeCompare(b.equipe_nome, "pt-BR"));
+  escolher(E.atual);
+};
+$("btnExcluir").onclick = async () => {
+  const eq = E.atual; if (!eq) return;
+  const t = prompt(`Isto apaga a equipe "${eq.equipe_nome}" e TUDO da base dela (missões, baús, mantimentos, caixa, registro). Não dá para desfazer.\n\nPara confirmar, digite o nome da equipe:`);
+  if (t === null) return;
+  if (t.trim() !== eq.equipe_nome) return avisar("O nome não confere. Nada foi apagado.", true);
+  if (!await rodar(sbP.from("bases").delete().eq("id", eq.id), "Equipe excluída.")) return;
+  E.equipes = E.equipes.filter(e => e.id !== eq.id);
+  escolher(E.equipes[0] || null);
+};
+window.addEventListener("beforeunload", ev => { if (sujo()) { ev.preventDefault(); ev.returnValue = ""; } });
+
+iniciar();
+</script>
+<script src="portal-link.js"></script>
+<script src="som.js"></script>
+</body>
+</html>

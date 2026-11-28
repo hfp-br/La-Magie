@@ -1,3 +1,4 @@
+<meta charset="UTF-8">
 <link rel="stylesheet" href="encanto.css">
 <script src="acoes-ficha.js"></script>
 <style>
@@ -2147,6 +2148,25 @@ body.editing .attribute-score-value {
 
 
 /* cores das moedas */
+
+/* T$ (tibares): moeda principal, ocupa a linha inteira acima das outras */
+.coin-t {
+  grid-column: 1 / -1;
+}
+
+.coin-t .coin-symbol {
+  background: linear-gradient(
+    145deg,
+    #f3f1ea,
+    #9fa7ad
+  );
+  box-shadow: 0 0 0 2px #c99a45;
+}
+
+.coin-t input {
+  font-size: 1.25em;
+  font-weight: 700;
+}
 
 .coin-pl .coin-symbol {
   background: linear-gradient(
@@ -4902,6 +4922,22 @@ body.editing
 
   <div class="money-grid">
 
+    <div class="coin coin-t">
+      <span class="coin-symbol">T$</span>
+
+      <input
+        id="moneyT"
+        class="save"
+        type="number"
+        min="0"
+        value="0"
+        data-gameplay="true"
+      >
+
+      <small>Tibares · moeda principal</small>
+    </div>
+
+
     <div class="coin coin-pl">
       <span class="coin-symbol">PL</span>
 
@@ -5764,6 +5800,11 @@ function normalizarFichaNpc(
         ca_manual:
             Number(
                 ficha.ca_manual ?? 10
+            ),
+
+        dinheiro_t:
+            Number(
+                ficha.dinheiro_t ?? 0
             ),
 
         dinheiro_pl:
@@ -6826,6 +6867,7 @@ const FIELD_MAP = {
     wis: "sabedoria",
     cha: "carisma",
 
+    moneyT: "dinheiro_t",
     moneyPL: "dinheiro_pl",
     moneyPO: "dinheiro_po",
     moneyPP: "dinheiro_pp",
@@ -22251,4 +22293,6 @@ body.editing .inventory-compact-row{display:none!important}
 </script>
 <script src="pm-ficha.js"></script>
 <script src="refeicoes-ficha.js"></script>
+<script src="base-ficha.js"></script>
 <script src="portal-link.js"></script>
+<script src="som.js"></script>

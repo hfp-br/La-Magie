@@ -48,7 +48,8 @@ const modalData={
  mundo:{icon:"🗝️",title:"Gestão de Mundo",subtitle:"O que deseja acessar?",choices:[
   {icon:"📜",title:"NPCs",subtitle:"Gerenciamento dos personagens não jogáveis",url:raiz+"npcssync.html"},
   {icon:"🐉",title:"Monstros",subtitle:"Acessar o Monstruário da campanha",url:raiz+"monstruario.html"},
-  {icon:"⚔️",title:"Gerenciador de Combate",subtitle:"Ordem de iniciativa, vida e condições",url:raiz+"combate.html"}
+  {icon:"⚔️",title:"Gerenciador de Combate",subtitle:"Ordem de iniciativa, vida e condições",url:raiz+"combate.html"},
+  {icon:"👥",title:"Gerenciador de Equipes",subtitle:"Equipes da Base: quem faz parte de cada uma",url:raiz+"gerenciador_equipes.html"}
  ]},
  timeline:{icon:"⌛",title:"Timeline",subtitle:"Escolha qual cronologia deseja consultar.",choices:[
   {icon:"👑",title:"Mestre",subtitle:"Linha do tempo principal da campanha",url:raiz+"Timeline.html"},
@@ -65,4 +66,5 @@ closeBtn.addEventListener("click",fechar);
 overlay.addEventListener("click",event=>{if(event.target===overlay)fechar()});
 document.addEventListener("keydown",event=>{if(overlay.hidden)return;if(event.key==="Escape")fechar();if(event.key==="Tab"){const focusables=[...overlay.querySelectorAll("button,a[href]")];const first=focusables[0],last=focusables[focusables.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
 </script>
+<script src="../som.js"></script>
 </body></html>

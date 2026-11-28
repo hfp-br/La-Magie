@@ -1,0 +1,50 @@
+{
+  "_como_usar": "Ponha os arquivos (.mp3 ou .ogg) em som/musica/ e escreva o nome do arquivo aqui. 'paginas' vale primeiro; página sem faixa própria usa a faixa do clima dela; página sem clima usa o clima_padrao. Deixe \"\" para não tocar nada. Use \"nenhuma\" para a página ficar sem música de propósito (não cai no clima).",
+  "paginas": {
+    "portal/index.html": "codice-portal-mapa-timeline.mp3",
+    "index.html": "nenhuma",
+    "npcsync.html": "nenhuma",
+    "npcssync.html": "gerenciadores.mp3",
+    "base.html": "guilda-compendio-compras-cambio-cozinha.mp3",
+    "gerenciador_equipes.html": "gerenciadores.mp3",
+    "compendio_pack/compendio.html": "guilda-compendio-compras-cambio-cozinha.mp3",
+    "compendio_pack/lista.html": "guilda-compendio-compras-cambio-cozinha.mp3",
+    "condicoes.html": "codice-portal-mapa-timeline.mp3",
+    "gerenciador_condicoes.html": "gerenciadores.mp3",
+    "Timeline.html": "codice-portal-mapa-timeline.mp3",
+    "Timeline Individual.html": "codice-portal-mapa-timeline.mp3",
+    "mapa.html": "codice-portal-mapa-timeline.mp3",
+    "Cambio.html": "guilda-compendio-compras-cambio-cozinha.mp3",
+    "cozinha.html": "guilda-compendio-compras-cambio-cozinha.mp3",
+    "combate.html": "nenhuma",
+    "monstruario.html": "gerenciadores.mp3",
+    "monstro.html": "nenhuma"
+  },
+  "climas": {
+    "taverna": "",
+    "calmo": "",
+    "tenso": "",
+    "misterio": ""
+  },
+  "clima_das_paginas": {
+    "portal/index.html": "taverna",
+    "base.html": "taverna",
+    "gerenciador_equipes.html": "taverna",
+    "cozinha.html": "taverna",
+    "Cambio.html": "taverna",
+    "compendio_pack/lista.html": "taverna",
+    "index.html": "calmo",
+    "compendio_pack/compendio.html": "calmo",
+    "condicoes.html": "calmo",
+    "mapa.html": "calmo",
+    "Timeline.html": "calmo",
+    "Timeline Individual.html": "calmo",
+    "combate.html": "tenso",
+    "monstruario.html": "tenso",
+    "monstro.html": "tenso",
+    "npcsync.html": "misterio",
+    "npcssync.html": "misterio",
+    "gerenciador_condicoes.html": "misterio"
+  },
+  "clima_padrao": "calmo"
+}
