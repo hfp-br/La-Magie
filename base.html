@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base da Equipe — La Magie</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Base da Equipe: a casa da equipe em Valkaria.
+   Pergaminho, couro e lacre — o mesmo mundo das fichas, com cara de quartel. */
+:root{
+  --papel:#f4e9d2;
+  --papel-2:#ead9b6;
+  --papel-3:#e0cba2;
+  --tinta:#2f2216;
+  --tinta-2:#5b4630;
+  --mudo:#86705a;
+  --linha:#c9ad80;
+  --linha-2:#b08f5c;
+  --ouro:#a87a2f;
+  --ouro-2:#c99a45;
+  --lacre:#8e2a1f;
+  --lacre-2:#b8402f;
+  --musgo:#4e6b3a;
+  --mar:#2e5f73;
+  --ambar:#b8741a;
+  --couro:#3b2a1c;
+  --couro-2:#523a26;
+  --raio:10px;
+  --sombra:0 1px 0 rgba(255,255,255,.5) inset,0 8px 22px rgba(59,42,28,.14);
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{
+  margin:0;min-height:100vh;
+  font:17px/1.5 "EB Garamond",Georgia,serif;color:var(--tinta);
+  background:
+    radial-gradient(1200px 500px at 50% -120px,rgba(168,122,47,.22),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(91,70,48,.025) 0 2px,transparent 2px 5px),
+    linear-gradient(180deg,#efe1c3,#e9d8b4 40%,#e4cfa5);
+}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.03em;margin:0;color:var(--couro)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px;border-radius:6px}
+a{color:var(--lacre)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 90px}
+[hidden]{display:none!important}
+
+/* ---------- cabeçalho ---------- */
+.topo{
+  background:linear-gradient(180deg,var(--couro),#2a1d12);
+  color:#f3e4c4;border-bottom:3px solid var(--ouro);
+  box-shadow:0 6px 18px rgba(30,20,10,.25);
+}
+.topo-in{max-width:1240px;margin:0 auto;padding:22px 18px 0;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.brasao{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;
+  background:radial-gradient(circle at 35% 30%,var(--lacre-2),var(--lacre) 60%,#5e1a12);
+  border:2px solid var(--ouro-2);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.15)}
+.topo h1{color:#f6e2b0;font-size:clamp(24px,3.4vw,36px);line-height:1.1}
+.topo .sub{color:#d9c39b;font-size:15px;margin-top:3px}
+.topo .sub b{color:#f0d9a8;font-weight:600}
+.hoje{justify-self:end;text-align:right;font-size:14px;color:#d9c39b}
+.hoje strong{display:block;font:600 16px Cinzel,serif;color:#f6e2b0;letter-spacing:.04em}
+.hoje .sessao{margin-top:6px;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.abas{max-width:1240px;margin:16px auto 0;padding:0 18px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.aba{border:0;background:transparent;color:#cdb68c;padding:10px 14px 11px;border-radius:9px 9px 0 0;cursor:pointer;
+  font:600 13px Cinzel,serif;letter-spacing:.06em;white-space:nowrap;display:flex;gap:7px;align-items:center}
+.aba:hover{color:#f6e2b0;background:rgba(255,255,255,.05)}
+.aba[aria-selected="true"]{background:var(--papel);color:var(--couro)}
+.aba .n{font:600 11px "EB Garamond",serif;background:var(--lacre);color:#fff;border-radius:999px;padding:0 7px;line-height:18px}
+.aba .n.ok{background:var(--musgo)}
+
+/* ---------- blocos ---------- */
+.painel{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px 20px}
+.painel+.painel{margin-top:16px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cab h2{font-size:20px}
+.cab .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.mudo{color:var(--mudo)}
+.peq{font-size:14px}
+.vazio{padding:22px;text-align:center;color:var(--mudo);font-style:italic;border:1px dashed var(--linha);border-radius:var(--raio);background:rgba(255,255,255,.25)}
+.grade{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+section.secao{margin-top:22px}
+
+/* ---------- botões e campos ---------- */
+.btn{border:1px solid var(--linha-2);background:linear-gradient(180deg,#fbf3e2,#ecdcbc);color:var(--couro);
+  border-radius:8px;padding:6px 13px;cursor:pointer;font-size:15px;line-height:1.3;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{border-color:var(--ouro);background:linear-gradient(180deg,#fff8ea,#f1e2c2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:linear-gradient(180deg,var(--lacre-2),var(--lacre));color:#fff3e0;border-color:#6b1d15}
+.btn.pri:hover{background:linear-gradient(180deg,#c94c39,#9a2f22)}
+.btn.verde{background:linear-gradient(180deg,#6a8b50,var(--musgo));color:#f3f7ea;border-color:#3a5229}
+.btn.fino{padding:3px 9px;font-size:14px}
+.btn.claro{background:transparent;border-color:transparent;color:var(--tinta-2)}
+.btn.claro:hover{background:rgba(168,122,47,.12)}
+.topo .btn{background:rgba(255,255,255,.08);color:#f3e4c4;border-color:rgba(201,154,69,.6)}
+.topo .btn:hover{background:rgba(255,255,255,.15)}
+label.campo{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--tinta-2)}
+input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{
+  border:1px solid var(--linha-2);background:#fffaf0;border-radius:7px;padding:6px 9px;font-size:16px;color:var(--tinta);min-width:0}
+textarea{resize:vertical;min-height:70px}
+.linha-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.data-campo{display:flex;gap:4px}
+.data-campo input{width:58px}.data-campo select{flex:1}.data-campo input.ano{width:76px}
+
+/* ---------- chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:0 9px;font-size:13px;line-height:22px;
+  background:var(--papel-2);border:1px solid var(--linha);color:var(--tinta-2);white-space:nowrap}
+.chip.lacre{background:#f6d9d2;border-color:#d7a094;color:var(--lacre)}
+.chip.musgo{background:#dfe8d2;border-color:#a9bd92;color:#3a5229}
+.chip.mar{background:#d6e6ec;border-color:#9fc0cc;color:#21495a}
+.chip.ambar{background:#f7e3c4;border-color:#ddb57a;color:#7a4a0c}
+.chip.cinza{background:#e6e0d6;border-color:#c8bfb0;color:#5d5448}
+
+/* ---------- aviso ---------- */
+.alerta{border:1px solid #d7a094;background:linear-gradient(180deg,#fbe9e3,#f6d9d2);color:#5e1a12;border-radius:var(--raio);
+  padding:12px 16px;margin-top:18px;display:flex;gap:12px;align-items:flex-start}
+.alerta.ambar{border-color:#ddb57a;background:linear-gradient(180deg,#fbf0dc,#f7e3c4);color:#5c3a08}
+.alerta .ic{font-size:22px;line-height:1}
+.alerta ul{margin:4px 0 0;padding-left:18px}
+
+/* ---------- painel inicial ---------- */
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.num{background:linear-gradient(180deg,#fbf3e2,var(--papel-2));border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;cursor:pointer;text-align:left}
+.num:hover{border-color:var(--ouro)}
+.num .v{font:600 28px Cinzel,serif;color:var(--couro);line-height:1.1}
+.num .r{font-size:14px;color:var(--mudo)}
+.avisos{white-space:pre-wrap;font-size:17px;background:rgba(255,255,255,.35);border-left:3px solid var(--ouro);padding:10px 14px;border-radius:0 8px 8px 0}
+
+/* ---------- missões ---------- */
+.colunas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:980px){.colunas{grid-template-columns:1fr}}
+.coluna{background:rgba(255,255,255,.22);border:1px solid var(--linha);border-radius:var(--raio);padding:12px}
+.coluna>h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}
+.coluna>.lista{display:flex;flex-direction:column;gap:10px}
+.missao{background:#fffaf0;border:1px solid var(--linha);border-radius:9px;padding:12px 13px;position:relative;box-shadow:0 2px 6px rgba(59,42,28,.07)}
+.missao.proposta{border-style:dashed;background:#fdf6e7}
+.missao h4{font-size:16px;line-height:1.25;padding-right:4px}
+.missao .meta{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.missao .desc{font-size:15.5px;color:var(--tinta-2);white-space:pre-wrap;margin:6px 0;max-height:7.5em;overflow:hidden;position:relative}
+.missao .desc.aberta{max-height:none}
+.missao .mais{font-size:13px;padding:0;border:0;background:none;color:var(--lacre);cursor:pointer}
+.missao .quem{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.missao .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.missao .segredo{margin-top:8px;font-size:14.5px;background:#efe4f3;border:1px solid #cbb5d6;border-radius:7px;padding:6px 9px;color:#4a2f57;white-space:pre-wrap}
+.missao .resultado{margin-top:6px;font-size:15px;font-style:italic;color:var(--tinta-2);white-space:pre-wrap}
+.missao .por{font-size:13px;color:var(--mudo);margin-top:4px}
+details.arquivo{margin-top:16px}
+details.arquivo summary{cursor:pointer;font:600 14px Cinzel,serif;color:var(--tinta-2);letter-spacing:.04em}
+
+/* ---------- membros ---------- */
+.membro{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;background:#fffaf0;border:1px solid var(--linha);border-radius:9px;padding:9px 11px;position:relative}
+.membro.fora{background:#f8efe0}
+.retrato{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--papel-3);border:2px solid var(--linha-2);display:grid;place-items:center;font:600 18px Cinzel,serif;color:var(--tinta-2);overflow:hidden}
+.retrato img{width:100%;height:100%;object-fit:cover}
+.membro .nome{font-weight:600;font-size:16.5px;line-height:1.2}
+.membro .onde{font-size:14px;color:var(--tinta-2);line-height:1.3;margin-top:2px}
+.membro .editar{position:absolute;top:6px;right:6px}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.filtros .btn[aria-pressed="true"]{background:var(--couro);color:#f6e2b0;border-color:var(--couro)}
+
+/* ---------- baú ---------- */
+.bau-tabela{width:100%;border-collapse:collapse;font-size:16px}
+.bau-tabela th{text-align:left;font:600 12px Cinzel,serif;letter-spacing:.07em;color:var(--mudo);border-bottom:1px solid var(--linha-2);padding:6px 8px}
+.bau-tabela td{border-bottom:1px solid rgba(201,173,128,.5);padding:7px 8px;vertical-align:top}
+.bau-tabela tr:hover td{background:rgba(255,255,255,.35)}
+.bau-tabela .q{font-variant-numeric:tabular-nums;font-weight:600;width:56px}
+.bau-tabela .ac{text-align:right;white-space:nowrap;width:1%}
+.bau-tabela .d{font-size:14px;color:var(--mudo);margin-top:2px;max-width:70ch}
+.bau-cab{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0 6px}
+.bau-cab h3{font-size:17px}
+
+/* ---------- mantimentos ---------- */
+.barra{height:8px;border-radius:999px;background:var(--papel-3);overflow:hidden;margin-top:5px}
+.barra i{display:block;height:100%;background:var(--musgo);border-radius:999px}
+.barra i.ambar{background:var(--ambar)}.barra i.lacre{background:var(--lacre)}
+
+/* ---------- caixa ---------- */
+.moedas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.moedas{grid-template-columns:repeat(2,1fr)}}
+.moeda{text-align:center;border:1px solid var(--linha);border-radius:var(--raio);padding:12px 8px;background:linear-gradient(180deg,#fbf3e2,var(--papel-2))}
+.moeda .v{font:600 26px Cinzel,serif}
+.moeda .r{font-size:13px;color:var(--mudo);letter-spacing:.05em}
+.moeda.pl .v{color:#5d6b78}.moeda.po .v{color:var(--ouro)}.moeda.pp .v{color:#7d7d7d}.moeda.pc .v{color:#9a5b2d}
+
+/* ---------- registro ---------- */
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:7px 4px;border-bottom:1px solid rgba(201,173,128,.5);font-size:16px}
+.log li .q{font-size:13.5px;color:var(--mudo)}
+@media(max-width:600px){.log li{grid-template-columns:1fr;gap:0}}
+
+/* ---------- diálogo ---------- */
+dialog{border:1px solid var(--linha-2);border-radius:12px;padding:0;background:var(--papel);color:var(--tinta);width:min(640px,calc(100vw - 24px));box-shadow:0 20px 50px rgba(30,20,10,.4)}
+dialog::backdrop{background:rgba(30,20,10,.45)}
+dialog form{padding:18px 20px;display:flex;flex-direction:column;gap:11px;max-height:calc(100vh - 60px);overflow:auto}
+dialog h3{font-size:19px}
+dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;position:sticky;bottom:-18px;background:var(--papel);padding:10px 0 2px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;max-height:220px;overflow:auto;border:1px solid var(--linha);border-radius:8px;padding:8px;background:#fffaf0}
+.checks label{display:flex;gap:6px;align-items:center;font-size:15px}
+.secreto{border:1px solid #cbb5d6;background:#f4ecf7;border-radius:8px;padding:8px 10px}
+
+/* ---------- login ---------- */
+.entrar{max-width:420px;margin:50px auto 0}
+.entrar form{display:flex;flex-direction:column;gap:10px}
+
+/* ---------- aviso flutuante ---------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:9999;max-width:min(92vw,520px);
+  padding:10px 16px;border-radius:12px;background:var(--couro);color:#fbf3e2;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.erro{background:var(--lacre)}
+
+@media(max-width:720px){
+  .topo-in{grid-template-columns:auto 1fr}
+  .hoje{grid-column:1/-1;justify-self:start;text-align:left}
+  .hoje .sessao{justify-content:flex-start}
+  .bau-tabela .esconde{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <div class="brasao" aria-hidden="true">🏰</div>
+    <div>
+      <h1 id="baseNome">Base da Equipe</h1>
+      <div class="sub" id="baseSub">Centro de operações da equipe</div>
+    </div>
+    <div class="hoje">
+      <span>Hoje é</span>
+      <strong id="hojeTxt">…</strong>
+      <div class="sessao">
+        <select id="seletorBase" hidden aria-label="Escolher base"></select>
+        <span id="quemSou" class="peq"></span>
+        <button class="btn fino" id="btnSair" type="button" hidden>Sair</button>
+      </div>
+    </div>
+  </div>
+  <nav class="abas" id="abas" role="tablist" hidden>
+    <button class="aba" role="tab" data-aba="painel">Painel</button>
+    <button class="aba" role="tab" data-aba="missoes">Missões <span class="n" id="nMissoes" hidden></span></button>
+    <button class="aba" role="tab" data-aba="membros">Quem está fora <span class="n ok" id="nFora" hidden></span></button>
+    <button class="aba" role="tab" data-aba="bau">Baú</button>
+    <button class="aba" role="tab" data-aba="mantimentos">Mantimentos <span class="n" id="nMant" hidden></span></button>
+    <button class="aba" role="tab" data-aba="caixa">Caixa</button>
+    <button class="aba" role="tab" data-aba="registro">Registro</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- login -->
+  <div class="entrar painel" id="telaEntrar" hidden>
+    <h2>Entrar na base</h2>
+    <p class="mudo">Use o mesmo usuário e senha da sua ficha.</p>
+    <form id="formEntrar">
+      <label class="campo">Usuário<input type="text" id="usuario" autocomplete="username" required></label>
+      <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+      <button class="btn pri" type="submit">Entrar</button>
+      <p class="peq" id="erroEntrar" style="color:var(--lacre)" hidden></p>
+    </form>
+  </div>
+
+  <!-- sem base -->
+  <div class="painel" id="telaSemBase" hidden style="margin-top:30px">
+    <h2>Nenhuma base ainda</h2>
+    <p class="mudo" id="semBaseTxt"></p>
+    <div id="criarBase" hidden>
+      <div class="linha-campos">
+        <label class="campo">Equipe<select id="criarEquipe"></select></label>
+        <label class="campo">Nome da base<input type="text" id="criarNome" value="Casa da equipe em Valkaria" maxlength="120"></label>
+      </div>
+      <p><button class="btn pri" id="btnCriarBase" type="button">Criar base</button></p>
+    </div>
+  </div>
+
+  <div id="alertas"></div>
+
+  <!-- PAINEL -->
+  <section class="secao" data-tela="painel" hidden>
+    <div class="painel">
+      <div class="cab"><h2>Visão geral</h2><div class="acoes"><button class="btn" id="btnEditarBase" type="button" hidden>⚙ Configurar base</button></div></div>
+      <div class="resumo" id="resumo"></div>
+    </div>
+    <div class="painel">
+      <div class="cab"><h2>Avisos da casa</h2></div>
+      <div id="avisos"></div>
+    </div>
+    <div class="painel">
+      <div class="cab"><h2>Últimos acontecimentos</h2><button class="btn claro fino" data-ir="registro" type="button">Ver tudo →</button></div>
+      <ul class="log" id="logCurto"></ul>
+    </div>
+  </section>
+
+  <!-- MISSÕES -->
+  <section class="secao" data-tela="missoes" hidden>
+    <div class="cab">
+      <h2>Quadro de missões</h2>
+      <div class="acoes"><button class="btn pri" id="btnNovaMissao" type="button">✒ Propor missão</button></div>
+    </div>
+    <div class="colunas">
+      <div class="coluna"><h3>Propostas <span class="chip" id="cProp">0</span></h3><div class="lista" id="colProp"></div></div>
+      <div class="coluna"><h3>Disponíveis <span class="chip" id="cDisp">0</span></h3><div class="lista" id="colDisp"></div></div>
+      <div class="coluna"><h3>Em andamento <span class="chip" id="cAnd">0</span></h3><div class="lista" id="colAnd"></div></div>
+    </div>
+    <details class="arquivo">
+      <summary>Arquivo — concluídas, falhas e recusadas (<span id="cArq">0</span>)</summary>
+      <div class="grade g3" id="colArq" style="margin-top:12px"></div>
+    </details>
+  </section>
+
+  <!-- MEMBROS -->
+  <section class="secao" data-tela="membros" hidden>
+    <div class="cab">
+      <h2>Quem está onde</h2>
+      <div class="filtros" id="filtrosMembros">
+        <button class="btn fino" data-f="todos" aria-pressed="true" type="button">Todos</button>
+        <button class="btn fino" data-f="base" aria-pressed="false" type="button">Na base</button>
+        <button class="btn fino" data-f="fora" aria-pressed="false" type="button">Fora</button>
+        <input type="search" id="buscaMembro" placeholder="Buscar…" aria-label="Buscar membro" style="width:150px">
+      </div>
+    </div>
+    <div class="grade g3" id="listaMembros"></div>
+  </section>
+
+  <!-- BAÚ -->
+  <section class="secao" data-tela="bau" hidden>
+    <div class="painel">
+      <div class="cab">
+        <h2>Baú da base</h2>
+        <div class="acoes">
+          <input type="search" id="buscaBau" placeholder="Buscar item…" aria-label="Buscar item">
+          <button class="btn" id="btnNovoItem" type="button" hidden>＋ Item novo</button>
+        </div>
+      </div>
+      <p class="peq mudo" style="margin:0">Para guardar algo, use o botão 📦 no inventário da sua ficha. O que você tira daqui chega na ficha em alguns segundos.</p>
+      <div id="baus"></div>
+    </div>
+  </section>
+
+  <!-- MANTIMENTOS -->
+  <section class="secao" data-tela="mantimentos" hidden>
+    <div class="painel">
+      <div class="cab">
+        <h2>Mantimentos da base</h2>
+        <div class="acoes"><button class="btn pri" id="btnNovoMant" type="button">＋ Mantimento</button></div>
+      </div>
+      <p class="peq mudo" style="margin:0 0 10px">Baixa manual. A previsão usa o consumo por pessoa e quantos estavam na base na última contagem. Quando a data da Timeline passa do limite, o Mestre recebe o aviso.</p>
+      <div id="listaMant"></div>
+    </div>
+  </section>
+
+  <!-- CAIXA -->
+  <section class="secao" data-tela="caixa" hidden>
+    <div class="painel">
+      <div class="cab"><h2>Caixa da casa</h2><span class="mudo peq" id="caixaTotal"></span></div>
+      <div class="moedas" id="moedas"></div>
+    </div>
+    <div class="painel">
+      <div class="cab"><h2>Movimentar</h2></div>
+      <form id="formCaixa">
+        <div class="filtros" style="margin-bottom:10px">
+          <label class="chip"><input type="radio" name="sentido" value="1" checked> Depositar</label>
+          <label class="chip"><input type="radio" name="sentido" value="-1"> Retirar</label>
+        </div>
+        <div class="linha-campos">
+          <label class="campo">PL<input type="number" min="0" step="1" id="cxPl" value="0"></label>
+          <label class="campo">PO<input type="number" min="0" step="1" id="cxPo" value="0"></label>
+          <label class="campo">PP<input type="number" min="0" step="1" id="cxPp" value="0"></label>
+          <label class="campo">PC<input type="number" min="0" step="1" id="cxPc" value="0"></label>
+        </div>
+        <label class="campo" style="margin-top:10px">Motivo<input type="text" id="cxMotivo" maxlength="300" placeholder="ex.: pagamento da escolta, aluguel dos estábulos…"></label>
+        <p class="peq mudo">O caixa não mexe na sua ficha: ajuste a sua bolsa lá também.</p>
+        <button class="btn pri" type="submit">Registrar</button>
+      </form>
+    </div>
+    <div class="painel">
+      <div class="cab"><h2>Histórico do caixa</h2></div>
+      <ul class="log" id="logCaixa"></ul>
+    </div>
+  </section>
+
+  <!-- REGISTRO -->
+  <section class="secao" data-tela="registro" hidden>
+    <div class="painel">
+      <div class="cab">
+        <h2>Registro da base</h2>
+        <select id="filtroLog" aria-label="Filtrar registro">
+          <option value="">Tudo</option><option value="missao">Missões</option><option value="status">Quem está fora</option>
+          <option value="bau">Baú</option><option value="mantimento">Mantimentos</option><option value="caixa">Caixa</option><option value="geral">Geral</option>
+        </select>
+      </div>
+      <ul class="log" id="logTudo"></ul>
+    </div>
+  </section>
+</main>
+
+<!-- diálogos -->
+<dialog id="dlgMissao"><form method="dialog" id="formMissao">
+  <h3 id="dlgMissaoTit">Missão</h3>
+  <label class="campo">Título<input type="text" id="mTitulo" maxlength="160" required></label>
+  <div class="linha-campos">
+    <label class="campo">Contratante<input type="text" id="mContratante" maxlength="200"></label>
+    <label class="campo">Local<input type="text" id="mLocal" maxlength="200"></label>
+  </div>
+  <div class="linha-campos">
+    <label class="campo">Recompensa<input type="text" id="mRecompensa" maxlength="400"></label>
+    <label class="campo">Risco<select id="mRisco"><option value="">—</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option><option value="mortal">Mortal</option></select></label>
+    <label class="campo">Vagas<input type="number" id="mVagas" min="1" max="60" placeholder="livre"></label>
+  </div>
+  <label class="campo">Prazo (data in-game)<span class="data-campo" id="mPrazo"></span></label>
+  <label class="campo">Descrição<textarea id="mDescricao" maxlength="6000" rows="4"></textarea></label>
+  <div id="mSoMestre" hidden>
+    <div class="linha-campos">
+      <label class="campo">Situação<select id="mStatus">
+        <option value="proposta">Proposta</option><option value="disponivel">Disponível</option><option value="andamento">Em andamento</option>
+        <option value="concluida">Concluída</option><option value="falhou">Falhou</option><option value="recusada">Recusada</option></select></label>
+    </div>
+    <div class="linha-campos">
+      <label class="campo">Partida<span class="data-campo" id="mPartida"></span></label>
+      <label class="campo">Retorno previsto<span class="data-campo" id="mRetorno"></span></label>
+    </div>
+    <div class="campo">Participantes<div class="checks" id="mParticipantes"></div></div>
+    <label class="campo">Resultado<textarea id="mResultado" maxlength="4000" rows="2"></textarea></label>
+    <label class="campo secreto">🔒 Notas do Mestre (só Mestres veem)<textarea id="mNotas" maxlength="8000" rows="3"></textarea></label>
+  </div>
+  <p class="peq mudo" id="mAjuda"></p>
+  <div class="fim"><button class="btn" value="cancel" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgStatus"><form method="dialog" id="formStatus">
+  <h3 id="dlgStatusTit">Onde está</h3>
+  <label class="campo">Situação<select id="sStatus">
+    <option value="base">Na base</option><option value="fora">Fora (assunto próprio)</option><option value="viagem">Viajando</option>
+    <option value="ferido">Ferido / se recuperando</option><option value="desaparecido">Desaparecido</option><option value="outro">Outro</option></select></label>
+  <label class="campo">Nota<input type="text" id="sNota" maxlength="400" placeholder="ex.: foi visitar a família em Selentine"></label>
+  <label class="campo">Retorno previsto<span class="data-campo" id="sRetorno"></span></label>
+  <p class="peq mudo" id="sAjuda"></p>
+  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgBau"><form method="dialog" id="formBau">
+  <h3 id="dlgBauTit">Item</h3>
+  <p id="bItemInfo" class="mudo" style="margin:0"></p>
+  <label class="campo">Quantidade<input type="number" id="bQtd" min="1" step="1" value="1" required></label>
+  <label class="campo" id="bDestinoCampo">Para<select id="bDestino"></select></label>
+  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit" id="bOk">Confirmar</button></div>
+</form></dialog>
+
+<dialog id="dlgNovoItem"><form method="dialog" id="formNovoItem">
+  <h3>Item novo no baú</h3>
+  <label class="campo">Nome<input type="text" id="niNome" maxlength="200" required></label>
+  <div class="linha-campos">
+    <label class="campo">Quantidade<input type="number" id="niQtd" min="1" value="1" required></label>
+    <label class="campo">Peso (kg, cada)<input type="number" id="niPeso" min="0" step="0.01" value="0"></label>
+  </div>
+  <label class="campo">Baú<select id="niBau"></select></label>
+  <label class="campo">Descrição<textarea id="niDesc" maxlength="3000" rows="3"></textarea></label>
+  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dlgMant"><form method="dialog" id="formMant">
+  <h3 id="dlgMantTit">Mantimento</h3>
+  <div class="linha-campos">
+    <label class="campo">Nome<input type="text" id="tNome" maxlength="120" required placeholder="ex.: Rações de viagem"></label>
+    <label class="campo">Unidade<input type="text" id="tUnidade" maxlength="40" placeholder="ex.: porções, barris, kg"></label>
+  </div>
+  <div class="linha-campos">
+    <label class="campo">Quantidade agora<input type="number" id="tQtd" min="0" step="any" required></label>
+    <label class="campo">Consumo por pessoa/dia<input type="number" id="tConsumo" min="0" step="any" value="0"></label>
+    <label class="campo">Pessoas consumindo<input type="number" id="tPessoas" min="0" step="1"></label>
+  </div>
+  <p class="peq mudo" id="tAjuda" style="margin:0"></p>
+  <label class="campo">Nota<input type="text" id="tNota" maxlength="400"></label>
+  <div class="fim"><button class="btn" type="button" id="tApagar" hidden style="margin-right:auto;color:var(--lacre)">Excluir</button><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar contagem</button></div>
+</form></dialog>
+
+<dialog id="dlgBase"><form method="dialog" id="formBase">
+  <h3>Configurar base</h3>
+  <label class="campo">Nome<input type="text" id="cfNome" maxlength="120" required></label>
+  <label class="campo">Endereço<input type="text" id="cfEndereco" maxlength="300" placeholder="ex.: Rua das Lanternas, centro de Valkaria"></label>
+  <label class="campo">Patronos<input type="text" id="cfPatronos" maxlength="600" placeholder="ex.: Lady Fulana de Tal, Duque Beltrano"></label>
+  <label class="campo">Avisos da casa<textarea id="cfAvisos" maxlength="4000" rows="5"></textarea></label>
+  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+</form></dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* Base da Equipe — Projeto Players (Supabase). Tabelas e regras em
+   supabase/migrations/20261128120000_base_equipe.sql. Usa a mesma sessão das fichas. */
+const sb = supabase.createClient("https://drkcfrhjgkztdtneuofr.supabase.co", "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY");
+
+const MES = ["Caravana","Pomo","Keenvia","Sirravia","Vigília","Prussvia","Ceifa","Contenda","Clausura","Pharstyth","Véu","Pyra"];
+const idx = p => p ? p.y * 360 + p.m * 30 + p.d - 1 : null;
+const partes = i => { const y = Math.floor(i / 360), r = i - y * 360; return { y, m: Math.floor(r / 30), d: r % 30 + 1 }; };
+const fd = p => p ? `${p.d} de ${MES[p.m]} de ${p.y}` : "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v, p = 0) => { const n = Number(v); return Number.isFinite(n) ? n : p; };
+const fmt = n => num(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+const RISCO = { baixo: ["Risco baixo", "musgo"], medio: ["Risco médio", "ambar"], alto: ["Risco alto", "lacre"], mortal: ["☠ Mortal", "lacre"] };
+const STATUS_MEMBRO = {
+  base: ["Na base", "musgo"], fora: ["Fora", "ambar"], viagem: ["Viajando", "mar"],
+  ferido: ["Ferido", "lacre"], desaparecido: ["Desaparecido", "lacre"], outro: ["Outro", "cinza"], missao: ["Em missão", "mar"]
+};
+const SIT_MISSAO = { proposta: "Proposta", recusada: "Recusada", disponivel: "Disponível", andamento: "Em andamento", concluida: "Concluída", falhou: "Falhou" };
+
+const E = {
+  user: null, mestre: false, bases: [], baseId: null,
+  base: null, equipe: null, membros: [], minhas: [],
+  missoes: [], notas: {}, status: [], bau: [], mant: [], log: [],
+  hoje: null, aba: "painel", filtroMembro: "todos"
+};
+
+/* ---------- avisos ---------- */
+function avisar(texto, erro = false) {
+  const t = $("toast");
+  t.textContent = texto; t.className = erro ? "on erro" : "on";
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => (t.className = erro ? "erro" : ""), erro ? 6000 : 3600);
+}
+const erroMsg = e => (e?.message || String(e)).replace(/^.*?ERROR:\s*/, "");
+async function rodar(promessa, ok) {
+  const { data, error } = await promessa;
+  if (error) { console.warn(error); avisar(erroMsg(error), true); return null; }
+  if (ok) avisar(ok);
+  return data ?? true;
+}
+async function registrar(tipo, texto) {
+  await sb.from("base_log").insert({ base_id: E.baseId, tipo, texto: texto.slice(0, 600) });
+}
+
+/* ---------- campos de data in-game ---------- */
+function campoData(el, valor, vazio = true) {
+  el.innerHTML = `<input type="number" min="1" max="30" class="dia" aria-label="dia" placeholder="dia">
+    <select class="mes" aria-label="mês">${vazio ? '<option value="">—</option>' : ""}${MES.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select>
+    <input type="number" class="ano" aria-label="ano" placeholder="ano">`;
+  const [d, m, y] = [el.querySelector(".dia"), el.querySelector(".mes"), el.querySelector(".ano")];
+  if (valor) { d.value = valor.d; m.value = valor.m; y.value = valor.y; }
+  else if (!vazio && E.hoje) { d.value = E.hoje.d; m.value = E.hoje.m; y.value = E.hoje.y; }
+  el.ler = () => {
+    if (m.value === "" || d.value === "") return null;
+    return { d: Math.min(30, Math.max(1, Math.trunc(num(d.value, 1)))), m: num(m.value), y: Math.trunc(num(y.value, E.hoje?.y ?? 5001)) };
+  };
+}
+
+/* ---------- login ---------- */
+async function entrar(usuario, senha) {
+  const nome = String(usuario || "").trim().toLowerCase();
+  const emails = nome.includes("@") ? [nome] : [`${nome}@players.rpg`, `${nome}@mestre.rpg`];
+  for (const email of emails) {
+    const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+    if (!error) return true;
+  }
+  return false;
+}
+$("formEntrar").onsubmit = async ev => {
+  ev.preventDefault();
+  $("erroEntrar").hidden = true;
+  if (await entrar($("usuario").value, $("senha").value)) iniciar();
+  else { $("erroEntrar").textContent = "Usuário ou senha incorretos."; $("erroEntrar").hidden = false; }
+};
+$("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+/* ---------- carregar ---------- */
+async function lerHoje() {
+  const { data } = await sb.from("timelines").select("configuracao").eq("slug", "publica").maybeSingle();
+  const h = data?.configuracao?.hoje;
+  E.hoje = h && Number.isFinite(+h.d) ? { d: +h.d, m: +h.m, y: +h.y } : null;
+  $("hojeTxt").textContent = E.hoje ? `${fd(E.hoje)} DE` : "data desconhecida";
+}
+
+async function iniciar() {
+  const { data: { session } } = await sb.auth.getSession();
+  E.user = session?.user || null;
+  await lerHoje();
+  if (!E.user) { $("telaEntrar").hidden = false; return; }
+  $("telaEntrar").hidden = true;
+  $("btnSair").hidden = false;
+  const { data: m } = await sb.rpc("eh_mestre");
+  E.mestre = !!m;
+  const bases = await rodar(sb.rpc("minhas_bases"));
+  E.bases = Array.isArray(bases) ? bases : [];
+  if (!E.bases.length) return semBase();
+  const pedido = new URLSearchParams(location.search).get("base") || localStorage.getItem("la-magie-base");
+  E.baseId = (E.bases.find(b => b.id === pedido) || E.bases[0]).id;
+  const sel = $("seletorBase");
+  sel.innerHTML = E.bases.map(b => `<option value="${b.id}">${esc(b.nome)}</option>`).join("");
+  sel.value = E.baseId; sel.hidden = E.bases.length < 2;
+  sel.onchange = () => { E.baseId = sel.value; localStorage.setItem("la-magie-base", E.baseId); carregar(); };
+  $("abas").hidden = false;
+  irPara(location.hash.slice(1) || "painel");
+  await carregar();
+  setInterval(() => { if (!document.hidden && !document.querySelector("dialog[open]")) carregar(true); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.querySelector("dialog[open]")) carregar(true); });
+}
+
+async function semBase() {
+  $("telaSemBase").hidden = false;
+  if (!E.mestre) {
+    $("semBaseTxt").textContent = "Sua equipe ainda não tem uma base, ou sua ficha não está em nenhuma equipe. Fale com o Mestre.";
+    $("quemSou").textContent = "";
+    return;
+  }
+  $("semBaseTxt").textContent = "Escolha a equipe que vai morar na casa. Os membros da equipe (Gerenciador de Combate → Equipes) passam a ver a base.";
+  const { data: eqs } = await sb.from("equipes").select("id,nome").order("nome");
+  $("criarEquipe").innerHTML = (eqs || []).map(e => `<option value="${e.id}">${esc(e.nome)}</option>`).join("");
+  $("criarBase").hidden = !(eqs || []).length;
+  $("quemSou").textContent = "Mestre";
+}
+$("btnCriarBase").onclick = async () => {
+  const ok = await rodar(sb.from("bases").insert({ equipe_id: $("criarEquipe").value, nome: $("criarNome").value.trim() || "Base da equipe" }).select().single(), "Base criada.");
+  if (ok) { localStorage.setItem("la-magie-base", ok.id); location.reload(); }
+};
+
+let carregando = false;
+async function carregar(silencioso = false) {
+  if (carregando || !E.baseId) return;
+  carregando = true;
+  try {
+    const b = E.baseId;
+    const [base, eq, mis, st, bau, mant, log, notas] = await Promise.all([
+      sb.from("bases").select("*").eq("id", b).single(),
+      sb.rpc("base_equipe", { p_base: b }),
+      sb.from("base_missoes").select("*").eq("base_id", b).order("criado_em"),
+      sb.from("base_status").select("*").eq("base_id", b),
+      sb.from("base_bau").select("*").eq("base_id", b).order("criado_em"),
+      sb.from("base_mantimentos").select("*").eq("base_id", b).order("nome"),
+      sb.from("base_log").select("*").eq("base_id", b).order("quando", { ascending: false }).limit(300),
+      E.mestre ? sb.from("base_missoes_mestre").select("*") : Promise.resolve({ data: [] })
+    ]);
+    const falha = [base, eq, mis, st, bau, mant, log].find(r => r.error);
+    if (falha) throw falha.error;
+    if (!silencioso) await lerHoje();
+    E.base = base.data;
+    E.equipe = eq.data?.[0] || null;
+    E.membros = Array.isArray(E.equipe?.membros) ? E.equipe.membros : [];
+    E.minhas = E.bases.find(x => x.id === b)?.minhas_fichas || [];
+    E.missoes = mis.data || []; E.status = st.data || []; E.bau = bau.data || [];
+    E.mant = mant.data || []; E.log = log.data || [];
+    E.notas = Object.fromEntries((notas.data || []).map(n => [n.missao_id, n.notas]));
+    desenhar();
+  } catch (e) {
+    console.warn(e);
+    if (!silencioso) avisar("Não deu para carregar a base: " + erroMsg(e), true);
+  } finally { carregando = false; }
+}
+
+/* ---------- abas ---------- */
+function irPara(aba) {
+  if (!document.querySelector(`[data-tela="${aba}"]`)) aba = "painel";
+  E.aba = aba;
+  document.querySelectorAll("[data-tela]").forEach(s => (s.hidden = s.dataset.tela !== aba || !E.base));
+  document.querySelectorAll(".aba").forEach(b => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
+  if (location.hash.slice(1) !== aba) history.replaceState(null, "", "#" + aba);
+}
+document.querySelectorAll(".aba").forEach(b => (b.onclick = () => irPara(b.dataset.aba)));
+document.addEventListener("click", ev => { const a = ev.target.closest("[data-ir]"); if (a) irPara(a.dataset.ir); });
+document.querySelectorAll("[data-fechar]").forEach(b => (b.onclick = () => b.closest("dialog").close()));
+
+/* ---------- quem é quem ---------- */
+const chave = m => `${m.tipo}:${m.id}`;
+const nomeMembro = (tipo, id) => E.membros.find(m => m.tipo === tipo && m.id === id)?.nome || id;
+const ehMeu = m => m.tipo === "jogador" && E.minhas.includes(m.id);
+const meusMembros = () => E.membros.filter(ehMeu);
+function estadoMembro(m) {
+  const k = chave(m);
+  const emMissao = E.missoes.find(x => x.status === "andamento" && (x.participantes || []).some(p => chave(p) === k));
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  const inscrito = E.missoes.filter(x => x.status === "disponivel" && (x.participantes || []).some(p => chave(p) === k));
+  if (emMissao) return { tipo: "missao", texto: `Em missão: ${emMissao.titulo}`, retorno: emMissao.retorno_previsto, nota: st?.status === "base" ? "" : st?.nota, inscrito };
+  if (st && st.status !== "base") return { tipo: st.status, texto: STATUS_MEMBRO[st.status][0], retorno: st.retorno, nota: st.nota, inscrito };
+  return { tipo: "base", texto: "Na base", nota: st?.nota || "", inscrito };
+}
+const naBase = () => E.membros.filter(m => estadoMembro(m).tipo === "base").length;
+
+function retratoHtml(m) {
+  const ini = esc((m.nome || "?").trim().charAt(0).toUpperCase());
+  const url = m.retrato && /^https?:\/\//.test(m.retrato) ? m.retrato : "";
+  return `<div class="retrato">${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${ini}'))">` : ini}</div>`;
+}
+
+/* ---------- mantimentos: previsão ---------- */
+function previsao(t) {
+  const consumoDia = num(t.consumo_pessoa_dia) * num(t.pessoas);
+  const h = idx(E.hoje), c = idx(t.contado_em);
+  if (!(consumoDia > 0) || h == null || c == null) return { semConsumo: true, agora: num(t.quantidade) };
+  const dias = num(t.quantidade) / consumoDia;
+  const fim = c + Math.floor(dias);
+  const passados = Math.max(0, h - c);
+  const agora = Math.max(0, num(t.quantidade) - consumoDia * passados);
+  const restam = fim - h;
+  return { consumoDia, dias, fim, restam, agora, estado: restam < 0 ? "acabou" : restam <= 3 ? "acabando" : "ok", frac: Math.max(0, Math.min(1, agora / Math.max(num(t.quantidade), 1e-9))) };
+}
+
+/* ---------- desenhar ---------- */
+function desenhar() {
+  const b = E.base;
+  if (!b) return;
+  $("telaSemBase").hidden = true;
+  $("baseNome").textContent = b.nome;
+  document.title = `${b.nome} — La Magie`;
+  const sub = [b.endereco && `📍 ${esc(b.endereco)}`, b.patronos && `Patronos: <b>${esc(b.patronos)}</b>`, E.equipe && `Equipe: ${esc(E.equipe.nome)} · ${E.membros.length} membros`].filter(Boolean);
+  $("baseSub").innerHTML = sub.join(" &nbsp;·&nbsp; ") || "Centro de operações da equipe";
+  $("quemSou").textContent = E.mestre ? "Mestre" : meusMembros().map(m => m.nome).join(", ");
+  $("btnEditarBase").hidden = !E.mestre;
+  $("btnNovoItem").hidden = !E.mestre;
+  $("btnNovaMissao").textContent = E.mestre ? "✒ Nova missão" : "✒ Propor missão";
+  irPara(E.aba);
+  desenharAlertas(); desenharPainel(); desenharMissoes(); desenharMembros(); desenharBau(); desenharMant(); desenharCaixa(); desenharLog();
+}
+
+function desenharAlertas() {
+  const box = $("alertas"); box.innerHTML = "";
+  if (!E.hoje) return;
+  const lista = E.mant.map(t => ({ t, p: previsao(t) })).filter(x => !x.p.semConsumo && x.p.estado !== "ok");
+  if (!lista.length) return;
+  const acabou = lista.filter(x => x.p.estado === "acabou");
+  // aviso forte só para o Mestre; jogadores veem o mesmo estado nos chips dos mantimentos
+  if (E.mestre || acabou.length) {
+    const d = document.createElement("div");
+    d.className = "alerta" + (acabou.length ? "" : " ambar");
+    d.innerHTML = `<span class="ic">${acabou.length ? "⚠" : "⏳"}</span><div><strong>${acabou.length ? "Mantimentos esgotados pela data da Timeline" : "Mantimentos acabando"}</strong>
+      <ul>${lista.map(({ t, p }) => `<li>${esc(t.nome)}: ${p.estado === "acabou" ? `acabou em ${fd(partes(p.fim + 1))}` : `dura até ${fd(partes(p.fim))} (${p.restam} dia${p.restam === 1 ? "" : "s"})`}</li>`).join("")}</ul>
+      ${E.mestre ? '<span class="peq">Dê baixa ou reponha na aba Mantimentos.</span>' : ""}</div>`;
+    box.append(d);
+  }
+}
+
+function desenharPainel() {
+  const fora = E.membros.length - naBase();
+  const disp = E.missoes.filter(m => m.status === "disponivel").length;
+  const and = E.missoes.filter(m => m.status === "andamento").length;
+  const prop = E.missoes.filter(m => m.status === "proposta").length;
+  const ruins = E.mant.filter(t => { const p = previsao(t); return !p.semConsumo && p.estado !== "ok"; }).length;
+  const itensComum = E.bau.filter(i => !i.dono_id).reduce((s, i) => s + i.quantidade, 0);
+  const totalPO = (E.base.caixa_pl * 1000 + E.base.caixa_po * 100 + E.base.caixa_pp * 10 + E.base.caixa_pc) / 100;
+  const cards = [
+    ["membros", naBase(), `na base · ${fora} fora`],
+    ["missoes", disp, `missões disponíveis · ${and} em andamento${prop ? ` · ${prop} proposta${prop > 1 ? "s" : ""}` : ""}`],
+    ["bau", itensComum, "itens no baú comum"],
+    ["mantimentos", E.mant.length, ruins ? `mantimentos · ${ruins} acabando` : "mantimentos em estoque"],
+    ["caixa", fmt(totalPO), "PO no caixa (em valor)"]
+  ];
+  $("resumo").innerHTML = cards.map(([a, v, r]) => `<button class="num" type="button" data-ir="${a}"><div class="v">${esc(v)}</div><div class="r">${esc(r)}</div></button>`).join("");
+  $("avisos").innerHTML = E.base.avisos ? `<div class="avisos">${esc(E.base.avisos)}</div>` : `<div class="vazio">Nenhum aviso.${E.mestre ? " Use “Configurar base” para escrever." : ""}</div>`;
+  $("logCurto").innerHTML = linhasLog(E.log.slice(0, 8));
+
+  const nm = E.mestre ? prop : disp;
+  $("nMissoes").hidden = !nm; $("nMissoes").textContent = nm;
+  $("nMissoes").className = "n" + (E.mestre ? "" : " ok");
+  $("nFora").hidden = !fora; $("nFora").textContent = fora;
+  $("nMant").hidden = !ruins; $("nMant").textContent = ruins;
+}
+
+/* ---------- missões ---------- */
+function cartaoMissao(m) {
+  const vagas = m.vagas ? `${(m.participantes || []).length}/${m.vagas} vagas` : `${(m.participantes || []).length} inscrito${(m.participantes || []).length === 1 ? "" : "s"}`;
+  const risco = RISCO[m.risco];
+  const prazoPassou = m.prazo && E.hoje && idx(m.prazo) < idx(E.hoje) && ["disponivel", "andamento", "proposta"].includes(m.status);
+  const meta = [
+    m.contratante && `<span class="chip">👤 ${esc(m.contratante)}</span>`,
+    m.local && `<span class="chip">📍 ${esc(m.local)}</span>`,
+    m.recompensa && `<span class="chip ambar">💰 ${esc(m.recompensa)}</span>`,
+    risco && `<span class="chip ${risco[1]}">${risco[0]}</span>`,
+    m.prazo && `<span class="chip ${prazoPassou ? "lacre" : ""}">⏳ ${prazoPassou ? "prazo vencido: " : "até "}${fd(m.prazo)}</span>`,
+    m.partida && m.status !== "disponivel" && `<span class="chip mar">Partiu ${fd(m.partida)}</span>`,
+    m.retorno_previsto && m.status === "andamento" && `<span class="chip mar">Volta ~${fd(m.retorno_previsto)}</span>`,
+    ["disponivel", "andamento"].includes(m.status) && `<span class="chip">${vagas}</span>`,
+    ["concluida", "falhou", "recusada"].includes(m.status) && `<span class="chip ${m.status === "concluida" ? "musgo" : m.status === "falhou" ? "lacre" : "cinza"}">${SIT_MISSAO[m.status]}</span>`
+  ].filter(Boolean).join("");
+  const quem = (m.participantes || []).map(p => `<span class="chip ${ehMeu(p) ? "mar" : ""}">${esc(p.nome || p.id)}</span>`).join("");
+  const minhasLivres = meusMembros().filter(f => !(m.participantes || []).some(p => chave(p) === chave(f)));
+  const minhasDentro = meusMembros().filter(f => (m.participantes || []).some(p => chave(p) === chave(f)));
+  const ac = [];
+  const meuPedido = m.criado_por === E.user?.id;
+  if (["disponivel", "andamento"].includes(m.status)) {
+    const cheia = m.vagas && (m.participantes || []).length >= m.vagas;
+    minhasLivres.forEach(f => ac.push(`<button class="btn fino verde" data-ac="entrar" data-f="${esc(f.id)}" ${cheia ? "disabled" : ""} type="button">＋ ${minhasLivres.length + minhasDentro.length > 1 ? esc(f.nome) : "Entrar"}</button>`));
+    minhasDentro.forEach(f => ac.push(`<button class="btn fino" data-ac="sair" data-f="${esc(f.id)}" type="button">Sair${minhasLivres.length + minhasDentro.length > 1 ? " (" + esc(f.nome) + ")" : ""}</button>`));
+  }
+  if (E.mestre) {
+    if (m.status === "proposta") ac.push(`<button class="btn fino verde" data-ac="st" data-v="disponivel" type="button">✓ Aprovar</button>`, `<button class="btn fino" data-ac="st" data-v="recusada" type="button">✗ Recusar</button>`);
+    if (m.status === "disponivel") ac.push(`<button class="btn fino pri" data-ac="st" data-v="andamento" type="button">⚑ Partiram</button>`);
+    if (m.status === "andamento") ac.push(`<button class="btn fino verde" data-ac="st" data-v="concluida" type="button">✓ Concluída</button>`, `<button class="btn fino" data-ac="st" data-v="falhou" type="button">✗ Falhou</button>`);
+    if (["concluida", "falhou", "recusada"].includes(m.status)) ac.push(`<button class="btn fino" data-ac="st" data-v="disponivel" type="button">↺ Reabrir</button>`);
+    ac.push(`<button class="btn fino claro" data-ac="editar" type="button">✎ Editar</button>`);
+  } else if (meuPedido && m.status === "proposta") {
+    ac.push(`<button class="btn fino claro" data-ac="editar" type="button">✎ Editar</button>`);
+  }
+  if (E.mestre || (meuPedido && ["proposta", "recusada"].includes(m.status))) ac.push(`<button class="btn fino claro" data-ac="apagar" type="button" title="Excluir">🗑</button>`);
+  const desc = m.descricao ? `<div class="desc">${esc(m.descricao)}</div>${m.descricao.length > 260 || m.descricao.split("\n").length > 5 ? '<button class="mais" type="button" data-ac="mais">ler tudo</button>' : ""}` : "";
+  return `<article class="missao ${m.status}" data-m="${m.id}">
+    <h4>${esc(m.titulo)}</h4>
+    <div class="meta">${meta}</div>
+    ${desc}
+    ${quem ? `<div class="quem">${quem}</div>` : ""}
+    ${m.resultado ? `<div class="resultado">${esc(m.resultado)}</div>` : ""}
+    ${E.mestre && E.notas[m.id] ? `<div class="segredo">🔒 ${esc(E.notas[m.id])}</div>` : ""}
+    ${m.status === "proposta" || m.status === "recusada" ? `<div class="por">Proposta por ${esc(m.proposta_por || "?")}</div>` : ""}
+    ${ac.length ? `<div class="acoes">${ac.join("")}</div>` : ""}
+  </article>`;
+}
+function desenharMissoes() {
+  const por = s => E.missoes.filter(m => s.includes(m.status));
+  const prazo = (a, b) => (idx(a.prazo) ?? 1e12) - (idx(b.prazo) ?? 1e12);
+  const col = (id, cont, lista, vazio) => { $(id).innerHTML = lista.length ? lista.map(cartaoMissao).join("") : `<div class="vazio">${vazio}</div>`; $(cont).textContent = lista.length; };
+  col("colProp", "cProp", por(["proposta"]), E.mestre ? "Nenhuma proposta esperando." : "Tem uma ideia de trabalho? Proponha.");
+  col("colDisp", "cDisp", por(["disponivel"]).sort(prazo), "Nenhuma missão no quadro.");
+  col("colAnd", "cAnd", por(["andamento"]), "Ninguém em missão.");
+  const arq = por(["concluida", "falhou", "recusada"]).reverse();
+  $("colArq").innerHTML = arq.length ? arq.map(cartaoMissao).join("") : `<div class="vazio">Nada no arquivo ainda.</div>`;
+  $("cArq").textContent = arq.length;
+}
+document.querySelector('[data-tela="missoes"]').addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-ac]"); if (!b) return;
+  const m = E.missoes.find(x => x.id === b.closest("[data-m]")?.dataset.m); if (!m) return;
+  const ac = b.dataset.ac;
+  if (ac === "mais") { const d = b.previousElementSibling; d.classList.toggle("aberta"); b.textContent = d.classList.contains("aberta") ? "recolher" : "ler tudo"; return; }
+  if (ac === "editar") return abrirMissao(m);
+  if (ac === "entrar" || ac === "sair") {
+    b.disabled = true;
+    const ok = await rodar(sb.rpc("base_missao_participar", { p_missao: m.id, p_ficha: b.dataset.f, p_entrar: ac === "entrar" }), ac === "entrar" ? "Inscrito na missão." : "Você saiu da missão.");
+    if (ok) carregar(true); else b.disabled = false;
+    return;
+  }
+  if (ac === "apagar") {
+    if (!confirm(`Excluir a missão “${m.titulo}”? Não dá para desfazer.`)) return;
+    if (await rodar(sb.from("base_missoes").delete().eq("id", m.id), "Missão excluída.")) { await registrar("missao", `Missão “${m.titulo}” excluída`); carregar(true); }
+    return;
+  }
+  if (ac === "st") {
+    const novo = b.dataset.v;
+    const muda = { status: novo };
+    if (novo === "andamento" && !m.partida && E.hoje) muda.partida = E.hoje;
+    if (novo === "andamento" && !(m.participantes || []).length && !confirm("Ninguém está inscrito nesta missão. Marcar como em andamento mesmo assim?")) return;
+    if (novo === "concluida" || novo === "falhou") {
+      const r = prompt(novo === "concluida" ? "Como terminou? (opcional)" : "O que deu errado? (opcional)", m.resultado || "");
+      if (r === null) return;
+      muda.resultado = r.trim();
+    }
+    if (await rodar(sb.from("base_missoes").update(muda).eq("id", m.id), `Missão: ${SIT_MISSAO[novo].toLowerCase()}.`)) {
+      const txt = { disponivel: m.status === "proposta" ? "aprovada e posta no quadro" : "reaberta", recusada: "recusada", andamento: "começou (o grupo partiu)", concluida: "concluída", falhou: "falhou" }[novo];
+      await registrar("missao", `Missão “${m.titulo}” ${txt}`);
+      carregar(true);
+    }
+  }
+});
+
+let missaoEditando = null;
+function abrirMissao(m = null) {
+  missaoEditando = m;
+  const novo = !m;
+  $("dlgMissaoTit").textContent = novo ? (E.mestre ? "Nova missão" : "Propor missão") : "Editar missão";
+  $("mTitulo").value = m?.titulo || ""; $("mContratante").value = m?.contratante || ""; $("mLocal").value = m?.local || "";
+  $("mRecompensa").value = m?.recompensa || ""; $("mRisco").value = m?.risco || ""; $("mVagas").value = m?.vagas || "";
+  $("mDescricao").value = m?.descricao || "";
+  campoData($("mPrazo"), m?.prazo);
+  $("mSoMestre").hidden = !E.mestre;
+  $("mAjuda").textContent = E.mestre ? "" : "Sua proposta vai para o Mestre aprovar antes de entrar no quadro.";
+  if (E.mestre) {
+    $("mStatus").value = m?.status || "disponivel";
+    campoData($("mPartida"), m?.partida); campoData($("mRetorno"), m?.retorno_previsto);
+    const dentro = new Set((m?.participantes || []).map(chave));
+    $("mParticipantes").innerHTML = E.membros.map(x => `<label><input type="checkbox" value="${esc(chave(x))}" ${dentro.has(chave(x)) ? "checked" : ""}> ${esc(x.nome || x.id)}${x.tipo === "npc" ? ' <span class="mudo peq">(NPC)</span>' : ""}</label>`).join("") || '<span class="mudo">Equipe sem membros.</span>';
+    $("mResultado").value = m?.resultado || "";
+    $("mNotas").value = (m && E.notas[m.id]) || "";
+  }
+  $("dlgMissao").showModal();
+  $("mTitulo").focus();
+}
+$("btnNovaMissao").onclick = () => abrirMissao();
+$("formMissao").onsubmit = async ev => {
+  ev.preventDefault();
+  const linha = {
+    titulo: $("mTitulo").value.trim(), contratante: $("mContratante").value.trim(), local: $("mLocal").value.trim(),
+    recompensa: $("mRecompensa").value.trim(), risco: $("mRisco").value, vagas: $("mVagas").value ? Math.trunc(num($("mVagas").value)) : null,
+    descricao: $("mDescricao").value.trim(), prazo: $("mPrazo").ler()
+  };
+  if (!linha.titulo) return;
+  if (E.mestre) {
+    linha.status = $("mStatus").value;
+    linha.partida = $("mPartida").ler(); linha.retorno_previsto = $("mRetorno").ler();
+    linha.resultado = $("mResultado").value.trim();
+    const marcados = new Set([...$("mParticipantes").querySelectorAll("input:checked")].map(i => i.value));
+    linha.participantes = E.membros.filter(x => marcados.has(chave(x))).map(x => ({ tipo: x.tipo, id: x.id, nome: x.nome || x.id }));
+  }
+  const m = missaoEditando;
+  const res = m
+    ? await rodar(sb.from("base_missoes").update(linha).eq("id", m.id).select().single(), "Missão salva.")
+    : await rodar(sb.from("base_missoes").insert({ ...linha, base_id: E.baseId }).select().single(), E.mestre ? "Missão posta no quadro." : "Proposta enviada ao Mestre.");
+  if (!res) return;
+  if (E.mestre) {
+    const notas = $("mNotas").value.trim();
+    if (notas || E.notas[res.id]) await rodar(sb.from("base_missoes_mestre").upsert({ missao_id: res.id, notas, atualizado_em: new Date().toISOString() }));
+  }
+  if (!m) await registrar("missao", E.mestre ? `Missão nova no quadro: “${res.titulo}”` : `Proposta de missão: “${res.titulo}”`);
+  $("dlgMissao").close();
+  carregar(true);
+};
+
+/* ---------- membros ---------- */
+function desenharMembros() {
+  const f = E.filtroMembro, busca = $("buscaMembro").value.trim().toLowerCase();
+  const ordem = { missao: 0, viagem: 1, fora: 2, ferido: 3, desaparecido: 4, outro: 5, base: 9 };
+  const lista = E.membros.map(m => ({ m, s: estadoMembro(m) }))
+    .filter(({ s }) => f === "todos" || (f === "base" ? s.tipo === "base" : s.tipo !== "base"))
+    .filter(({ m }) => !busca || (m.nome || "").toLowerCase().includes(busca))
+    .sort((a, b) => (ordem[a.s.tipo] - ordem[b.s.tipo]) || (a.m.nome || "").localeCompare(b.m.nome || "", "pt-BR"));
+  $("listaMembros").innerHTML = lista.length ? lista.map(({ m, s }) => {
+    const [rot, cor] = STATUS_MEMBRO[s.tipo];
+    const pode = E.mestre || ehMeu(m);
+    const detalhes = [
+      s.tipo === "missao" ? esc(s.texto.replace(/^Em missão: /, "")) : "",
+      s.nota ? esc(s.nota) : "",
+      s.retorno ? `volta ~${fd(s.retorno)}` : "",
+      s.inscrito?.length ? `inscrito: ${s.inscrito.map(x => esc(x.titulo)).join(", ")}` : ""
+    ].filter(Boolean).join(" · ");
+    return `<div class="membro ${s.tipo === "base" ? "" : "fora"}">
+      ${retratoHtml(m)}
+      <div><div class="nome">${esc(m.nome || m.id)}${m.tipo === "npc" ? ' <span class="mudo peq">NPC</span>' : ""}${ehMeu(m) ? ' <span class="chip mar">você</span>' : ""}</div>
+      <div class="onde"><span class="chip ${cor}">${rot}</span> ${detalhes}</div></div>
+      ${pode ? `<button class="btn fino claro editar" type="button" data-membro="${esc(chave(m))}" title="Mudar onde está">✎</button>` : ""}
+    </div>`;
+  }).join("") : `<div class="vazio">Ninguém aqui.</div>`;
+}
+$("filtrosMembros").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-f]"); if (!b) return;
+  E.filtroMembro = b.dataset.f;
+  $("filtrosMembros").querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  desenharMembros();
+});
+$("buscaMembro").oninput = desenharMembros;
+let membroEditando = null;
+$("listaMembros").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-membro]"); if (!b) return;
+  const m = E.membros.find(x => chave(x) === b.dataset.membro); if (!m) return;
+  membroEditando = m;
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  const s = estadoMembro(m);
+  $("dlgStatusTit").textContent = `Onde está ${m.nome || m.id}?`;
+  $("sStatus").value = st?.status || "base"; $("sNota").value = st?.nota || "";
+  campoData($("sRetorno"), st?.retorno);
+  $("sAjuda").textContent = s.tipo === "missao" ? `Está em “${s.texto.replace(/^Em missão: /, "")}”: enquanto a missão estiver em andamento, aparece como em missão.` : "";
+  $("dlgStatus").showModal();
+});
+$("formStatus").onsubmit = async ev => {
+  ev.preventDefault();
+  const m = membroEditando; if (!m) return;
+  const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: $("sStatus").value, nota: $("sNota").value.trim(), retorno: $("sRetorno").ler(), atualizado_em: new Date().toISOString() };
+  if (await rodar(sb.from("base_status").upsert(linha), "Atualizado.")) {
+    await registrar("status", `${m.nome || m.id}: ${STATUS_MEMBRO[linha.status][0].toLowerCase()}${linha.nota ? ` — ${linha.nota}` : ""}${linha.retorno ? ` (volta ~${fd(linha.retorno)})` : ""}`);
+    $("dlgStatus").close(); carregar(true);
+  }
+};
+
+/* ---------- baú ---------- */
+function linhaBau(i) {
+  const it = i.item || {};
+  const desc = String(it.descricao || "").slice(0, 240);
+  return `<tr data-b="${i.id}">
+    <td class="q">${i.quantidade}×</td>
+    <td><strong>${esc(it.nome)}</strong>${it.categoria ? ` <span class="chip">${esc(it.categoria)}</span>` : ""}${desc ? `<div class="d">${esc(desc)}${String(it.descricao).length > 240 ? "…" : ""}</div>` : ""}</td>
+    <td class="esconde mudo peq">${esc(i.depositado_por)}</td>
+    <td class="ac"><button class="btn fino" data-ac="retirar" type="button">Tirar</button> <button class="btn fino claro" data-ac="mover" type="button" title="Mover para outro baú">⇄</button>${E.mestre ? ' <button class="btn fino claro" data-ac="apagar" type="button" title="Excluir do baú">🗑</button>' : ""}</td>
+  </tr>`;
+}
+function tabelaBau(lista, vazio) {
+  const busca = $("buscaBau").value.trim().toLowerCase();
+  const f = busca ? lista.filter(i => `${i.item?.nome} ${i.item?.descricao || ""}`.toLowerCase().includes(busca)) : lista;
+  if (!f.length) return `<div class="vazio">${busca ? "Nada com esse nome." : vazio}</div>`;
+  f.sort((a, b) => String(a.item?.nome).localeCompare(String(b.item?.nome), "pt-BR"));
+  return `<table class="bau-tabela"><thead><tr><th>Qtd</th><th>Item</th><th class="esconde">Guardado por</th><th></th></tr></thead><tbody>${f.map(linhaBau).join("")}</tbody></table>`;
+}
+function desenharBau() {
+  const comum = E.bau.filter(i => !i.dono_id);
+  let html = `<div class="bau-cab"><h3>🗝 Baú comum</h3><span class="mudo peq">${comum.length} tipo${comum.length === 1 ? "" : "s"} de item · todos da equipe podem tirar</span></div>${tabelaBau(comum, "O baú comum está vazio.")}`;
+  const donos = E.mestre
+    ? E.membros.filter(m => E.bau.some(i => i.dono_tipo === m.tipo && i.dono_id === m.id))
+    : meusMembros();
+  donos.forEach(m => {
+    const meus = E.bau.filter(i => i.dono_tipo === m.tipo && i.dono_id === m.id);
+    html += `<div class="bau-cab"><h3>🔒 Baú de ${esc(m.nome || m.id)}</h3><span class="mudo peq">${E.mestre && !ehMeu(m) ? "pessoal" : "só você (e o Mestre) vê"}</span></div>${tabelaBau(meus, "Seu baú pessoal está vazio.")}`;
+  });
+  $("baus").innerHTML = html;
+}
+$("buscaBau").oninput = desenharBau;
+
+let bauAcao = null;
+const destinosRetirar = () => (E.mestre ? E.membros : meusMembros());
+function destinosMover(i) {
+  const lista = [{ v: "", t: "Baú comum" }];
+  (E.mestre ? E.membros : meusMembros()).forEach(m => lista.push({ v: chave(m), t: `Baú de ${m.nome || m.id}` }));
+  return lista.filter(d => d.v !== (i.dono_id ? `${i.dono_tipo}:${i.dono_id}` : ""));
+}
+$("baus").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-ac]"); if (!b) return;
+  const i = E.bau.find(x => x.id === b.closest("[data-b]")?.dataset.b); if (!i) return;
+  if (b.dataset.ac === "apagar") {
+    if (!confirm(`Excluir ${i.quantidade}× ${i.item?.nome} do baú? O item some (não vai para nenhuma ficha).`)) return;
+    if (await rodar(sb.from("base_bau").delete().eq("id", i.id), "Item excluído.")) { await registrar("bau", `${i.quantidade}× ${i.item?.nome} excluído do baú pelo Mestre`); carregar(true); }
+    return;
+  }
+  bauAcao = { tipo: b.dataset.ac, i };
+  $("bQtd").max = i.quantidade; $("bQtd").value = i.quantidade;
+  $("bItemInfo").textContent = `${i.item?.nome} — há ${i.quantidade} no baú`;
+  if (b.dataset.ac === "retirar") {
+    const d = destinosRetirar();
+    if (!d.length) return avisar("Sua ficha não está nesta equipe.", true);
+    $("dlgBauTit").textContent = "Tirar do baú";
+    $("bDestino").innerHTML = d.map(m => `<option value="${esc(chave(m))}">Ficha de ${esc(m.nome || m.id)}${m.tipo === "npc" ? " (NPC)" : ""}</option>`).join("");
+    $("bOk").textContent = "Mandar para a ficha";
+  } else {
+    $("dlgBauTit").textContent = "Mover para outro baú";
+    $("bDestino").innerHTML = destinosMover(i).map(d => `<option value="${esc(d.v)}">${esc(d.t)}</option>`).join("");
+    $("bOk").textContent = "Mover";
+  }
+  $("dlgBau").showModal();
+});
+$("formBau").onsubmit = async ev => {
+  ev.preventDefault();
+  const { tipo, i } = bauAcao || {}; if (!i) return;
+  const q = Math.trunc(num($("bQtd").value));
+  const v = $("bDestino").value;
+  const [dt, ...resto] = v.split(":"); const did = resto.join(":");
+  const ok = tipo === "retirar"
+    ? await rodar(sb.rpc("base_bau_retirar", { p_bau: i.id, p_quantidade: q, p_destino_tipo: dt, p_destino_id: did }), dt === "npc" ? "Enviado. Chega quando a ficha do NPC estiver aberta." : "Enviado. Chega na ficha em alguns segundos.")
+    : await rodar(sb.rpc("base_bau_mover", { p_bau: i.id, p_quantidade: q, p_dono_tipo: v ? dt : null, p_dono_id: v ? did : null }), "Movido.");
+  if (ok) { $("dlgBau").close(); carregar(true); }
+};
+
+$("btnNovoItem").onclick = () => {
+  $("niNome").value = ""; $("niQtd").value = 1; $("niPeso").value = 0; $("niDesc").value = "";
+  $("niBau").innerHTML = `<option value="">Baú comum</option>` + E.membros.map(m => `<option value="${esc(chave(m))}">Baú de ${esc(m.nome || m.id)}</option>`).join("");
+  $("dlgNovoItem").showModal();
+};
+$("formNovoItem").onsubmit = async ev => {
+  ev.preventDefault();
+  const v = $("niBau").value; const [dt, ...resto] = v.split(":");
+  const item = { nome: $("niNome").value.trim(), descricao: $("niDesc").value.trim(), peso: num($("niPeso").value), categoria: "outro", estado: "normal", effects: [], resources: [], schemaVersion: 4 };
+  if (!item.nome) return;
+  if (await rodar(sb.rpc("base_bau_guardar", { p_base: E.baseId, p_item: item, p_quantidade: Math.max(1, Math.trunc(num($("niQtd").value, 1))), p_dono_tipo: v ? dt : null, p_dono_id: v ? resto.join(":") : null, p_origem_ficha: null }), "Guardado.")) {
+    $("dlgNovoItem").close(); carregar(true);
+  }
+};
+
+/* ---------- mantimentos ---------- */
+function desenharMant() {
+  if (!E.mant.length) { $("listaMant").innerHTML = `<div class="vazio">Nenhum mantimento cadastrado. Comece com rações, água, forragem para os cavalos…</div>`; return; }
+  $("listaMant").innerHTML = `<table class="bau-tabela"><thead><tr><th>Mantimento</th><th>Agora (estimado)</th><th class="esconde">Consumo</th><th>Dura até</th><th></th></tr></thead><tbody>` +
+    E.mant.map(t => {
+      const p = previsao(t);
+      const un = esc(t.unidade || "");
+      let dura = '<span class="mudo">sem consumo</span>', cor = "";
+      if (!p.semConsumo) {
+        cor = p.estado === "acabou" ? "lacre" : p.estado === "acabando" ? "ambar" : "";
+        dura = p.estado === "acabou" ? `<span class="chip lacre">Acabou em ${fd(partes(p.fim + 1))}</span>`
+          : `<span class="chip ${p.estado === "acabando" ? "ambar" : "musgo"}">${fd(partes(p.fim))}</span> <span class="mudo peq">${p.restam} dia${p.restam === 1 ? "" : "s"}</span>`;
+      }
+      return `<tr data-t="${t.id}">
+        <td><strong>${esc(t.nome)}</strong>${t.nota ? `<div class="d">${esc(t.nota)}</div>` : ""}<div class="d">contado em ${t.contado_em ? fd(t.contado_em) : "?"}: ${fmt(t.quantidade)} ${un}</div></td>
+        <td>${fmt(p.agora)} ${un}${p.semConsumo ? "" : `<div class="barra"><i class="${cor}" style="width:${Math.round(p.frac * 100)}%"></i></div>`}</td>
+        <td class="esconde">${num(t.consumo_pessoa_dia) ? `${fmt(t.consumo_pessoa_dia)} ${un}/pessoa/dia × ${t.pessoas ?? 0}` : "—"}</td>
+        <td>${dura}</td>
+        <td class="ac"><button class="btn fino" data-ac="contar" type="button">Dar baixa / repor</button></td>
+      </tr>`;
+    }).join("") + `</tbody></table><p class="peq mudo">Na base agora: <strong>${naBase()}</strong> pessoa${naBase() === 1 ? "" : "s"}. Ao salvar uma contagem, a data vira a de hoje na Timeline.</p>`;
+}
+let mantEditando = null;
+function abrirMant(t = null) {
+  mantEditando = t;
+  const p = t ? previsao(t) : null;
+  $("dlgMantTit").textContent = t ? `Contagem — ${t.nome}` : "Mantimento novo";
+  $("tNome").value = t?.nome || ""; $("tUnidade").value = t?.unidade || "";
+  $("tQtd").value = t ? Math.round(p.agora * 100) / 100 : "";
+  $("tConsumo").value = t?.consumo_pessoa_dia ?? 0;
+  $("tPessoas").value = naBase();
+  $("tNota").value = t?.nota || "";
+  $("tAjuda").textContent = `Hoje: ${E.hoje ? fd(E.hoje) : "?"}. ${naBase()} membro(s) na base agora — ajuste se houver criados, hóspedes ou cavalos.` + (t ? ` A quantidade já vem com o consumo estimado desde ${fd(t.contado_em)}.` : "");
+  $("tApagar").hidden = !t;
+  $("dlgMant").showModal();
+}
+$("btnNovoMant").onclick = () => abrirMant();
+$("listaMant").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-ac='contar']"); if (!b) return;
+  abrirMant(E.mant.find(x => x.id === b.closest("[data-t]").dataset.t));
+});
+$("formMant").onsubmit = async ev => {
+  ev.preventDefault();
+  const t = mantEditando;
+  const linha = {
+    nome: $("tNome").value.trim(), unidade: $("tUnidade").value.trim(), quantidade: Math.max(0, num($("tQtd").value)),
+    consumo_pessoa_dia: Math.max(0, num($("tConsumo").value)), pessoas: $("tPessoas").value === "" ? null : Math.max(0, Math.trunc(num($("tPessoas").value))),
+    contado_em: E.hoje, nota: $("tNota").value.trim(), atualizado_em: new Date().toISOString()
+  };
+  if (!linha.nome) return;
+  const ok = t ? await rodar(sb.from("base_mantimentos").update(linha).eq("id", t.id), "Contagem salva.")
+    : await rodar(sb.from("base_mantimentos").insert({ ...linha, base_id: E.baseId }), "Mantimento adicionado.");
+  if (!ok) return;
+  const un = linha.unidade ? " " + linha.unidade : "";
+  await registrar("mantimento", t ? `${linha.nome}: contagem ${fmt(t.quantidade)} → ${fmt(linha.quantidade)}${un}` : `Mantimento novo: ${linha.nome} (${fmt(linha.quantidade)}${un})`);
+  $("dlgMant").close(); carregar(true);
+};
+$("tApagar").onclick = async () => {
+  const t = mantEditando; if (!t || !confirm(`Excluir “${t.nome}” dos mantimentos?`)) return;
+  if (await rodar(sb.from("base_mantimentos").delete().eq("id", t.id), "Excluído.")) { await registrar("mantimento", `Mantimento excluído: ${t.nome}`); $("dlgMant").close(); carregar(true); }
+};
+
+/* ---------- caixa ---------- */
+function desenharCaixa() {
+  const b = E.base;
+  $("moedas").innerHTML = [["pl", "Platina", b.caixa_pl], ["po", "Ouro", b.caixa_po], ["pp", "Prata", b.caixa_pp], ["pc", "Cobre", b.caixa_pc]]
+    .map(([k, n, v]) => `<div class="moeda ${k}"><div class="v">${fmt(v)}</div><div class="r">${k.toUpperCase()} · ${n}</div></div>`).join("");
+  $("caixaTotal").textContent = `Valor total: ${fmt((b.caixa_pl * 1000 + b.caixa_po * 100 + b.caixa_pp * 10 + b.caixa_pc) / 100)} PO`;
+  $("logCaixa").innerHTML = linhasLog(E.log.filter(l => l.tipo === "caixa").slice(0, 30)) || '<li class="mudo">Nenhuma movimentação.</li>';
+}
+$("formCaixa").onsubmit = async ev => {
+  ev.preventDefault();
+  const s = num(document.querySelector('input[name="sentido"]:checked').value, 1);
+  const v = id => s * Math.max(0, Math.trunc(num($(id).value)));
+  const ok = await rodar(sb.rpc("base_caixa", { p_base: E.baseId, p_pc: v("cxPc"), p_pp: v("cxPp"), p_po: v("cxPo"), p_pl: v("cxPl"), p_motivo: $("cxMotivo").value.trim() }), s > 0 ? "Depositado no caixa." : "Retirado do caixa.");
+  if (ok) { ["cxPc", "cxPp", "cxPo", "cxPl"].forEach(id => ($(id).value = 0)); $("cxMotivo").value = ""; carregar(true); }
+};
+
+/* ---------- registro ---------- */
+function linhasLog(lista) {
+  return lista.map(l => {
+    const d = new Date(l.quando);
+    const q = d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const quemNoTexto = l.texto.startsWith(l.quem);
+    return `<li><span class="q">${q}</span><span>${quemNoTexto ? "" : `<strong>${esc(l.quem)}</strong>: `}${esc(l.texto)}</span></li>`;
+  }).join("");
+}
+function desenharLog() {
+  const f = $("filtroLog").value;
+  $("logTudo").innerHTML = linhasLog(E.log.filter(l => !f || l.tipo === f)) || '<li class="mudo">Nada registrado.</li>';
+}
+$("filtroLog").onchange = desenharLog;
+
+/* ---------- configurar base ---------- */
+$("btnEditarBase").onclick = () => {
+  const b = E.base;
+  $("cfNome").value = b.nome; $("cfEndereco").value = b.endereco; $("cfPatronos").value = b.patronos; $("cfAvisos").value = b.avisos;
+  $("dlgBase").showModal();
+};
+$("formBase").onsubmit = async ev => {
+  ev.preventDefault();
+  const linha = { nome: $("cfNome").value.trim(), endereco: $("cfEndereco").value.trim(), patronos: $("cfPatronos").value.trim(), avisos: $("cfAvisos").value, atualizado_em: new Date().toISOString() };
+  if (!linha.nome) return;
+  if (await rodar(sb.from("bases").update(linha).eq("id", E.baseId), "Base salva.")) {
+    const b = E.bases.find(x => x.id === E.baseId); if (b) b.nome = linha.nome;
+    $("dlgBase").close(); carregar(true);
+  }
+};
+
+iniciar();
+</script>
+<script src="portal-link.js"></script>
+</body>
+</html>
