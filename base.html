@@ -184,8 +184,26 @@ button,input,select,textarea{font:inherit;color:inherit}
     radial-gradient(circle at 70% 60%,rgba(255,255,255,.06) 0 1px,transparent 2px) 0 0/7px 7px,
     linear-gradient(135deg,#b98a57,#a2744a 50%,#b58654);
   box-shadow:inset 0 0 40px rgba(60,30,10,.45),0 16px 30px rgba(0,0,0,.5)}
-.cartazes{columns:2 300px;column-gap:26px}
-.cartaz{break-inside:avoid;margin:0 0 30px;padding:24px 20px 18px;position:relative;transform:rotate(var(--giro,0deg))}
+.cartazes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 22px;align-items:start}
+.cartaz{padding:24px 20px 18px;position:relative;transform:rotate(var(--giro,0deg))}
+/* cartaz pequeno no quadro; clicar abre o cartaz inteiro com zoom */
+.cartaz.mini{padding:18px 14px 14px;cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease}
+.cartaz.mini:hover,.cartaz.mini:focus-visible{transform:rotate(0deg) translateY(-4px) scale(1.03);box-shadow:0 14px 24px rgba(0,0,0,.45);outline:none}
+.cartaz.mini .de{font-size:13px}
+.cartaz.mini h3{font-size:20px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cartaz.mini .paga{font-size:16px;margin:6px 0 2px}
+.cartaz.mini .paga b{font-size:19px}
+.cartaz.mini .trecho{font-size:14.5px;margin:6px 0 0;color:var(--tinta-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cartaz.mini .rodape{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:italic 14px var(--fell);color:var(--tinta-2)}
+.cartaz.mini .selo{width:42px;height:42px;font-size:10px;right:10px;top:10px}
+.cartaz.mini .carimbo{position:static;display:inline-block;margin-top:8px;font-size:14px;padding:0 7px}
+.cartaz.mini:has(.carimbo){padding-bottom:14px}
+.cartaz.mini.aberto-origem{visibility:hidden}
+.zoom-fundo{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;overflow:auto;background:rgba(18,10,4,.62);backdrop-filter:blur(2px)}
+.zoom-fundo .cartaz{width:min(580px,94vw);max-height:calc(100vh - 48px);overflow:auto;transform:none;transform-origin:top left;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.zoom-fundo .cartaz .desc{max-height:none}
+.zoom-fechar{position:absolute;top:8px;right:10px;border:0;background:none;font:22px var(--fell);color:var(--tinta-2);cursor:pointer;z-index:2}
+.zoom-fundo .cartaz:has(.selo) .zoom-fechar{right:76px}
 .cartaz::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8e2d0,#7c776a);box-shadow:0 2px 3px rgba(0,0,0,.5)}
 .cartaz .de{font:italic 15px var(--fell);color:var(--tinta-2);margin:0 0 2px}
 .cartaz h3{font-size:27px}
@@ -358,7 +376,7 @@ dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wr
   .sessao{position:static;justify-content:center;margin-bottom:8px}
   .corredor{grid-template-columns:repeat(2,1fr)}
   .porta .arco{height:140px}
-  .cartazes{columns:1}
+  .cartazes{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 14px}
 }
 </style>
 </head>
@@ -857,6 +875,7 @@ function lerRota() {
 }
 function irPara(lugar, quarto) {
   if (!LUGARES.includes(lugar)) lugar = "salao";
+  if (zoom && lugar !== "missoes") fecharCartaz();
   const mudou = lugar !== E.lugar || (!!quarto && quarto !== E.quarto);
   E.lugar = lugar;
   if (quarto) E.quarto = quarto;
@@ -1029,7 +1048,8 @@ $("formStatus").onsubmit = async ev => {
 };
 
 /* ---------- QUADRO DE MISSÕES ---------- */
-function cartaz(m) {
+// cheio = cartaz inteiro (no zoom); sem cheio = cartaz pequeno do quadro
+function cartaz(m, cheio = false) {
   const parts = m.participantes || [];
   const risco = RISCO[m.risco];
   const vencido = m.prazo && E.hoje && idx(m.prazo) < idx(E.hoje) && ["disponivel", "andamento"].includes(m.status);
@@ -1053,14 +1073,27 @@ function cartaz(m) {
   }
   const carimbo = { andamento: "Em andamento", concluida: "Cumprido", falhou: "Fracassado", recusada: "Recusado" }[m.status];
   const corCarimbo = { falhou: "rgba(155,44,34,.8)", recusada: "rgba(155,44,34,.8)", concluida: "rgba(47,107,71,.85)" }[m.status];
-  const longa = m.descricao && (m.descricao.length > 280 || m.descricao.split("\n").length > 6);
-  return `<article class="papel cartaz" data-m="${m.id}" style="--giro:${GIRO(m.id)}deg">
+  if (!cheio) {
+    const vagas = m.vagas ? `${parts.length}/${m.vagas} ${m.vagas === 1 ? "vaga" : "vagas"}` : parts.length ? plural(parts.length, "nome assinado", "nomes assinados") : "";
+    const prazoTxt = m.prazo ? `${vencido ? "venceu" : "até"} ${fdCurta(m.prazo)}` : "";
+    return `<article class="papel cartaz mini" data-m="${m.id}" style="--giro:${GIRO(m.id)}deg" tabindex="0" role="button" aria-label="Abrir o cartaz ${esc(m.titulo)}">
+      ${risco ? `<span class="selo" style="--cor-selo:${risco[1]}">${risco[0]}</span>` : ""}
+      <p class="de">${m.contratante ? `Contrato de ${esc(m.contratante)}` : "Contrato"}</p>
+      <h3 style="padding-right:${risco ? 40 : 0}px">${esc(m.titulo)}</h3>
+      ${m.recompensa ? `<p class="paga">Paga <b>${esc(m.recompensa)}</b></p>` : ""}
+      ${m.descricao ? `<p class="trecho">${esc(m.descricao)}</p>` : ""}
+      ${vagas || prazoTxt ? `<div class="rodape"><span>${esc(vagas)}</span><span class="${vencido ? "prazo-vencido" : ""}">${esc(prazoTxt)}</span></div>` : ""}
+      ${carimbo ? `<span class="carimbo" ${corCarimbo ? `style="color:${corCarimbo}"` : ""}>${carimbo}</span>` : ""}
+    </article>`;
+  }
+  return `<article class="papel cartaz" data-m="${m.id}" style="--giro:0deg" role="dialog" aria-label="${esc(m.titulo)}">
+    <button class="zoom-fechar" type="button" data-ac="fechar" aria-label="Fechar o cartaz">✕</button>
     ${risco ? `<span class="selo" style="--cor-selo:${risco[1]}">${risco[0]}</span>` : ""}
     <p class="de">${m.contratante ? `Contrato de ${esc(m.contratante)}` : "Contrato"}</p>
     <h3 style="padding-right:${risco ? 56 : 0}px">${esc(m.titulo)}</h3>
     ${m.recompensa ? `<p class="paga">Paga <b>${esc(m.recompensa)}</b></p>` : ""}
     ${linhas ? `<p class="linhas">${linhas}</p>` : ""}
-    ${m.descricao ? `<div class="desc">${esc(m.descricao)}</div>${longa ? '<button class="mais" type="button" data-ac="mais">ler o cartaz inteiro</button>' : ""}` : ""}
+    ${m.descricao ? `<div class="desc">${esc(m.descricao)}</div>` : ""}
     ${ass ? `<div class="assinaturas">${ass}</div>` : ""}
     ${m.resultado ? `<p class="fim">${esc(m.resultado)}</p>` : ""}
     ${E.mestre && E.notas[m.id] ? `<div class="segredo">Só o Mestre vê: ${esc(E.notas[m.id])}</div>` : ""}
@@ -1071,10 +1104,11 @@ function cartaz(m) {
 function desenharQuadro() {
   const prazo = (a, b) => (idx(a.prazo) ?? 1e12) - (idx(b.prazo) ?? 1e12);
   const quadro = [...E.missoes.filter(m => m.status === "disponivel").sort(prazo), ...E.missoes.filter(m => m.status === "andamento")];
-  $("cartazes").innerHTML = quadro.length ? quadro.map(cartaz).join("") : `<p class="vazio" style="color:#3b2414">A cortiça está vazia. ${E.mestre ? "Pregue o primeiro contrato." : "Pregue um pedido e o Mestre decide se vale o selo."}</p>`;
+  $("cartazes").innerHTML = quadro.length ? quadro.map(m => cartaz(m)).join("") : `<p class="vazio" style="color:#3b2414">A cortiça está vazia. ${E.mestre ? "Pregue o primeiro contrato." : "Pregue um pedido e o Mestre decide se vale o selo."}</p>`;
   const arq = E.missoes.filter(m => ["concluida", "falhou", "recusada"].includes(m.status)).reverse();
-  $("arquivo").innerHTML = arq.map(cartaz).join("") || `<p class="vazio">A gaveta está vazia.</p>`;
+  $("arquivo").innerHTML = arq.map(m => cartaz(m)).join("") || `<p class="vazio">A gaveta está vazia.</p>`;
   $("cArq").textContent = arq.length;
+  if (zoom) atualizarZoom();
   const pedidos = E.missoes.filter(m => m.status === "proposta");
   $("bandejaTxt").textContent = E.mestre ? "Ideias dos membros. Com o seu selo, vão para o quadro." : "Sua ideia de trabalho fica aqui até o Mestre pôr o selo.";
   $("pedidos").innerHTML = pedidos.length ? pedidos.map(m => {
@@ -1085,8 +1119,69 @@ function desenharQuadro() {
       ${m.descricao ? `<div class="peq" style="white-space:pre-wrap;margin-top:4px">${esc(m.descricao.slice(0, 240))}</div>` : ""}${ac ? `<div class="acoes">${ac}</div>` : ""}</div>`;
   }).join("") : `<p class="vazio">Nenhum pedido na bandeja.</p>`;
 }
-document.querySelector('[data-lugar="missoes"]').addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-ac]"); if (!b) return;
+/* zoom do cartaz: cresce do lugar dele no quadro até o centro, e volta ao fechar */
+let zoom = null; // { id, fundo, origem }
+const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function abrirCartaz(id, origem) {
+  const m = E.missoes.find(x => x.id === id); if (!m || zoom) return;
+  const fundo = document.createElement("div");
+  fundo.className = "zoom-fundo";
+  fundo.innerHTML = cartaz(m, true);
+  fundo.addEventListener("click", cliqueMissoes);
+  document.body.append(fundo);
+  zoom = { id, fundo, origem };
+  window.Som?.tocar("papel");
+  const papel = fundo.firstElementChild;
+  origem.classList.add("aberto-origem");
+  papel.focus?.();
+  if (semMovimento()) return;
+  const de = origem.getBoundingClientRect(), para = papel.getBoundingClientRect();
+  const giro = parseFloat(origem.style.getPropertyValue("--giro")) || 0;
+  papel.animate([
+    { transform: `translate(${de.left - para.left}px,${de.top - para.top}px) scale(${de.width / para.width},${de.height / para.height}) rotate(${giro}deg)`, opacity: .85 },
+    { transform: "none", opacity: 1 }
+  ], { duration: 420, easing: "cubic-bezier(.2,.9,.25,1.05)" });
+  fundo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+}
+function fecharCartaz() {
+  if (!zoom) return;
+  const { fundo, origem } = zoom;
+  zoom = null;
+  const papel = fundo.firstElementChild;
+  const atual = origem.isConnected ? origem : document.querySelector(`.cartaz.mini[data-m="${papel.dataset.m}"]`);
+  const fim = () => { fundo.remove(); atual?.classList.remove("aberto-origem"); atual?.focus?.({ preventScroll: true }); };
+  if (semMovimento() || !atual) return fim();
+  const de = papel.getBoundingClientRect(), para = atual.getBoundingClientRect();
+  const giro = parseFloat(atual.style.getPropertyValue("--giro")) || 0;
+  papel.animate([
+    { transform: "none" },
+    { transform: `translate(${para.left - de.left}px,${para.top - de.top}px) scale(${para.width / de.width},${para.height / de.height}) rotate(${giro}deg)` }
+  ], { duration: 300, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+  fundo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = fim;
+}
+// depois de salvar algo, o cartaz aberto mostra o estado novo (ou fecha se sumiu)
+function atualizarZoom() {
+  const m = E.missoes.find(x => x.id === zoom.id);
+  if (!m) return fecharCartaz();
+  const novo = document.querySelector(`.cartaz.mini[data-m="${m.id}"]`);
+  if (novo) { novo.classList.add("aberto-origem"); zoom.origem = novo; }
+  const papel = zoom.fundo.firstElementChild, rolagem = papel.scrollTop;
+  zoom.fundo.innerHTML = cartaz(m, true);
+  zoom.fundo.firstElementChild.scrollTop = rolagem;
+}
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && zoom && !document.querySelector("dialog[open]")) { ev.preventDefault(); fecharCartaz(); return; }
+  const c = ev.target.closest?.(".cartaz.mini");
+  if (c && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); abrirCartaz(c.dataset.m, c); }
+});
+
+document.querySelector('[data-lugar="missoes"]').addEventListener("click", cliqueMissoes);
+async function cliqueMissoes(ev) {
+  if (ev.currentTarget.classList?.contains("zoom-fundo")) ev.stopPropagation();
+  if (ev.target.classList?.contains("zoom-fundo")) return fecharCartaz();
+  const b = ev.target.closest("[data-ac]");
+  if (!b) { const c = ev.target.closest(".cartaz.mini"); if (c) abrirCartaz(c.dataset.m, c); return; }
+  if (b.dataset.ac === "fechar") return fecharCartaz();
   const m = E.missoes.find(x => x.id === b.closest("[data-m]")?.dataset.m); if (!m) return;
   const ac = b.dataset.ac;
   if (ac === "mais") { const d = b.previousElementSibling; d.classList.toggle("aberta"); b.textContent = d.classList.contains("aberta") ? "dobrar o cartaz" : "ler o cartaz inteiro"; return; }
@@ -1114,7 +1209,7 @@ document.querySelector('[data-lugar="missoes"]').addEventListener("click", async
     const txt = { disponivel: m.status === "proposta" ? "ganhou o selo e foi para o quadro" : "foi pregado de novo", recusada: "foi recusado", andamento: "começou: o grupo partiu", concluida: "foi cumprido", falhou: "fracassou" }[novo];
     if (await rodar(sb.from("base_missoes").update(muda).eq("id", m.id), `O contrato ${txt}.`, novo === "disponivel" && m.status === "proposta" ? "selo" : "papel")) { await registrar("missao", `O contrato “${m.titulo}” ${txt}`); carregar(true); }
   }
-});
+}
 let missaoEditando = null;
 function abrirMissao(m = null) {
   missaoEditando = m;
