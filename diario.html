@@ -41,6 +41,20 @@ nav h2{font:600 12px Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:up
 .livro h2{margin:0;font:400 34px/1.15 var(--fell);color:#3d2a1a}
 .livro .quando{font:italic 15px var(--fell);color:var(--tinta2);margin-top:4px}
 .vazio{max-width:520px;margin:70px auto;text-align:center;font:italic 19px var(--fell);color:#c9b48f}
+.resumo-longo{margin-top:18px}
+.resumo-longo p{margin:0 0 12px}
+.resumo-longo ul{margin:0 0 12px;padding-left:22px}
+h3.secao{margin:24px 0 8px;font:400 23px/1.2 var(--fell);color:#3d2a1a}
+h3.secao small{display:block;font:12px ui-monospace,monospace;color:#8a7458;letter-spacing:.05em}
+.cena-box{margin:16px 0 18px;padding:12px 18px;border-left:3px solid var(--selo);background:#8c2f2212;border-radius:0 8px 8px 0}
+.cena-box .cena-cab{font:italic 18px var(--fell);color:#5b2219}
+.cena-box>small{display:block;color:#7a4a3a;margin-bottom:6px}
+.cena-box p{margin:8px 0}
+.livro .selada{margin-left:0}
+.modos{display:inline-flex;border:1px solid #6a554155;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.modo{background:none;border:0;padding:4px 14px;cursor:pointer;color:var(--tinta2);font-size:15px}
+.modo.on{background:#6a554133;color:var(--tinta);font-weight:700}
+.nota{margin:0 0 10px;font:italic 14.5px var(--fell);color:#7a4a3a}
 .resumo{margin:18px 0 6px;padding:14px 18px;border-left:3px solid var(--ouro2);background:#fff6;white-space:pre-wrap;border-radius:0 6px 6px 0}
 .abas{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 12px;border-bottom:1px solid #6a554155;padding-bottom:10px}
 .aba{background:#fff5;border:1px solid #6a554155;border-radius:99px;padding:4px 13px;cursor:pointer;font-size:15px;color:var(--tinta)}
@@ -63,6 +77,7 @@ mark{background:#e2b56f88;color:inherit;border-radius:2px}
 .edicao label{display:block;margin:12px 0 4px;font-weight:500}
 .edicao input[type=text],.edicao textarea{width:100%;background:#fff9;border:1px solid #6a554166;border-radius:8px;padding:7px 10px;color:var(--tinta)}
 .edicao textarea{min-height:120px;resize:vertical}
+.edicao textarea.grande{min-height:320px}
 .cenaed{border:1px solid #6a554144;border-radius:10px;padding:10px 14px;margin:12px 0;background:#fff4}
 .cenaed .quem{font-size:14px;color:var(--tinta2)}
 .bloco{margin:16px 0 4px}
@@ -120,7 +135,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s);
 function el(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);kids.flat().forEach(k=>k!=null&&e.append(k));return e}
 
-let dados=null,atual=null,aba=null,textoAtual="";
+let dados=null,atual=null,aba="padrao",modo="resumo";
 
 async function cabecalhos(){
   const {data:{session}}=await sb.auth.getSession();
@@ -166,42 +181,136 @@ function abrir(id){
   atual=dados.sessoes.find(s=>s.id===id);
   history.replaceState(null,"","#sessao="+encodeURIComponent(id));
   desenharLista();
-  aba="publico";
+  aba="padrao";modo="resumo";
   desenharSessao();
 }
 
+// Jogadores: só o resumo (com as cenas privadas deles no meio). Mestre: filtros
+// Padrão / cada cena privada (só o que ela tem de diferente) / Tudo, e Resumo ou Transcrição.
 function desenharSessao(){
-  const s=atual;
+  const s=atual,admin=dados.eu.admin;
   const livro=el("article",{className:"livro"},
     el("h2",{textContent:s.titulo}),
-    el("div",{className:"quando",textContent:dataReal(s.data)+(s.publicada?"":" · rascunho: só o mestre vê")}));
-  if(s.resumo)livro.append(el("div",{className:"resumo",textContent:s.resumo}));
-  const abas=el("div",{className:"abas"});
-  const opcoes=[["publico","A sessão",s.publico]];
-  s.cenas.filter(c=>!c.bloqueada).forEach(c=>opcoes.push(["cena"+c.n,`🔓 ${c.titulo||"Cena privada "+c.n}`,c.arquivo]));
-  if(dados.eu.admin&&s.mestre)opcoes.push(["mestre","📜 Tudo (versão do mestre)",s.mestre]);
+    el("div",{className:"quando",textContent:dataReal(s.data)+(s.publicada?"":" · rascunho: só o mestre vê")+
+      (s.leitores?.length&&admin?" · só para contas escolhidas":"")}));
+  const corpo=el("div");
+  if(!admin){
+    livro.append(corpo);
+    renderResumo(corpo,s.resumo,s.cenas.map(c=>c.bloqueada?{...c,trancada:true}:c));
+    $('#leitura').replaceChildren(livro);$('#leitura').scrollTop=0;
+    return;
+  }
+
+  const filtros=el("div",{className:"abas"});
+  const opcoes=[["padrao","Padrão (o que todos veem)"],
+    ...s.cenas.map(c=>["cena"+c.n,`🔓 ${c.titulo||"Cena privada "+c.n}`]),
+    ...(s.cenas.length?[["tudo","📜 Tudo"]]:[])];
+  if(!opcoes.some(o=>o[0]===aba))aba="padrao";
   opcoes.forEach(([id,nome])=>{
     const b=el("button",{type:"button",className:"aba"+(id===aba?" on":"")+(id.startsWith("cena")?" cena":""),textContent:nome});
     b.onclick=()=>{aba=id;desenharSessao()};
-    abas.append(b);
+    filtros.append(b);
   });
-  livro.append(abas);
-  const busca=el("input",{type:"search",placeholder:"Procurar no texto (nome, lugar, palavra…)"});
-  const conta=el("small");
-  livro.append(el("div",{className:"ferramentas"},busca,conta));
-  const corpo=el("div",{textContent:"Abrindo…"});
-  livro.append(corpo);
-  if(dados.eu.admin)livro.append(painelMestre(s));
+  const modos=el("div",{className:"modos"},...[["resumo","Resumo"],["transcricao","Transcrição"]].map(([id,nome])=>{
+    const b=el("button",{type:"button",className:"modo"+(id===modo?" on":""),textContent:nome});
+    b.onclick=()=>{modo=id;desenharSessao()};
+    return b;
+  }));
+  livro.append(filtros,modos);
+  const cena=aba.startsWith("cena")?s.cenas.find(c=>"cena"+c.n===aba):null;
+  if(cena)livro.append(el("p",{className:"nota",textContent:
+    `Só o que a cena privada ${cena.n} acrescenta ao padrão · #${cena.canal} · ${hms(cena.inicio)}–${hms(cena.fim)} · na call: ${cena.participantes.map(p=>p.name).join(", ")||"?"}`}));
+
+  if(modo==="resumo"){
+    livro.append(corpo);
+    if(cena)renderResumoCena(corpo,cena);
+    else renderResumo(corpo,s.resumo,s.cenas.map(c=>aba==="tudo"?c:{...c,trancada:true}));
+  }else{
+    const busca=el("input",{type:"search",placeholder:"Procurar no texto (nome, lugar, palavra…)"});
+    const conta=el("small");
+    livro.append(el("div",{className:"ferramentas"},busca,conta),corpo);
+    corpo.textContent="Abrindo…";
+    const arquivo=cena?cena.arquivo:aba==="tudo"?s.mestre:s.publico;
+    lerArquivo(s.id,arquivo).then(t=>{
+      if(cena)t=falasDaCena(t,cena.n);
+      const pintar=()=>{const n=renderTranscript(corpo,t,busca.value.trim(),s);conta.textContent=busca.value.trim()?`${n} trecho(s)`:""};
+      busca.oninput=pintar;pintar();
+    }).catch(e=>{corpo.textContent="Não foi possível abrir: "+e.message});
+  }
+  livro.append(painelMestre(s));
   $('#leitura').replaceChildren(livro);
   $('#leitura').scrollTop=0;
-
-  const arquivo=opcoes.find(o=>o[0]===aba)[2];
-  lerArquivo(s.id,arquivo).then(t=>{
-    textoAtual=t;
-    const pintar=()=>{const n=renderTranscript(corpo,t,busca.value.trim(),s);conta.textContent=busca.value.trim()?`${n} trecho(s)`:""};
-    busca.oninput=pintar;pintar();
-  }).catch(e=>{corpo.textContent="Não foi possível abrir: "+e.message});
 }
+
+// só as linhas de dentro da cena n (entre o 🔓 e o "Fim da cena privada n")
+function falasDaCena(md,n){
+  const out=[];let dentro=false;
+  for(const l of md.split("\n")){
+    if(new RegExp(`🔓 Cena privada ${n}\\b`).test(l)){dentro=true;out.push(l);continue}
+    if(new RegExp(`Fim da cena privada ${n}\\b`).test(l)){out.push(l);break}
+    if(dentro)out.push(l);
+  }
+  return out.join("\n");
+}
+
+/* resumos em markdown simples: "### [hh:mm] Título", parágrafos, listas "- ", **negrito**, *itálico* */
+function inline(txt){
+  const out=[];const re=/\*\*([^*]+)\*\*|\*([^*]+)\*/g;let i=0,m;
+  while((m=re.exec(txt))){out.push(txt.slice(i,m.index),m[1]?el("strong",{textContent:m[1]}):el("em",{textContent:m[2]}));i=m.index+m[0].length}
+  out.push(txt.slice(i));return out;
+}
+function blocosMarkdown(md){
+  // devolve seções [{t (segundos ou null), nos:[...]}]
+  const secoes=[{t:null,nos:[]}];
+  let lista=null,par=[];
+  const fechaPar=()=>{if(par.length){secoes.at(-1).nos.push(el("p",{},...inline(par.join(" "))));par=[]}};
+  const fechaLista=()=>{lista=null};
+  for(const bruta of String(md||"").split("\n")){
+    const l=bruta.trim();
+    let m;
+    if((m=/^#{2,4}\s*(?:\[(\d{1,2}):(\d\d)(?::\d\d)?\]\s*)?(.+)$/.exec(l))){
+      fechaPar();fechaLista();
+      const t=m[1]!==undefined?Number(m[1])*3600+Number(m[2])*60:null;
+      secoes.push({t,nos:[el("h3",{className:"secao"},m[1]!==undefined?el("small",{textContent:`${m[1].padStart(2,"0")}:${m[2]}`}):null,m[3])]});
+    }else if((m=/^[-*•]\s+(.+)$/.exec(l))){
+      fechaPar();
+      if(!lista){lista=el("ul");secoes.at(-1).nos.push(lista)}
+      lista.append(el("li",{},...inline(m[1])));
+    }else if(!l){fechaPar();fechaLista()}
+    else{fechaLista();par.push(l)}
+  }
+  fechaPar();
+  return secoes;
+}
+function caixaCena(c){
+  if(c.trancada)return el("div",{className:"selada",textContent:"🔒 Enquanto isso, uma conversa aconteceu a portas fechadas."});
+  const box=el("div",{className:"cena-box"},
+    el("div",{className:"cena-cab",textContent:`🔓 Cena privada${c.titulo?": "+c.titulo:""}`}),
+    el("small",{textContent:c.participantes?.length?"Com "+c.participantes.map(p=>p.name).join(", "):""}));
+  const sec=blocosMarkdown(c.resumo||"");
+  const nos=sec.flatMap(x=>x.nos);
+  box.append(...(nos.length?nos:[el("p",{className:"evento",textContent:"O resumo desta cena ainda não foi escrito."})]));
+  return box;
+}
+// resumo da sessão com as cenas encaixadas na seção em que aconteceram
+function renderResumo(box,md,cenas){
+  const secoes=blocosMarkdown(md);
+  if(!secoes.some(x=>x.nos.length)){
+    box.replaceChildren(el("p",{className:"evento",textContent:"O resumo desta sessão ainda não foi escrito."}),...cenas.filter(c=>!c.trancada).map(caixaCena));
+    return;
+  }
+  const comHora=secoes.map((x,i)=>[x,i]).filter(([x])=>x.t!==null);
+  const depois=new Map();
+  for(const c of [...cenas].sort((a,b)=>a.inicio-b.inicio)){
+    let alvo=comHora.length?comHora[0][1]:secoes.length-1;
+    for(const [x,i] of comHora)if(x.t<=c.inicio)alvo=i;
+    depois.set(alvo,[...(depois.get(alvo)||[]),c]);
+  }
+  const nos=[];
+  secoes.forEach((x,i)=>{nos.push(...x.nos);(depois.get(i)||[]).forEach(c=>nos.push(caixaCena(c)))});
+  box.replaceChildren(el("div",{className:"resumo-longo"},...nos));
+}
+function renderResumoCena(box,c){box.replaceChildren(caixaCena(c))}
 
 async function lerArquivo(id,arquivo){
   const res=await fetch(`${FN}?sessao=${encodeURIComponent(id)}&arquivo=${encodeURIComponent(arquivo)}`,{headers:await cabecalhos(),cache:"no-store"});
@@ -280,9 +389,9 @@ function seletorContas(escolhidos){
 function painelMestre(s){
   const det=el("details",{className:"edicao",open:!s.publicada},el("summary",{textContent:"Editar e publicar (só o mestre vê)"}));
   const titulo=el("input",{type:"text",value:s.titulo,maxLength:160});
-  const resumo=el("textarea",{value:s.resumo||"",placeholder:"Um resumo da sessão para quem não estava (opcional)"});
+  const resumo=el("textarea",{value:s.resumo||"",className:"grande",placeholder:"O resumo que os jogadores leem. Seções começam com ### [hh:mm] Título"});
   const pub=el("input",{type:"checkbox",checked:s.publicada});
-  det.append(el("label",{},"Título",titulo),el("label",{},"Resumo",resumo));
+  det.append(el("label",{},"Título",titulo),el("label",{},"Resumo (o que todos leem no lugar da transcrição)",resumo));
 
   // quem vê a sessão: todas as contas, ou só as escolhidas
   const restrita=!!s.leitores?.length;
@@ -297,13 +406,15 @@ function painelMestre(s){
 
   const cenasEd=s.cenas.map(c=>{
     const t=el("input",{type:"text",value:c.titulo||"",maxLength:120});
+    const rc=el("textarea",{value:c.resumo||"",placeholder:"O que aconteceu na cena (só quem pode ler a cena vê)"});
     const leitores=seletorContas(c.leitores);
     const box=el("div",{className:"cenaed"},
       el("b",{textContent:`Cena privada ${c.n}`}),
       el("div",{className:"quem",textContent:`#${c.canal} · ${hms(c.inicio)}–${hms(c.fim)} · estavam na call: ${c.participantes.map(p=>p.name).join(", ")||"?"}`}),
       el("label",{},"Título",t),
+      el("label",{},"Resumo da cena",rc),
       el("label",{},"Quem pode ler esta cena (o mestre sempre pode)"),leitores);
-    box.coletar=()=>({n:c.n,titulo:t.value,leitores:leitores.valor()});
+    box.coletar=()=>({n:c.n,titulo:t.value,resumo:rc.value,leitores:leitores.valor()});
     return box;
   });
   det.append(...cenasEd);
