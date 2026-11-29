@@ -56,6 +56,7 @@ nav h2{font:600 12px Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:up
 .selada{margin:14px 0 14px 72px;padding:10px 14px;border:1px dashed #8c2f2288;border-radius:8px;background:#8c2f220d;font:italic 15.5px var(--fell);color:#6d2a1f}
 .abre{margin:16px 0 8px 72px;padding:8px 14px;border-left:3px solid var(--selo);font:italic 16px var(--fell);color:#5b2219;background:#8c2f2210}
 .fecha{margin:8px 0 16px 72px;font:italic 14px var(--fell);color:#7a4a3a}
+.corte{margin:22px 0 22px 72px;text-align:center;font:italic 14px var(--fell);color:#8a7458;border-top:1px dashed #6a554166;padding-top:6px}
 mark{background:#e2b56f88;color:inherit;border-radius:2px}
 .edicao{margin-top:26px;border-top:1px solid #6a554155;padding-top:14px}
 .edicao summary{cursor:pointer;font:600 14px Cinzel,Georgia,serif;letter-spacing:.08em;color:#5b4026}
@@ -239,6 +240,7 @@ function renderTranscript(box,md,q,s){
         const c=s.cenas.find(x=>x.n===n);
         nodes.push(el("div",{className:"abre",textContent:`[${m[1]}] ${c?.titulo?`Cena privada ${n}: ${c.titulo}`:t.replace(/^🔓 /,"")}${c?.participantes?.length?" · "+c.participantes.map(p=>p.name).join(", "):""}`}));
       }
+      else if(t.startsWith("✂️"))nodes.push(el("div",{className:"corte",textContent:"✂ a gravação foi interrompida e recomeçou aqui · "+m[1]}));
       else if(t.startsWith("Fim da cena"))nodes.push(el("div",{className:"fecha",textContent:`[${m[1]}] ${t}`}));
       else nodes.push(el("div",{className:"evento",textContent:`[${m[1]}] ${t}`}));
     }
