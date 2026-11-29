@@ -64,8 +64,19 @@ mark{background:#e2b56f88;color:inherit;border-radius:2px}
 .edicao textarea{min-height:120px;resize:vertical}
 .cenaed{border:1px solid #6a554144;border-radius:10px;padding:10px 14px;margin:12px 0;background:#fff4}
 .cenaed .quem{font-size:14px;color:var(--tinta2)}
-.leitores{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
-.leitores label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400}
+.bloco{margin:16px 0 4px}
+.opcoes{display:flex;gap:18px;margin:6px 0}
+.opcoes label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400}
+.rapidos{display:flex;gap:6px;margin:6px 0}
+.mini{background:none;border:1px solid #6a554166;border-radius:6px;padding:1px 9px;font-size:13px;cursor:pointer;color:var(--tinta2)}
+.mini:hover{border-color:var(--tinta)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#fff7;border:1px solid #6a554166;border-radius:99px;padding:4px 13px;cursor:pointer;color:var(--tinta2);text-align:left;line-height:1.2}
+.chip small{display:block;font-size:11px;opacity:.75}
+.chip::before{content:"○ ";opacity:.6}
+.chip.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.chip.on::before{content:"✓ ";opacity:1}
+.fora{flex-basis:100%;color:var(--tinta2);font-size:13px}
 .linha{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .livro .b{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
 .erro{color:#a3301f;font-size:14px}
@@ -236,42 +247,73 @@ function renderTranscript(box,md,q,s){
   return achados;
 }
 
-/* painel do mestre: título, resumo, publicar e quem lê cada cena */
+/* painel do mestre: título, resumo, publicar e quem lê a sessão e cada cena */
+
+// seletor de contas: um botão por conta (usuário + personagens), clique liga/desliga
+function seletorContas(escolhidos){
+  const marcados=new Set((escolhidos||[]).map(e=>e.toLowerCase()));
+  const contas=dados.contas||[];
+  const conhecidos=new Set(contas.map(c=>c.email));
+  const desconhecidos=[...marcados].filter(e=>!conhecidos.has(e)); // nunca some ao salvar
+  const box=el("div",{className:"chips"});
+  const botoes=contas.map(c=>{
+    const b=el("button",{type:"button",className:"chip"+(marcados.has(c.email)?" on":""),title:c.email},
+      el("span",{textContent:c.personagens.length?c.personagens.join(", "):c.usuario}),
+      c.personagens.length?el("small",{textContent:c.usuario}):null);
+    b.onclick=()=>b.classList.toggle("on");
+    b.email=c.email;
+    return b;
+  });
+  const rapidos=el("div",{className:"rapidos"},
+    el("button",{type:"button",className:"mini",textContent:"Todos",onclick:()=>botoes.forEach(b=>b.classList.add("on"))}),
+    el("button",{type:"button",className:"mini",textContent:"Ninguém",onclick:()=>botoes.forEach(b=>b.classList.remove("on"))}));
+  box.append(...botoes);
+  if(desconhecidos.length)box.append(el("small",{className:"fora",textContent:"Também: "+desconhecidos.join(", ")}));
+  if(!contas.length)box.append(el("small",{className:"fora",textContent:"Não consegui listar as contas do site."}));
+  const wrap=el("div",{},rapidos,box);
+  wrap.valor=()=>[...botoes.filter(b=>b.classList.contains("on")).map(b=>b.email),...desconhecidos];
+  return wrap;
+}
+
 function painelMestre(s){
   const det=el("details",{className:"edicao",open:!s.publicada},el("summary",{textContent:"Editar e publicar (só o mestre vê)"}));
   const titulo=el("input",{type:"text",value:s.titulo,maxLength:160});
   const resumo=el("textarea",{value:s.resumo||"",placeholder:"Um resumo da sessão para quem não estava (opcional)"});
   const pub=el("input",{type:"checkbox",checked:s.publicada});
   det.append(el("label",{},"Título",titulo),el("label",{},"Resumo",resumo));
+
+  // quem vê a sessão: todas as contas, ou só as escolhidas
+  const restrita=!!s.leitores?.length;
+  const todos=el("input",{type:"radio",name:"quem-"+s.id,checked:!restrita});
+  const alguns=el("input",{type:"radio",name:"quem-"+s.id,checked:restrita});
+  const leitoresSessao=seletorContas(s.leitores);
+  leitoresSessao.hidden=!restrita;
+  todos.onchange=alguns.onchange=()=>{leitoresSessao.hidden=todos.checked};
+  det.append(el("div",{className:"bloco"},el("b",{textContent:"Quem vê esta sessão"}),
+    el("div",{className:"opcoes"},el("label",{},todos,"Todos com conta"),el("label",{},alguns,"Só quem eu escolher")),
+    leitoresSessao));
+
   const cenasEd=s.cenas.map(c=>{
     const t=el("input",{type:"text",value:c.titulo||"",maxLength:120});
-    const marcados=new Set((c.leitores||[]).map(e=>e.toLowerCase()));
-    const caixas=(dados.contas||[]).filter(j=>j.emails?.length).map(j=>{
-      const cb=el("input",{type:"checkbox",checked:j.emails.some(e=>marcados.has(e.toLowerCase()))});
-      cb.dataset.emails=JSON.stringify(j.emails);
-      return el("label",{},cb,j.nome);
-    });
-    const conhecidos=new Set((dados.contas||[]).flatMap(j=>(j.emails||[]).map(e=>e.toLowerCase())));
-    const extra=el("input",{type:"text",placeholder:"outros e-mails, separados por vírgula",
-      value:[...marcados].filter(e=>!conhecidos.has(e)).join(", ")});
+    const leitores=seletorContas(c.leitores);
     const box=el("div",{className:"cenaed"},
       el("b",{textContent:`Cena privada ${c.n}`}),
-      el("div",{className:"quem",textContent:`#${c.canal} · ${hms(c.inicio)}–${hms(c.fim)} · participantes: ${c.participantes.map(p=>p.name).join(", ")||"?"}`}),
+      el("div",{className:"quem",textContent:`#${c.canal} · ${hms(c.inicio)}–${hms(c.fim)} · estavam na call: ${c.participantes.map(p=>p.name).join(", ")||"?"}`}),
       el("label",{},"Título",t),
-      el("label",{},"Quem pode ler"),el("div",{className:"leitores"},caixas),extra);
-    box.coletar=()=>({n:c.n,titulo:t.value,leitores:[
-      ...caixas.flatMap(l=>{const cb=l.querySelector("input");return cb.checked?JSON.parse(cb.dataset.emails):[]}),
-      ...extra.value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)]});
+      el("label",{},"Quem pode ler esta cena (o mestre sempre pode)"),leitores);
+    box.coletar=()=>({n:c.n,titulo:t.value,leitores:leitores.valor()});
     return box;
   });
   det.append(...cenasEd);
   const msg=el("span",{className:"erro"});
   const salvar=el("button",{type:"button",className:"b",textContent:"Salvar"});
   salvar.onclick=async()=>{
+    if(alguns.checked&&!leitoresSessao.valor().length){msg.textContent="Escolha pelo menos uma conta, ou marque \"Todos com conta\".";return}
     salvar.disabled=true;msg.textContent="Salvando…";
     try{
       const res=await fetch(FN,{method:"POST",headers:{...await cabecalhos(),"Content-Type":"application/json"},
-        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,resumo:resumo.value,publicada:pub.checked,cenas:cenasEd.map(b=>b.coletar())}})});
+        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,resumo:resumo.value,publicada:pub.checked,
+          leitores:todos.checked?[]:leitoresSessao.valor(),cenas:cenasEd.map(b=>b.coletar())}})});
       const body=await res.json();
       if(!res.ok)throw new Error(body.error||res.status);
       Object.assign(s,body.sessao);
@@ -279,7 +321,7 @@ function painelMestre(s){
       desenharLista();desenharSessao();
     }catch(e){msg.textContent="Não salvou: "+e.message;salvar.disabled=false}
   };
-  det.append(el("div",{className:"linha"},el("label",{style:"margin:0;display:flex;gap:6px;align-items:center"},pub,"Publicada (as contas veem a sessão e as cenas liberadas para elas)"),salvar,msg));
+  det.append(el("div",{className:"linha"},el("label",{style:"margin:0;display:flex;gap:6px;align-items:center"},pub,"Publicada"),salvar,msg));
   return det;
 }
 
