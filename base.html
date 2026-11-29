@@ -724,7 +724,12 @@ function avisar(texto, erro = false) {
   t.textContent = texto; t.className = erro ? "on erro" : "on";
   clearTimeout(avisar.t); avisar.t = setTimeout(() => (t.className = erro ? "erro" : ""), erro ? 6500 : 3600);
 }
-const erroMsg = e => (e?.message || String(e)).replace(/^.*?ERROR:\s*/, "");
+const erroMsg = e => {
+  const t = (e?.message || String(e)).replace(/^.*?ERROR:\s*/, "");
+  // recusa do banco por permissão: diz em português o que aconteceu
+  if (/row-level security|permission denied/i.test(t)) return "Sua conta não tem permissão para isso nesta guilda (só membros da equipe e o Mestre).";
+  return t;
+};
 // efeito: som tocado quando dá certo (som.js); erro faz uma batida seca
 async function rodar(promessa, ok, efeito) {
   const { data, error } = await promessa;
@@ -945,6 +950,7 @@ function desenhar() {
   $("dia").innerHTML = `${E.hoje ? `Hoje é <strong>${esc(fd(E.hoje))}</strong>. ` : ""}Bem-vindo de volta, ${esc(quem)}. ${casa === total ? "A casa está cheia" : `${plural(casa, "membro está", "membros estão")} em casa, de ${total}`}${b.patronos ? `, sob a proteção de ${esc(b.patronos)}` : ""}.`;
   $("btnNovoItem").hidden = !E.mestre;
   $("btnNovaMissao").textContent = E.mestre ? "Pregar um contrato" : "Pregar um pedido";
+  $("btnNovaMissao").hidden = !E.mestre && !meusMembros().length; // quem não é da equipe não prega pedido
   const propostas = E.missoes.filter(m => m.status === "proposta").length, novas = E.missoes.filter(m => m.status === "disponivel").length;
   const sm = E.mestre ? propostas : novas;
   $("sMissoes").hidden = !sm; $("sMissoes").textContent = sm;
