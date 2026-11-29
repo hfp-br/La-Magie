@@ -62,6 +62,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   text-shadow:0 2px 0 #2a1a0d,0 0 26px rgba(240,176,74,.35)}
 .placa .casa{font:italic 18px var(--fell);color:#e7cf9d;margin-top:4px}
 .troca{margin-top:12px;display:inline-flex;gap:8px;align-items:center;font:italic 16px var(--fell);color:var(--cinza-luz)}
+.visor-aviso{margin:10px auto 0;max-width:640px;font:italic 15px var(--fell);color:var(--lanterna-2);border:1px dashed var(--carvalho-2);border-radius:8px;padding:6px 12px}
 .troca select{background:var(--noz-2);border:1px solid var(--carvalho-2);border-radius:6px;padding:3px 8px;color:var(--lanterna-2)}
 .dia{margin:14px auto 0;max-width:62ch;font:italic 19px/1.5 var(--fell);color:#dcc8a3}
 .dia strong{font-style:normal;color:var(--lanterna-2);font-weight:400}
@@ -370,7 +371,10 @@ dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wr
     <h1 id="nomeEquipe">A Guilda</h1>
     <div class="casa" id="nomeCasa"></div>
   </div>
-  <div><label class="troca" id="troca" hidden>Outra equipe <select id="seletorBase" aria-label="Trocar de equipe"></select></label></div>
+  <div><label class="troca" id="troca" hidden>Outra equipe <select id="seletorBase" aria-label="Trocar de equipe"></select></label>
+    <label class="troca" id="modoRod" hidden>Modo <select id="seletorModo" aria-label="Modo de ver a guilda">
+      <option value="jogador">Jogador</option><option value="rodinhas">Mestre de rodinhas</option></select></label></div>
+  <p class="visor-aviso" id="visorAviso" hidden>Modo mestre de rodinhas: você vê a guilda como o Mestre vê, mas só para olhar. Nada é salvo, e o que é escondido dos jogadores (notas do Mestre, baús pessoais) continua escondido.</p>
   <p class="dia" id="dia"></p>
   <nav class="rumo" id="rumo" aria-label="Cômodos da guilda" hidden>
     <button type="button" data-ir="salao" data-som="porta-fechar">Salão</button>
@@ -747,17 +751,51 @@ async function lerHoje() {
   const h = data?.configuracao?.hoje;
   E.hoje = h && Number.isFinite(+h.d) ? { d: +h.d, m: +h.m, y: +h.y } : null;
 }
+/* ---------- mestre de rodinhas ----------
+   Quem tem o cargo (combate_rodinhas) escolhe entre ver como jogador e o modo "mestre de
+   rodinhas": a guilda aparece como o Mestre vê, mas nada é gravado (as escritas são recusadas
+   aqui e também pelo banco), e o banco não manda o que é escondido dos jogadores. */
+const MSG_VISOR = "No modo mestre de rodinhas é só olhar: nada foi salvo.";
+function travarEscrita() {
+  const recusa = () => {
+    const r = { data: null, error: { message: MSG_VISOR } };
+    const p = new Proxy(function () {}, {
+      get: (_, k) => k === "then" ? (ok, erro) => Promise.resolve(r).then(ok, erro) : () => p,
+      apply: () => p
+    });
+    return p;
+  };
+  const from = sb.from.bind(sb), rpc = sb.rpc.bind(sb);
+  sb.from = t => {
+    const q = from(t);
+    for (const k of ["insert", "update", "upsert", "delete"]) q[k] = recusa;
+    return q;
+  };
+  const LEITURA = ["eh_mestre", "eh_rodinhas", "minhas_bases"];
+  sb.rpc = (n, a) => LEITURA.includes(n) ? rpc(n, a) : recusa();
+}
+
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   E.user = session?.user || null;
   await lerHoje();
   if (!E.user) { $("telaEntrar").hidden = false; $("dia").textContent = E.hoje ? `Hoje é ${fd(E.hoje)}.` : ""; return; }
   $("telaEntrar").hidden = true; $("btnSair").hidden = false;
-  const { data: m } = await sb.rpc("eh_mestre");
+  const [{ data: m }, { data: rod }] = await Promise.all([sb.rpc("eh_mestre"), sb.rpc("eh_rodinhas")]);
   E.mestre = !!m;
+  E.rodinhas = !!rod && !E.mestre;
+  if (E.rodinhas) {
+    const sm = $("seletorModo");
+    sm.value = localStorage.getItem("la-magie-guilda-modo") === "jogador" ? "jogador" : "rodinhas";
+    $("modoRod").hidden = false;
+    sm.onchange = () => { localStorage.setItem("la-magie-guilda-modo", sm.value); location.reload(); };
+    E.visor = sm.value === "rodinhas";
+    if (E.visor) travarEscrita();
+  }
   const bases = await rodar(sb.rpc("minhas_bases"));
   E.bases = Array.isArray(bases) ? bases : [];
   if (!E.bases.length) return semBase();
+  if (E.visor) { E.mestre = true; $("visorAviso").hidden = false; } // a partir daqui, desenha como o Mestre
   const pedido = new URLSearchParams(location.search).get("base") || localStorage.getItem("la-magie-base");
   E.baseId = (E.bases.find(b => b.id === pedido) || E.bases[0]).id;
   const sel = $("seletorBase");
@@ -881,7 +919,7 @@ function desenhar() {
   $("nomeCasa").textContent = [b.nome, b.endereco].filter(Boolean).join(", ");
   document.title = `${b.equipe_nome} — La Magie`;
   const eu = meusMembros().map(m => m.nome);
-  $("quemSou").textContent = E.mestre ? "Mestre" : juntar(eu);
+  $("quemSou").textContent = E.visor ? "Mestre de rodinhas (só olhar)" : E.mestre ? "Mestre" : juntar(eu);
   $("rumoQuarto").textContent = E.mestre ? "Quartos" : "Meu quarto";
   const casa = emCasa(), total = E.membros.length;
   const quem = E.mestre ? "Mestre" : (eu[0] || "viajante");
@@ -1170,7 +1208,8 @@ function desenharQuarto() {
   const portas = E.mestre ? E.membros : meusMembros();
   $("portasQuartos").innerHTML = portas.map(x => {
     const n = E.bau.filter(i => i.dono_tipo === x.tipo && i.dono_id === x.id).reduce((s, i) => s + i.quantidade, 0);
-    return `<button type="button" data-ir="quarto" data-som="porta" data-quarto="${esc(chave(x))}" aria-current="${!!m && chave(m) === chave(x)}">${esc(x.nome || x.id)}<small>${n ? plural(n, "coisa no baú", "coisas no baú") : "baú vazio"}</small></button>`;
+    const info = E.visor && !ehMeu(x) ? "baú trancado" : n ? plural(n, "coisa no baú", "coisas no baú") : "baú vazio";
+    return `<button type="button" data-ir="quarto" data-som="porta" data-quarto="${esc(chave(x))}" aria-current="${!!m && chave(m) === chave(x)}">${esc(x.nome || x.id)}<small>${info}</small></button>`;
   }).join("");
   if (!m) {
     $("tituloQuarto").textContent = "Quarto"; $("subQuarto").textContent = "Sua ficha não tem quarto nesta guilda.";
@@ -1180,14 +1219,17 @@ function desenharQuarto() {
   $("tituloQuarto").textContent = meu && !E.mestre ? "Meu quarto" : `Quarto de ${m.nome || m.id}`;
   $("subQuarto").textContent = meu && !E.mestre ? "Só você e o Mestre têm a chave do baú." : "O Mestre tem a chave de todos os quartos.";
   $("tampaBau").textContent = `Baú de ${m.nome || m.id}`;
-  $("bauQuarto").innerHTML = caixotes(E.bau.filter(i => i.dono_tipo === m.tipo && i.dono_id === m.id), "O baú está vazio. Guarde algo pela ficha, em “Levar para a guilda”, escolhendo o baú do quarto.");
+  const trancado = E.visor && !meu;
+  $("bauQuarto").innerHTML = trancado
+    ? `<p class="vazio">🔒 O baú fica trancado no modo mestre de rodinhas: só o dono e o Mestre veem o que tem dentro.</p>`
+    : caixotes(E.bau.filter(i => i.dono_tipo === m.tipo && i.dono_id === m.id), "O baú está vazio. Guarde algo pela ficha, em “Levar para a guilda”, escolhendo o baú do quarto.");
   const s = estadoMembro(m);
   const situacao = s.tipo === "base" ? "Está em casa." : s.tipo === "missao" ? `Em missão: ${s.missao.titulo}.` : `${STATUS[s.tipo][0].toUpperCase()}${STATUS[s.tipo].slice(1)}${s.nota ? `: ${s.nota}` : ""}.`;
   $("bolsaQuarto").innerHTML = `<h3>A bolsa de ${esc(m.nome || m.id)}</h3>
     <p class="mudo" style="margin:4px 0 0">${esc(situacao)}</p>
-    <div class="moedas-linha" id="bolsaMoedas">${m.tipo === "jogador" ? "Abrindo a bolsa…" : "A bolsa do NPC fica na ficha dele."}</div>
+    <div class="moedas-linha" id="bolsaMoedas">${trancado ? "A bolsa fica com o dono." : m.tipo === "jogador" ? "Abrindo a bolsa…" : "A bolsa do NPC fica na ficha dele."}</div>
     ${m.tipo === "jogador" ? `<p style="margin:12px 0 0"><button class="btn peq" type="button" data-ir="cofre">Ir ao cofre</button></p>` : ""}`;
-  if (m.tipo === "jogador") lerBolsa(m.id).then(b => { const el = $("bolsaMoedas"); if (el && b) el.innerHTML = bolsaHtml(b); });
+  if (m.tipo === "jogador" && !trancado) lerBolsa(m.id).then(b => { const el = $("bolsaMoedas"); if (el && b) el.innerHTML = bolsaHtml(b); });
 }
 async function lerBolsa(id) {
   const { data } = await sb.from("fichas").select("dinheiro_t,dinheiro_pl,dinheiro_po,dinheiro_pp,dinheiro_pc").eq("id", id).maybeSingle();
