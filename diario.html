@@ -100,6 +100,9 @@ mark{background:#e2b56f88;color:inherit;border-radius:2px}
 .chip::before{content:"○ ";opacity:.6}
 .chip.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .chip.on::before{content:"✓ ";opacity:1}
+.chip.sug{box-shadow:0 0 0 2px #c9974f99}
+.chip.sug.on::before{content:"✦ "}
+.dica-sug{display:block;margin-top:6px;color:#8a5a12;font-style:italic}
 .fora{flex-basis:100%;color:var(--tinta2);font-size:13px}
 .linha{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .livro .b{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
@@ -413,14 +416,29 @@ function editorEmAberto(itens){
 /* painel do mestre: título, resumo, publicar e quem lê a sessão e cada cena */
 
 // seletor de contas: um botão por conta (usuário + personagens), clique liga/desliga
-function seletorContas(escolhidos){
+// nome sem acento, apóstrofo nem espaço: "Rek'No Çöl" -> "reknocol"
+const chaveNome=n=>semAcento(n).replace(/[^a-z0-9]/g,"");
+// a conta "bate" com alguém da call se o usuário ou um personagem dela tem esse nome
+function contaDe(c,nome){
+  const k=chaveNome(nome);
+  if(k.length<3||k==="mestre")return false;
+  return chaveNome(c.usuario)===k||c.personagens.some(p=>{
+    const kp=chaveNome(p);
+    return kp===k||kp.startsWith(k)||semAcento(p).split(/[\s,]+/).some(parte=>chaveNome(parte)===k);
+  });
+}
+// sugeridos = nomes de quem estava na call: essas contas começam marcadas (até o mestre salvar)
+function seletorContas(escolhidos,sugeridos=[]){
   const marcados=new Set((escolhidos||[]).map(e=>e.toLowerCase()));
+  const sugeridas=new Set((dados.contas||[]).filter(c=>sugeridos.some(n=>contaDe(c,n))).map(c=>c.email));
+  sugeridas.forEach(e=>marcados.add(e));
   const contas=dados.contas||[];
   const conhecidos=new Set(contas.map(c=>c.email));
   const desconhecidos=[...marcados].filter(e=>!conhecidos.has(e)); // nunca some ao salvar
   const box=el("div",{className:"chips"});
   const botoes=contas.map(c=>{
-    const b=el("button",{type:"button",className:"chip"+(marcados.has(c.email)?" on":""),title:c.email},
+    const b=el("button",{type:"button",className:"chip"+(marcados.has(c.email)?" on":"")+(sugeridas.has(c.email)?" sug":""),
+      title:c.email+(sugeridas.has(c.email)?" · marcado pelo nome de quem estava na call":"")},
       el("span",{textContent:c.personagens.length?c.personagens.join(", "):c.usuario}),
       c.personagens.length?el("small",{textContent:c.usuario}):null);
     b.onclick=()=>b.classList.toggle("on");
@@ -434,6 +452,7 @@ function seletorContas(escolhidos){
   if(desconhecidos.length)box.append(el("small",{className:"fora",textContent:"Também: "+desconhecidos.join(", ")}));
   if(!contas.length)box.append(el("small",{className:"fora",textContent:"Não consegui listar as contas do site."}));
   const wrap=el("div",{},rapidos,box);
+  if(sugeridas.size)wrap.append(el("small",{className:"dica-sug",textContent:"✦ Marcado pelo nome de quem estava na call. Confira e salve."}));
   wrap.valor=()=>[...botoes.filter(b=>b.classList.contains("on")).map(b=>b.email),...desconhecidos];
   return wrap;
 }
@@ -463,7 +482,7 @@ function painelMestre(s){
   const cenasEd=s.cenas.map(c=>{
     const t=el("input",{type:"text",value:c.titulo||"",maxLength:120});
     const rc=el("textarea",{value:c.resumo||"",placeholder:"O que aconteceu na cena (só quem pode ler a cena vê)"});
-    const leitores=seletorContas(c.leitores);
+    const leitores=seletorContas(c.leitores,c.revisada?[]:c.participantes.map(p=>p.name));
     const box=el("div",{className:"cenaed"},
       el("b",{textContent:`Cena privada ${c.n}`}),
       el("div",{className:"quem",textContent:`#${c.canal} · ${hms(c.inicio)}–${hms(c.fim)} · estavam na call: ${c.participantes.map(p=>p.name).join(", ")||"?"}`}),
