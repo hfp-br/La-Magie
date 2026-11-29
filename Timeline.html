@@ -1889,9 +1889,13 @@ function drawCalendar(){
 }
 
 /* início */
+// Timeline.html?tl=<slug>&evento=<id> abre já no evento (links do Mapa)
 (async()=>{
+  const qs=new URLSearchParams(location.search);
   try{
-    await refreshAccess("publica");
+    await refreshAccess(qs.get("tl")||"publica");
+    const alvo=qs.get("evento")&&ev.find(e=>e.id===qs.get("evento"));
+    if(alvo){centerOn(alvo.t);openCalendarEvent(alvo)}
   }catch(error){
     console.error(error);
     setSync("Falha ao conectar","err");

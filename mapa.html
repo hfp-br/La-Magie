@@ -85,6 +85,23 @@ aside.closed{margin-left:-280px}
 .pop p{margin:8px 0 0;font-size:13px;line-height:1.5;white-space:pre-wrap;color:var(--mut)}
 .pop .row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .pop .b{padding:5px 10px;font-size:12px}
+.pop .tl{margin-top:10px;border-top:1px solid rgba(201,162,74,.25);padding-top:8px}
+.pop .tl h4{margin:0 0 4px;font:600 11px Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#a99a86}
+.pop .tl ul{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto}
+.pop .tl li{margin:0 0 6px;font-size:12.5px;line-height:1.35}
+.pop .tl a{color:var(--gold);text-decoration:none}
+.pop .tl a:hover{text-decoration:underline}
+.pop .tl small{display:block;color:#a99a86;font-size:11px}
+.pop .tl .vazio{font-size:12px;color:#a99a86;font-style:italic}
+.pop .wl{color:var(--gold);text-decoration:none;border-bottom:1px dotted currentColor;cursor:pointer}
+.pop a.wl:hover{border-bottom-style:solid}
+.pop .wl.carregando{color:inherit;border:0}
+.pop .wl.quebrado{color:#a99a86;border-bottom:1px dashed #a99a86;cursor:help}
+.ac{position:relative;z-index:5;margin-top:-4px;background:#151311;border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto}
+.ac-item{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 10px;cursor:pointer}
+.ac-item small{display:block;font-size:11px;color:#a99a86}
+.ac-item.on,.ac-item:hover{background:rgba(201,162,74,.15)}
+.dica{margin:-2px 0 8px;font-size:11.5px;color:#a99a86}
 .leaflet-container a.leaflet-popup-close-button{color:var(--mut)}
 .leaflet-bar a{background:#221d19;color:var(--txt);border-color:#85694b55}
 .leaflet-bar a:hover{background:#382b20}
@@ -206,6 +223,7 @@ body > header{animation:encFadeDown .45s var(--enc-ease) backwards}
     <label>Abre o mapa<select id="pLink" class="f"></select></label>
   </div>
   <label>Descrição<textarea id="pDesc" class="f"></textarea></label>
+  <p class="dica">Escreva <b>[[</b> para ligar a um evento da Timeline, NPC, mapa ou outro marcador. <b>[[Nome|texto]]</b> muda o texto mostrado.</p>
   <label class="check"><input id="pSecreto" type="checkbox"> <span id="pSecretoTxt">Secreto (só o mestre e quem criou veem)</span></label>
   <div class="err" id="pinError"></div>
   <div class="dlg-row">
@@ -334,6 +352,7 @@ async function api(action,dados={}){
 }
 
 async function carregarDados(){
+  eventosCache=null;npcsCache=null; // a conta pode ter mudado: outras timelines e NPCs visíveis
   try{
     const res=await fetch(FN_URL,{headers:await cabecalhos(),cache:"no-store"});
     const body=await res.json();
@@ -548,12 +567,161 @@ function iconeDe(p){
   });
 }
 
-function popupDe(p){
+/* ligações estilo Obsidian: na descrição, [[Nome]] ou [[Nome|texto mostrado]] liga a um marcador,
+   mapa, evento da Timeline ou NPC. Só o que está entre [[ ]] vira ligação. Para desempatar nomes
+   iguais: [[local:…]], [[mapa:…]], [[evento:…]], [[npc:…]].
+   Eventos: as timelines que a conta vê. NPCs: os do mestre, quando ele está logado no
+   gerenciador de NPCs neste navegador (outro projeto do Supabase, mesma origem). */
+const MESES_DE=["Caravana","Pomo","Keenvia","Sirravia","Vigília","Prussvia","Ceifa","Contenda","Clausura","Pharstyth","Véu","Pyra"];
+const dataDE=t=>{const y=Math.floor(t/360),r=t-y*360;return`${r%30+1} de ${MESES_DE[Math.floor(r/30)]} de ${y} DE`};
+const semAcento=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLocaleLowerCase("pt-BR").trim();
+const LINK_RE=/\[\[([^\[\]|\n]+?)(?:\|([^\[\]\n]+?))?\]\]/g;
+const TIPOS_LINK={local:"📍 marcador",mapa:"🗺️ mapa",evento:"📜 evento",npc:"👤 NPC"};
+const ROTULO_TL={publica:"",mestre:" · timeline do mestre 🔒",h:" · timeline de H"};
+const sbNpc=supabase.createClient("https://deugjkzscsbmpahlrlpr.supabase.co","sb_publishable_WZiiRJhBAqPU_Ea3aEgamg_17v0qKXS");
+
+let eventosCache=null,npcsCache=null;
+function eventosTimeline(){
+  eventosCache??=(async()=>{
+    const [{data:tls,error:e1},{data:evs,error:e2}]=await Promise.all([
+      sb.from("timelines").select("id,slug"),
+      sb.from("timeline_eventos").select("id,timeline_id,nome,descricao,tempo")
+    ]);
+    if(e1||e2)throw e1||e2;
+    const slug=Object.fromEntries((tls||[]).map(t=>[t.id,t.slug]));
+    return(evs||[]).filter(e=>slug[e.timeline_id]).map(e=>({...e,slug:slug[e.timeline_id]}))
+      .sort((a,b)=>b.tempo-a.tempo);
+  })().catch(e=>{console.error(e);eventosCache=null;return[]});
+  return eventosCache;
+}
+function npcsDoMestre(){
+  npcsCache??=sbNpc.from("npcs").select("id,nome").order("nome")
+    .then(({data,error})=>{if(error)throw error;return data||[]})
+    .catch(e=>{console.warn("NPCs indisponíveis:",e.message);return[]});
+  return npcsCache;
+}
+
+// tudo que pode ser alvo de [[ ]], na ordem de preferência quando o nome se repete
+async function alvosDeLink(){
+  const [evs,npcs]=await Promise.all([eventosTimeline(),npcsDoMestre()]);
+  return[
+    ...todosMarcadores.map(p=>({tipo:"local",nome:p.nome,sub:porId(p.mapa_id)?.nome||"",abrir:()=>irParaMarcador(p)})),
+    ...mapas.map(m=>({tipo:"mapa",nome:m.nome,sub:TIPOS[m.tipo]||"",abrir:()=>{map.closePopup();abrirMapa(m.id)}})),
+    ...evs.map(e=>({tipo:"evento",nome:e.nome||"Evento",sub:dataDE(Number(e.tempo))+(ROTULO_TL[e.slug]??""),
+      href:`Timeline.html?tl=${encodeURIComponent(e.slug)}&evento=${encodeURIComponent(e.id)}`})),
+    ...npcs.map(n=>({tipo:"npc",nome:n.nome||"NPC",sub:"",href:`npcsync.html?id=${encodeURIComponent(n.id)}`}))
+  ];
+}
+function separarAlvo(bruto){
+  const m=/^(local|mapa|evento|npc):\s*(.+)$/i.exec(bruto.trim());
+  return m?{tipo:m[1].toLowerCase(),nome:m[2]}:{tipo:null,nome:bruto};
+}
+function resolver(alvos,bruto){
+  const {tipo,nome}=separarAlvo(bruto),k=semAcento(nome);
+  return alvos.find(a=>(!tipo||a.tipo===tipo)&&semAcento(a.nome)===k)||null;
+}
+
+async function irParaMarcador(p){
+  map.closePopup();
+  if(atual?.id!==p.mapa_id)await abrirMapa(p.mapa_id);
+  const ll=paraLatLng(p.x,p.y);
+  map.setView(ll,Math.max(map.getZoom(),map.getMinZoom()+1));
+  camadasMarcador.get(p.id)?.openPopup();
+}
+
+// texto com [[ ]] -> nós; as ligações viram links depois que os alvos carregam
+function textoComLinks(texto,mk){
+  const p=el("p");
+  let i=0;
+  const pendentes=[];
+  for(const m of texto.matchAll(LINK_RE)){
+    p.append(texto.slice(i,m.index));
+    const span=el("span",{className:"wl carregando",textContent:(m[2]||separarAlvo(m[1]).nome).trim()});
+    pendentes.push([span,m[1]]);
+    p.append(span);
+    i=m.index+m[0].length;
+  }
+  p.append(texto.slice(i));
+  if(pendentes.length)alvosDeLink().then(alvos=>{
+    for(const [span,bruto] of pendentes){
+      const a=resolver(alvos,bruto);
+      if(!a){span.className="wl quebrado";span.title="Não encontrado (ou sem acesso): "+bruto;continue}
+      const link=el("a",{className:"wl",textContent:span.textContent,title:`${TIPOS_LINK[a.tipo]}: ${a.nome}${a.sub?" · "+a.sub:""}`,
+        href:a.href||"#"});
+      if(a.href){link.target="_blank";link.rel="noopener"}
+      else link.onclick=ev=>{ev.preventDefault();a.abrir()};
+      span.replaceWith(link);
+    }
+    mk?.getPopup()?.update();
+  });
+  return p;
+}
+
+// eventos da Timeline que ligam a este marcador com [[Nome]] (backlinks)
+async function citacoesNaTimeline(box,p,mk){
+  const k=semAcento(p.nome);
+  const evs=(await eventosTimeline()).filter(e=>[...String(e.descricao||"").matchAll(LINK_RE)].some(m=>{
+    const a=separarAlvo(m[1]);return(!a.tipo||a.tipo==="local")&&semAcento(a.nome)===k}));
+  if(!evs.length)return;
+  const ul=el("ul");
+  evs.forEach(e=>ul.append(el("li",{},
+    el("a",{href:`Timeline.html?tl=${encodeURIComponent(e.slug)}&evento=${encodeURIComponent(e.id)}`,target:"_blank",rel:"noopener",textContent:e.nome||"Evento"}),
+    el("small",{textContent:dataDE(Number(e.tempo))+(ROTULO_TL[e.slug]??"")}))));
+  box.append(el("div",{className:"tl"},el("h4",{textContent:"Citado na Timeline"}),ul));
+  mk?.getPopup()?.update();
+}
+
+// sugestões ao digitar [[ numa descrição
+function autocompletarLinks(ta){
+  const lista=el("div",{className:"ac",hidden:true,role:"listbox"});
+  ta.after(lista);
+  let itens=[],sel=0,inicio=-1;
+  const fechar=()=>{lista.hidden=true;itens=[];inicio=-1};
+  const escolher=a=>{
+    const repetido=itens.concat().some(b=>b!==a&&b.tipo!==a.tipo&&semAcento(b.nome)===semAcento(a.nome));
+    const alvo=(repetido?a.tipo+":":"")+a.nome+"]]";
+    const fim=ta.selectionStart;
+    const resto=ta.value.slice(fim).replace(/^[^\]\n]*\]\]/,"");
+    ta.value=ta.value.slice(0,inicio)+alvo+resto;
+    const pos=inicio+alvo.length;
+    ta.setSelectionRange(pos,pos);
+    fechar();ta.focus();
+  };
+  const desenhar=()=>{
+    lista.replaceChildren(...itens.map((a,i)=>{
+      const b=el("button",{type:"button",className:"ac-item"+(i===sel?" on":"")},
+        el("span",{textContent:a.nome}),el("small",{textContent:TIPOS_LINK[a.tipo]+(a.sub?" · "+a.sub:"")}));
+      b.onmousedown=ev=>{ev.preventDefault();escolher(a)};
+      return b;
+    }));
+    lista.hidden=!itens.length;
+  };
+  ta.addEventListener("input",async()=>{
+    const antes=ta.value.slice(0,ta.selectionStart);
+    const m=/\[\[([^\[\]|\n]*)$/.exec(antes);
+    if(!m){fechar();return}
+    inicio=antes.length-m[1].length;
+    const q=semAcento(separarAlvo(m[1]).nome),tipo=separarAlvo(m[1]).tipo;
+    const alvos=await alvosDeLink();
+    itens=alvos.filter(a=>(!tipo||a.tipo===tipo)&&semAcento(a.nome).includes(q))
+      .sort((a,b)=>semAcento(b.nome).startsWith(q)-semAcento(a.nome).startsWith(q)).slice(0,8);
+    sel=0;desenhar();
+  });
+  ta.addEventListener("keydown",ev=>{
+    if(lista.hidden)return;
+    if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();sel=(sel+(ev.key==="ArrowDown"?1:itens.length-1))%itens.length;desenhar()}
+    else if(ev.key==="Enter"||ev.key==="Tab"){ev.preventDefault();escolher(itens[sel])}
+    else if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();fechar()}
+  });
+  ta.addEventListener("blur",()=>setTimeout(fechar,150));
+}
+
+function popupDe(p,mk){
   const c=CAT[p.categoria]||CAT.local;
   const box=el("div",{className:"pop"},
     el("div",{className:"cat",textContent:c.nome+(p.secreto?" • secreto 🔒":"")}),
     el("h3",{textContent:p.nome}));
-  if(p.descricao)box.append(el("p",{textContent:p.descricao}));
+  if(p.descricao)box.append(textoComLinks(p.descricao,mk));
   const row=el("div",{className:"row"});
   const destino=p.link_mapa_id&&porId(p.link_mapa_id);
   if(destino){
@@ -567,15 +735,19 @@ function popupDe(p){
     row.append(e);
   }
   if(row.childNodes.length)box.append(row);
+  citacoesNaTimeline(box,p,mk);
   return box;
 }
 
+const camadasMarcador=new Map(); // id do marcador -> L.marker, para abrir pelo [[ ]]
 function renderMarcadores(){
   markerLayer.clearLayers();
+  camadasMarcador.clear();
   if(!atual?.largura)return;
   marcadores.filter(p=>!hiddenCats.has(p.categoria)).forEach(p=>{
     const mk=L.marker(paraLatLng(p.x,p.y),{icon:iconeDe(p),draggable:editMode&&canEdit(),title:p.nome,keyboard:true});
-    mk.bindPopup(()=>popupDe(p));
+    mk.bindPopup(()=>popupDe(p,mk));
+    camadasMarcador.set(p.id,mk);
     mk.on("dragend",async()=>{
       const pos=deLatLng(mk.getLatLng());
       toast("Movendo…","busy");
@@ -921,6 +1093,7 @@ $('#mapSave').onclick=salvarMapa;
 $('#mapDelete').onclick=apagarMapa;
 $('#pinCancel').onclick=()=>$('#pinDlg').close();
 $('#pinSave').onclick=salvarPin;
+autocompletarLinks($('#pDesc'));
 $('#pinDelete').onclick=apagarPin;
 $('#pNome').addEventListener("keydown",e=>{if(e.key==="Enter")salvarPin()});
 
