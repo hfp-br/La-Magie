@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Diário de Sessões · La Magie</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;600&display=swap');
+:root{
+  --noite:#16110d;--nogueira:#2a1f17;--nogueira2:#3a2a1d;--linha:#8a6a45;--ouro:#e2b56f;--ouro2:#c9974f;
+  --papel:#efe2c6;--papel2:#e4d3b0;--tinta:#2b2018;--tinta2:#6a5541;--selo:#8c2f22;
+  --fell:'IM Fell English',Georgia,serif;--texto:'Alegreya',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at top,#33251a 0%,var(--noite) 70%);color:var(--papel);font:17px/1.55 var(--texto);display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid #8a6a4560;background:#120d0acc}
+header h1{margin:0;font:600 22px Cinzel,Georgia,serif;letter-spacing:.06em;color:var(--ouro)}
+header .sub{font:italic 14px var(--fell);color:#c9b48f}
+header .esp{flex:1}
+#conta{font-size:14px;color:#c9b48f}
+.b{background:linear-gradient(180deg,#5a3d20,#3b2714);border:1px solid #b8863b;color:#f6e7c4;border-radius:8px;padding:6px 14px;cursor:pointer;font:600 14px var(--texto)}
+.b:hover{filter:brightness(1.12)}
+.b.leve{background:transparent;border-color:#8a6a4580}
+.b:disabled{opacity:.5;cursor:default}
+main{flex:1;display:flex;min-height:0}
+nav{width:290px;flex:none;border-right:1px solid #8a6a4550;overflow:auto;padding:14px 12px 70px}
+nav h2{font:600 12px Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#a88b62;margin:4px 8px 10px}
+.sessao{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 11px;margin-bottom:4px;cursor:pointer}
+.sessao:hover{background:#ffffff0a}
+.sessao.on{background:#e2b56f1a;border-color:#e2b56f55}
+.sessao b{display:block;font-weight:500;color:var(--papel)}
+.sessao small{display:block;font:italic 13.5px var(--fell);color:#bda67f}
+.tag{display:inline-block;font:600 10.5px var(--texto);letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.tag.rasc{background:#8c2f2233;color:#f0a593;border:1px solid #8c2f2277}
+#leitura{flex:1;overflow:auto;padding:26px 22px 90px}
+.livro{max-width:860px;margin:0 auto;background:linear-gradient(180deg,var(--papel),var(--papel2));color:var(--tinta);border-radius:6px;
+  box-shadow:0 18px 50px #0009,inset 0 0 80px #b48a5233;padding:34px 44px 40px;position:relative}
+.livro h2{margin:0;font:400 34px/1.15 var(--fell);color:#3d2a1a}
+.livro .quando{font:italic 15px var(--fell);color:var(--tinta2);margin-top:4px}
+.vazio{max-width:520px;margin:70px auto;text-align:center;font:italic 19px var(--fell);color:#c9b48f}
+.resumo{margin:18px 0 6px;padding:14px 18px;border-left:3px solid var(--ouro2);background:#fff6;white-space:pre-wrap;border-radius:0 6px 6px 0}
+.abas{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 12px;border-bottom:1px solid #6a554155;padding-bottom:10px}
+.aba{background:#fff5;border:1px solid #6a554155;border-radius:99px;padding:4px 13px;cursor:pointer;font-size:15px;color:var(--tinta)}
+.aba.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.aba.cena{border-style:dashed}
+.ferramentas{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.ferramentas input{flex:1;background:#fff8;border:1px solid #6a554166;border-radius:8px;padding:6px 10px;color:var(--tinta)}
+.ferramentas small{color:var(--tinta2);white-space:nowrap}
+.fala{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:5px 0}
+.fala time{font:13px/1.9 ui-monospace,monospace;color:#8a7458}
+.fala b{font-weight:700}
+.evento{margin:10px 0 10px 72px;font:italic 15px var(--fell);color:var(--tinta2)}
+.selada{margin:14px 0 14px 72px;padding:10px 14px;border:1px dashed #8c2f2288;border-radius:8px;background:#8c2f220d;font:italic 15.5px var(--fell);color:#6d2a1f}
+.abre{margin:16px 0 8px 72px;padding:8px 14px;border-left:3px solid var(--selo);font:italic 16px var(--fell);color:#5b2219;background:#8c2f2210}
+.fecha{margin:8px 0 16px 72px;font:italic 14px var(--fell);color:#7a4a3a}
+mark{background:#e2b56f88;color:inherit;border-radius:2px}
+.edicao{margin-top:26px;border-top:1px solid #6a554155;padding-top:14px}
+.edicao summary{cursor:pointer;font:600 14px Cinzel,Georgia,serif;letter-spacing:.08em;color:#5b4026}
+.edicao label{display:block;margin:12px 0 4px;font-weight:500}
+.edicao input[type=text],.edicao textarea{width:100%;background:#fff9;border:1px solid #6a554166;border-radius:8px;padding:7px 10px;color:var(--tinta)}
+.edicao textarea{min-height:120px;resize:vertical}
+.cenaed{border:1px solid #6a554144;border-radius:10px;padding:10px 14px;margin:12px 0;background:#fff4}
+.cenaed .quem{font-size:14px;color:var(--tinta2)}
+.leitores{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.leitores label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400}
+.linha{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.livro .b{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.erro{color:#a3301f;font-size:14px}
+dialog{background:var(--nogueira);color:var(--papel);border:1px solid var(--linha);border-radius:12px;padding:22px;width:min(360px,92vw)}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 12px;font:600 18px Cinzel,Georgia,serif;color:var(--ouro)}
+dialog input{width:100%;margin:4px 0 10px;background:#120d0a;border:1px solid var(--linha);border-radius:8px;padding:8px 10px}
+@media (max-width:760px){main{flex-direction:column}nav{width:auto;max-height:34vh;border-right:0;border-bottom:1px solid #8a6a4550}.livro{padding:24px 18px}.fala{grid-template-columns:1fr}.fala time{line-height:1}.evento,.selada,.abre,.fecha{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Diário de Sessões</h1><div class="sub">o que se disse à mesa, e o que se disse a portas fechadas</div></div>
+  <div class="esp"></div>
+  <span id="conta"></span>
+  <button class="b" id="entrar" type="button">Entrar</button>
+  <button class="b leve" id="sair" type="button" hidden>Sair</button>
+</header>
+<main>
+  <nav><h2>Sessões</h2><div id="lista"></div></nav>
+  <section id="leitura"><div class="vazio" id="aviso">Carregando…</div></section>
+</main>
+
+<dialog id="loginDlg">
+  <h3>Entrar</h3>
+  <label>Usuário<input id="loginUser" autocomplete="username"></label>
+  <label>Senha<input id="loginSenha" type="password" autocomplete="current-password"></label>
+  <div class="erro" id="loginErro"></div>
+  <div class="linha"><button class="b leve" id="loginCancelar" type="button">Cancelar</button><button class="b" id="loginOk" type="button">Entrar</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// Página escondida: fora do Portal, só pelo link. Os textos ficam no repositório privado
+// La-Magie-segredos e passam pela Edge Function "diario", que confere quem pode ler cada parte.
+const SUPABASE_URL="https://drkcfrhjgkztdtneuofr.supabase.co";
+const SUPABASE_KEY="sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY";
+const FN=`${SUPABASE_URL}/functions/v1/diario`;
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);kids.flat().forEach(k=>k!=null&&e.append(k));return e}
+
+let dados=null,atual=null,aba=null,textoAtual="";
+
+async function cabecalhos(){
+  const {data:{session}}=await sb.auth.getSession();
+  const h={apikey:SUPABASE_KEY};
+  if(session)h.Authorization=`Bearer ${session.access_token}`;
+  return h;
+}
+
+const dataReal=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})};
+const hms=s=>{s=Math.floor(s);return[s/3600,s%3600/60,s%60].map(n=>String(Math.floor(n)).padStart(2,"0")).join(":")};
+
+async function carregar(){
+  const {data:{session}}=await sb.auth.getSession();
+  $('#entrar').hidden=!!session;$('#sair').hidden=!session;
+  $('#conta').textContent=session?session.user.email.replace(/@.*/,""):"";
+  if(!session){dados=null;$('#lista').replaceChildren();aviso("Entre com a sua conta para ler o Diário.");return}
+  try{
+    const res=await fetch(FN,{headers:await cabecalhos(),cache:"no-store"});
+    const body=await res.json();
+    if(!res.ok)throw new Error(body.error||res.status);
+    dados=body;
+  }catch(e){console.error(e);aviso("Não foi possível abrir o Diário: "+e.message);return}
+  desenharLista();
+  const pedido=new URLSearchParams(location.hash.slice(1)).get("sessao");
+  const s=dados.sessoes.find(x=>x.id===(atual?.id||pedido))||dados.sessoes[0];
+  if(s)abrir(s.id);else aviso("Nenhuma sessão no Diário ainda.");
+}
+
+function aviso(t){$('#leitura').replaceChildren(el("div",{className:"vazio",textContent:t}))}
+
+function desenharLista(){
+  $('#lista').replaceChildren(...dados.sessoes.map(s=>{
+    const legiveis=s.cenas.filter(c=>!c.bloqueada).length;
+    const b=el("button",{type:"button",className:"sessao"+(atual?.id===s.id?" on":"")},
+      el("b",{},s.titulo,s.publicada?null:el("span",{className:"tag rasc",textContent:"rascunho"})),
+      el("small",{textContent:dataReal(s.data)+(s.cenas.length?` · ${s.cenas.length} cena(s) privada(s)${legiveis&&legiveis<s.cenas.length?`, ${legiveis} sua(s)`:""}`:"")}));
+    b.onclick=()=>abrir(s.id);
+    return b;
+  }));
+}
+
+function abrir(id){
+  atual=dados.sessoes.find(s=>s.id===id);
+  history.replaceState(null,"","#sessao="+encodeURIComponent(id));
+  desenharLista();
+  aba="publico";
+  desenharSessao();
+}
+
+function desenharSessao(){
+  const s=atual;
+  const livro=el("article",{className:"livro"},
+    el("h2",{textContent:s.titulo}),
+    el("div",{className:"quando",textContent:dataReal(s.data)+(s.publicada?"":" · rascunho: só o mestre vê")}));
+  if(s.resumo)livro.append(el("div",{className:"resumo",textContent:s.resumo}));
+  const abas=el("div",{className:"abas"});
+  const opcoes=[["publico","A sessão",s.publico]];
+  s.cenas.filter(c=>!c.bloqueada).forEach(c=>opcoes.push(["cena"+c.n,`🔓 ${c.titulo||"Cena privada "+c.n}`,c.arquivo]));
+  if(dados.eu.admin&&s.mestre)opcoes.push(["mestre","📜 Tudo (versão do mestre)",s.mestre]);
+  opcoes.forEach(([id,nome])=>{
+    const b=el("button",{type:"button",className:"aba"+(id===aba?" on":"")+(id.startsWith("cena")?" cena":""),textContent:nome});
+    b.onclick=()=>{aba=id;desenharSessao()};
+    abas.append(b);
+  });
+  livro.append(abas);
+  const busca=el("input",{type:"search",placeholder:"Procurar no texto (nome, lugar, palavra…)"});
+  const conta=el("small");
+  livro.append(el("div",{className:"ferramentas"},busca,conta));
+  const corpo=el("div",{textContent:"Abrindo…"});
+  livro.append(corpo);
+  if(dados.eu.admin)livro.append(painelMestre(s));
+  $('#leitura').replaceChildren(livro);
+  $('#leitura').scrollTop=0;
+
+  const arquivo=opcoes.find(o=>o[0]===aba)[2];
+  lerArquivo(s.id,arquivo).then(t=>{
+    textoAtual=t;
+    const pintar=()=>{const n=renderTranscript(corpo,t,busca.value.trim(),s);conta.textContent=busca.value.trim()?`${n} trecho(s)`:""};
+    busca.oninput=pintar;pintar();
+  }).catch(e=>{corpo.textContent="Não foi possível abrir: "+e.message});
+}
+
+async function lerArquivo(id,arquivo){
+  const res=await fetch(`${FN}?sessao=${encodeURIComponent(id)}&arquivo=${encodeURIComponent(arquivo)}`,{headers:await cabecalhos(),cache:"no-store"});
+  if(!res.ok){const b=await res.json().catch(()=>({}));throw new Error(b.error||res.status)}
+  return res.text();
+}
+
+// cores estáveis por pessoa
+const CORES=["#7a2e1f","#25536b","#4f6b25","#6b2f63","#8a5a12","#2f5f55","#5a3a8a","#7a4a2a"];
+const corDe=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return CORES[h%CORES.length]};
+const semAcento=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+function realcar(texto,q){
+  if(!q)return[texto];
+  const alvo=semAcento(texto),k=semAcento(q),out=[];let i=0,j;
+  while((j=alvo.indexOf(k,i))>=0){out.push(texto.slice(i,j),el("mark",{textContent:texto.slice(j,j+k.length)}));i=j+k.length}
+  out.push(texto.slice(i));return out;
+}
+
+// transcript.md: "**[hh:mm:ss] Nome:** fala" e "*[hh:mm:ss] evento*"
+function renderTranscript(box,md,q,s){
+  const nodes=[];let achados=0;
+  for(const linha of md.split("\n")){
+    let m;
+    if((m=/^\*\*\[(\d\d:\d\d:\d\d)\] (.+?):\*\* (.*)$/.exec(linha))){
+      if(q&&!semAcento(m[2]+" "+m[3]).includes(semAcento(q)))continue;
+      achados++;
+      nodes.push(el("div",{className:"fala"},el("time",{textContent:m[1]}),
+        el("div",{},el("b",{textContent:m[2]+": ",style:`color:${corDe(m[2])}`}),...realcar(m[3],q))));
+    }else if((m=/^\*\[(\d\d:\d\d:\d\d)\] (.*)\*$/.exec(linha))){
+      if(q)continue;
+      const t=m[2];
+      if(t.startsWith("🔒"))nodes.push(el("div",{className:"selada",textContent:`[${m[1]}] ${t.replace(/: não incluída nesta versão$/,"")} · conversa a portas fechadas`}));
+      else if(t.startsWith("🔓")){
+        const n=Number((/Cena privada (\d+)/.exec(t)||[])[1]);
+        const c=s.cenas.find(x=>x.n===n);
+        nodes.push(el("div",{className:"abre",textContent:`[${m[1]}] ${c?.titulo?`Cena privada ${n}: ${c.titulo}`:t.replace(/^🔓 /,"")}${c?.participantes?.length?" · "+c.participantes.map(p=>p.name).join(", "):""}`}));
+      }
+      else if(t.startsWith("Fim da cena"))nodes.push(el("div",{className:"fecha",textContent:`[${m[1]}] ${t}`}));
+      else nodes.push(el("div",{className:"evento",textContent:`[${m[1]}] ${t}`}));
+    }
+  }
+  box.replaceChildren(...(nodes.length?nodes:[el("p",{className:"evento",textContent:q?"Nada encontrado.":"Nada foi dito aqui."})]));
+  return achados;
+}
+
+/* painel do mestre: título, resumo, publicar e quem lê cada cena */
+function painelMestre(s){
+  const det=el("details",{className:"edicao",open:!s.publicada},el("summary",{textContent:"Editar e publicar (só o mestre vê)"}));
+  const titulo=el("input",{type:"text",value:s.titulo,maxLength:160});
+  const resumo=el("textarea",{value:s.resumo||"",placeholder:"Um resumo da sessão para quem não estava (opcional)"});
+  const pub=el("input",{type:"checkbox",checked:s.publicada});
+  det.append(el("label",{},"Título",titulo),el("label",{},"Resumo",resumo));
+  const cenasEd=s.cenas.map(c=>{
+    const t=el("input",{type:"text",value:c.titulo||"",maxLength:120});
+    const marcados=new Set((c.leitores||[]).map(e=>e.toLowerCase()));
+    const caixas=(dados.contas||[]).filter(j=>j.emails?.length).map(j=>{
+      const cb=el("input",{type:"checkbox",checked:j.emails.some(e=>marcados.has(e.toLowerCase()))});
+      cb.dataset.emails=JSON.stringify(j.emails);
+      return el("label",{},cb,j.nome);
+    });
+    const conhecidos=new Set((dados.contas||[]).flatMap(j=>(j.emails||[]).map(e=>e.toLowerCase())));
+    const extra=el("input",{type:"text",placeholder:"outros e-mails, separados por vírgula",
+      value:[...marcados].filter(e=>!conhecidos.has(e)).join(", ")});
+    const box=el("div",{className:"cenaed"},
+      el("b",{textContent:`Cena privada ${c.n}`}),
+      el("div",{className:"quem",textContent:`#${c.canal} · ${hms(c.inicio)}–${hms(c.fim)} · participantes: ${c.participantes.map(p=>p.name).join(", ")||"?"}`}),
+      el("label",{},"Título",t),
+      el("label",{},"Quem pode ler"),el("div",{className:"leitores"},caixas),extra);
+    box.coletar=()=>({n:c.n,titulo:t.value,leitores:[
+      ...caixas.flatMap(l=>{const cb=l.querySelector("input");return cb.checked?JSON.parse(cb.dataset.emails):[]}),
+      ...extra.value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)]});
+    return box;
+  });
+  det.append(...cenasEd);
+  const msg=el("span",{className:"erro"});
+  const salvar=el("button",{type:"button",className:"b",textContent:"Salvar"});
+  salvar.onclick=async()=>{
+    salvar.disabled=true;msg.textContent="Salvando…";
+    try{
+      const res=await fetch(FN,{method:"POST",headers:{...await cabecalhos(),"Content-Type":"application/json"},
+        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,resumo:resumo.value,publicada:pub.checked,cenas:cenasEd.map(b=>b.coletar())}})});
+      const body=await res.json();
+      if(!res.ok)throw new Error(body.error||res.status);
+      Object.assign(s,body.sessao);
+      msg.textContent="";
+      desenharLista();desenharSessao();
+    }catch(e){msg.textContent="Não salvou: "+e.message;salvar.disabled=false}
+  };
+  det.append(el("div",{className:"linha"},el("label",{style:"margin:0;display:flex;gap:6px;align-items:center"},pub,"Publicada (as contas veem a sessão e as cenas liberadas para elas)"),salvar,msg));
+  return det;
+}
+
+/* login: mesmas contas da Timeline e do Mapa */
+function emailDe(raw){
+  const u=String(raw||"").trim().toLowerCase();
+  if(!u)return"";
+  if(u.includes("@"))return u;
+  if(u==="h")return"h@mestre.rpg";
+  if(u==="matheus"||u==="mestre")return"matheus@mestre.rpg";
+  return`${u}@players.rpg`;
+}
+async function entrar(){
+  const email=emailDe($('#loginUser').value),password=$('#loginSenha').value;
+  if(!email||!password){$('#loginErro').textContent="Preencha usuário e senha.";return}
+  $('#loginErro').textContent="Entrando…";
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error){$('#loginErro').textContent="Usuário ou senha inválidos.";return}
+  $('#loginDlg').close();
+  carregar();
+}
+$('#entrar').onclick=()=>{$('#loginErro').textContent="";$('#loginDlg').showModal()};
+$('#loginCancelar').onclick=()=>$('#loginDlg').close();
+$('#loginOk').onclick=entrar;
+$('#loginSenha').addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
+$('#sair').onclick=async()=>{await sb.auth.signOut();atual=null;carregar()};
+
+carregar();
+</script>
+<script src="portal-link.js"></script>
+<script src="som.js"></script>
+</body>
+</html>
