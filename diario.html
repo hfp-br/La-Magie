@@ -54,6 +54,14 @@ h3.secao small{display:block;font:12px ui-monospace,monospace;color:#8a7458;lett
 .modos{display:inline-flex;border:1px solid #6a554155;border-radius:8px;overflow:hidden;margin-bottom:12px}
 .modo{background:none;border:0;padding:4px 14px;cursor:pointer;color:var(--tinta2);font-size:15px}
 .modo.on{background:#6a554133;color:var(--tinta);font-weight:700}
+.resumo-longo li.resolvido{text-decoration:line-through;color:#8a7458}
+.resumo-longo li.resolvido::after{content:" · resolvido";text-decoration:none;display:inline-block;margin-left:4px;font:italic 13px var(--fell)}
+.aberto-lista{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.aberto-item{display:flex;gap:8px;align-items:center}
+.aberto-item input[type=text]{flex:1}
+.aberto-item.ok input[type=text]{text-decoration:line-through;color:#8a7458}
+.livro .b.perigo{background:transparent;color:#a3301f;border-color:#a3301f88}
+.livro .b.perigo:hover{background:#a3301f14}
 .nota{margin:0 0 10px;font:italic 14.5px var(--fell);color:#7a4a3a}
 .resumo{margin:18px 0 6px;padding:14px 18px;border-left:3px solid var(--ouro2);background:#fff6;white-space:pre-wrap;border-radius:0 6px 6px 0}
 .abas{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 12px;border-bottom:1px solid #6a554155;padding-bottom:10px}
@@ -275,7 +283,9 @@ function blocosMarkdown(md){
     }else if((m=/^[-*•]\s+(.+)$/.exec(l))){
       fechaPar();
       if(!lista){lista=el("ul");secoes.at(-1).nos.push(lista)}
-      lista.append(el("li",{},...inline(m[1])));
+      const ck=/^\[( |x|X)\]\s*(.*)$/.exec(m[1]);
+      if(ck&&ck[1]!==" ")lista.append(el("li",{className:"resolvido",title:"Resolvido"},...inline(ck[2])));
+      else lista.append(el("li",{},...inline(ck?ck[2]:m[1])));
     }else if(!l){fechaPar();fechaLista()}
     else{fechaLista();par.push(l)}
   }
@@ -358,6 +368,48 @@ function renderTranscript(box,md,q,s){
   return achados;
 }
 
+/* "### Em aberto" do resumo vira uma lista editável: [{texto, resolvido}] */
+const RE_ABERTO=/^#{2,4}\s*Em aberto\s*$/im;
+function separarEmAberto(md){
+  md=String(md||"");
+  const m=RE_ABERTO.exec(md);
+  if(!m)return{corpo:md.trim(),itens:[]};
+  const antes=md.slice(0,m.index),resto=md.slice(m.index+m[0].length);
+  const fim=resto.search(/^#{2,4}\s/m); // outra seção depois do Em aberto continua no corpo
+  const bloco=fim<0?resto:resto.slice(0,fim),depois=fim<0?"":resto.slice(fim);
+  const itens=[];
+  for(const l of bloco.split("\n")){
+    const x=/^\s*[-*•]\s+(?:\[( |x|X)\]\s*)?(.+)$/.exec(l);
+    if(x)itens.push({texto:x[2].trim(),resolvido:!!x[1]&&x[1]!==" "});
+    else if(l.trim()&&itens.length)itens.at(-1).texto+=" "+l.trim();
+  }
+  return{corpo:(antes.trim()+(depois.trim()?"\n\n"+depois.trim():"")).trim(),itens};
+}
+function juntarEmAberto(corpo,itens){
+  const vivos=itens.filter(i=>i.texto.trim());
+  if(!vivos.length)return corpo.trim();
+  return corpo.trim()+"\n\n### Em aberto\n"+vivos.map(i=>`- [${i.resolvido?"x":" "}] ${i.texto.trim()}`).join("\n");
+}
+function editorEmAberto(itens){
+  const lista=el("div",{className:"aberto-lista"});
+  const linha=item=>{
+    const ck=el("input",{type:"checkbox",checked:item.resolvido,title:"Resolvido"});
+    const tx=el("input",{type:"text",value:item.texto,placeholder:"Gancho ou pergunta em aberto"});
+    const rm=el("button",{type:"button",className:"mini",textContent:"✕",title:"Tirar da lista"});
+    const row=el("div",{className:"aberto-item"+(item.resolvido?" ok":"")},ck,tx,rm);
+    ck.onchange=()=>row.classList.toggle("ok",ck.checked);
+    rm.onclick=()=>row.remove();
+    row.valor=()=>({texto:tx.value,resolvido:ck.checked});
+    return row;
+  };
+  itens.forEach(i=>lista.append(linha(i)));
+  const add=el("button",{type:"button",className:"mini",textContent:"+ Adicionar gancho"});
+  add.onclick=()=>{const r=linha({texto:"",resolvido:false});lista.append(r);r.querySelector("input[type=text]").focus()};
+  const wrap=el("div",{},lista,add);
+  wrap.valor=()=>[...lista.children].map(r=>r.valor());
+  return wrap;
+}
+
 /* painel do mestre: título, resumo, publicar e quem lê a sessão e cada cena */
 
 // seletor de contas: um botão por conta (usuário + personagens), clique liga/desliga
@@ -389,9 +441,13 @@ function seletorContas(escolhidos){
 function painelMestre(s){
   const det=el("details",{className:"edicao",open:!s.publicada},el("summary",{textContent:"Editar e publicar (só o mestre vê)"}));
   const titulo=el("input",{type:"text",value:s.titulo,maxLength:160});
-  const resumo=el("textarea",{value:s.resumo||"",className:"grande",placeholder:"O resumo que os jogadores leem. Seções começam com ### [hh:mm] Título"});
+  const partes=separarEmAberto(s.resumo);
+  const resumo=el("textarea",{value:partes.corpo,className:"grande",placeholder:"O resumo que os jogadores leem. Seções começam com ### [hh:mm] Título"});
+  const emAberto=editorEmAberto(partes.itens);
   const pub=el("input",{type:"checkbox",checked:s.publicada});
-  det.append(el("label",{},"Título",titulo),el("label",{},"Resumo (o que todos leem no lugar da transcrição)",resumo));
+  det.append(el("label",{},"Título",titulo),el("label",{},"Resumo (o que todos leem no lugar da transcrição)",resumo),
+    el("div",{className:"bloco"},el("b",{textContent:"Em aberto"}),
+      el("div",{className:"quem",textContent:"Ganchos que ficaram. Marque ✓ quando um for resolvido: ele aparece riscado para os jogadores."}),emAberto));
 
   // quem vê a sessão: todas as contas, ou só as escolhidas
   const restrita=!!s.leitores?.length;
@@ -425,7 +481,7 @@ function painelMestre(s){
     salvar.disabled=true;msg.textContent="Salvando…";
     try{
       const res=await fetch(FN,{method:"POST",headers:{...await cabecalhos(),"Content-Type":"application/json"},
-        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,resumo:resumo.value,publicada:pub.checked,
+        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,resumo:juntarEmAberto(resumo.value,emAberto.valor()),publicada:pub.checked,
           leitores:todos.checked?[]:leitoresSessao.valor(),cenas:cenasEd.map(b=>b.coletar())}})});
       const body=await res.json();
       if(!res.ok)throw new Error(body.error||res.status);
@@ -434,7 +490,22 @@ function painelMestre(s){
       desenharLista();desenharSessao();
     }catch(e){msg.textContent="Não salvou: "+e.message;salvar.disabled=false}
   };
-  det.append(el("div",{className:"linha"},el("label",{style:"margin:0;display:flex;gap:6px;align-items:center"},pub,"Publicada"),salvar,msg));
+  const apagar=el("button",{type:"button",className:"b perigo",textContent:"Apagar sessão"});
+  apagar.onclick=async()=>{
+    if(!confirm(`Apagar "${s.titulo}" do Diário?\n\nSaem o resumo, as transcrições e as cenas desta sessão, para todos. As gravações no PC do H continuam, e dá para enviar de novo com o diario_enviar.py.`))return;
+    apagar.disabled=true;msg.textContent="Apagando…";
+    try{
+      const res=await fetch(FN,{method:"POST",headers:{...await cabecalhos(),"Content-Type":"application/json"},body:JSON.stringify({action:"apagarSessao",id:s.id})});
+      const body=await res.json();
+      if(!res.ok)throw new Error(body.error||res.status);
+      dados.sessoes=dados.sessoes.filter(x=>x.id!==s.id);
+      atual=null;history.replaceState(null,"","#");
+      desenharLista();
+      if(dados.sessoes[0])abrir(dados.sessoes[0].id);else aviso("Nenhuma sessão no Diário ainda.");
+    }catch(e){msg.textContent="Não apagou: "+e.message;apagar.disabled=false}
+  };
+  det.append(el("div",{className:"linha"},el("label",{style:"margin:0;display:flex;gap:6px;align-items:center"},pub,"Publicada"),salvar,msg,
+    el("span",{style:"flex:1"}),apagar));
   return det;
 }
 
