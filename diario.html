@@ -63,6 +63,7 @@ h3.secao small{display:block;font:12px ui-monospace,monospace;color:#8a7458;lett
 .livro .b.perigo{background:transparent;color:#a3301f;border-color:#a3301f88}
 .livro .b.perigo:hover{background:#a3301f14}
 .livro .quando a{color:inherit;text-decoration:underline dotted}
+.livro .quando .jogo{display:block}
 .na-timeline{margin-top:6px;font:italic 14.5px var(--fell);color:var(--tinta2)}
 .na-timeline a{color:#5b2219}
 .datas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
@@ -245,10 +246,10 @@ function desenharSessao(){
   const livro=el("article",{className:"livro"},
     el("h2",{textContent:s.titulo}),
     el("div",{className:"quando"},
-      el("span",{textContent:"No nosso mundo: "+dataReal(s.data)}),
-      s.jogo_inicio?el("span",{className:"jogo"}," · Em Malkharya: ",
+      el("span",{textContent:"Dia da sessão: "+dataReal(s.data)+(s.publicada?"":" · rascunho: só o mestre vê")+(s.leitores?.length&&admin?" · só para contas escolhidas":"")}),
+      s.jogo_inicio?el("span",{className:"jogo"},"Em Malkharya: ",
         el("a",{href:linkDia(s.jogo_inicio),target:"_blank",rel:"noopener",title:"Ver na Timeline",textContent:periodoJogo(s.jogo_inicio,s.jogo_fim)})):null,
-      el("span",{textContent:(s.publicada?"":" · rascunho: só o mestre vê")+(s.leitores?.length&&admin?" · só para contas escolhidas":"")})),
+      ),
     );
   const corpo=el("div");
   if(!admin){
