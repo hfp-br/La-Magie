@@ -249,7 +249,7 @@ function desenharSessao(){
       s.jogo_inicio?el("span",{className:"jogo"}," · Em Malkharya: ",
         el("a",{href:linkDia(s.jogo_inicio),target:"_blank",rel:"noopener",title:"Ver na Timeline",textContent:periodoJogo(s.jogo_inicio,s.jogo_fim)})):null,
       el("span",{textContent:(s.publicada?"":" · rascunho: só o mestre vê")+(s.leitores?.length&&admin?" · só para contas escolhidas":"")})),
-    caixaTimeline(s));
+    );
   const corpo=el("div");
   if(!admin){
     livro.append(corpo);
