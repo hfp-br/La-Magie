@@ -1889,13 +1889,18 @@ function drawCalendar(){
 }
 
 /* início */
-// Timeline.html?tl=<slug>&evento=<id> abre já no evento (links do Mapa)
+// Timeline.html?tl=<slug>&evento=<id> abre já no evento (links do Mapa e do Diário)
 (async()=>{
   const qs=new URLSearchParams(location.search);
   try{
     await refreshAccess(qs.get("tl")||"publica");
     const alvo=qs.get("evento")&&ev.find(e=>e.id===qs.get("evento"));
     if(alvo){centerOn(alvo.t);openCalendarEvent(alvo)}
+    // ?dia=<índice do dia> abre o calendário nesse dia (links do Diário)
+    else if(qs.has("dia")&&Number.isFinite(Number(qs.get("dia")))){
+      const dia=Math.round(Number(qs.get("dia")));
+      calendarMonth=calStart(dia);calendarSelectedDay=dia;show('cal');
+    }
   }catch(error){
     console.error(error);
     setSync("Falha ao conectar","err");

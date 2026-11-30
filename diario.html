@@ -62,6 +62,13 @@ h3.secao small{display:block;font:12px ui-monospace,monospace;color:#8a7458;lett
 .aberto-item.ok input[type=text]{text-decoration:line-through;color:#8a7458}
 .livro .b.perigo{background:transparent;color:#a3301f;border-color:#a3301f88}
 .livro .b.perigo:hover{background:#a3301f14}
+.livro .quando a{color:inherit;text-decoration:underline dotted}
+.na-timeline{margin-top:6px;font:italic 14.5px var(--fell);color:var(--tinta2)}
+.na-timeline a{color:#5b2219}
+.datas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.data-jogo{display:inline-flex;gap:6px;align-items:center}
+.data-jogo input,.data-jogo select{background:#fff9;border:1px solid #6a554166;border-radius:8px;padding:5px 8px;color:var(--tinta)}
+.data-jogo .dia{width:64px}.data-jogo .ano{width:84px}
 .nota{margin:0 0 10px;font:italic 14.5px var(--fell);color:#7a4a3a}
 .resumo{margin:18px 0 6px;padding:14px 18px;border-left:3px solid var(--ouro2);background:#fff6;white-space:pre-wrap;border-radius:0 6px 6px 0}
 .abas{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 12px;border-bottom:1px solid #6a554155;padding-bottom:10px}
@@ -155,6 +162,41 @@ async function cabecalhos(){
   return h;
 }
 
+/* datas em Malkharya: {d: 1-30, m: 0-11, y}, mesmo calendário da Timeline (360 dias) */
+const MESES=["Caravana","Pomo","Keenvia","Sirravia","Vigília","Prussvia","Ceifa","Contenda","Clausura","Pharstyth","Véu","Pyra"];
+const idxJogo=j=>j?j.y*360+j.m*30+j.d-1:null;
+const fdJogo=j=>j?`${j.d} de ${MESES[j.m]} de ${j.y} DE`:"";
+function periodoJogo(a,b){
+  if(!a)return"";
+  if(!b||idxJogo(b)<=idxJogo(a))return fdJogo(a);
+  if(a.y===b.y&&a.m===b.m)return`${a.d} a ${b.d} de ${MESES[a.m]} de ${a.y} DE`;
+  if(a.y===b.y)return`${a.d} de ${MESES[a.m]} a ${b.d} de ${MESES[b.m]} de ${a.y} DE`;
+  return`${fdJogo(a)} a ${fdJogo(b)}`;
+}
+const linkDia=j=>`Timeline.html?tl=publica&dia=${idxJogo(j)}`;
+// eventos das timelines que a conta vê, entre o começo e o fim da sessão em Malkharya
+async function eventosDoPeriodo(a,b){
+  const t0=idxJogo(a),t1=idxJogo(b&&idxJogo(b)>t0?b:a);
+  const [{data:tls},{data:evs}]=await Promise.all([
+    sb.from("timelines").select("id,slug"),
+    sb.from("timeline_eventos").select("id,timeline_id,nome,tempo").gte("tempo",t0).lte("tempo",t1).order("tempo")]);
+  const slug=Object.fromEntries((tls||[]).map(t=>[t.id,t.slug]));
+  return(evs||[]).filter(e=>slug[e.timeline_id]).map(e=>({...e,slug:slug[e.timeline_id]}));
+}
+const ROTULO_TL={publica:"",mestre:" · timeline do mestre 🔒",h:" · timeline de H"};
+function caixaTimeline(s){
+  const box=el("div",{className:"na-timeline"});
+  if(!s.jogo_inicio)return box;
+  box.append(el("span",{textContent:"Na Timeline: "}),el("small",{textContent:"procurando…"}));
+  eventosDoPeriodo(s.jogo_inicio,s.jogo_fim).then(evs=>{
+    box.lastChild.remove();
+    if(!evs.length){box.append(el("small",{textContent:"nenhum evento nesses dias. "}),el("a",{href:linkDia(s.jogo_inicio),target:"_blank",rel:"noopener",textContent:"abrir o calendário"}));return}
+    evs.forEach((e,i)=>box.append(i?", ":"",el("a",{href:`Timeline.html?tl=${encodeURIComponent(e.slug)}&evento=${encodeURIComponent(e.id)}`,target:"_blank",rel:"noopener",
+      textContent:e.nome||"Evento",title:fdJogo({d:Number(e.tempo)%360%30+1,m:Math.floor(Number(e.tempo)%360/30),y:Math.floor(Number(e.tempo)/360)})+(ROTULO_TL[e.slug]??"")})));
+  }).catch(()=>{box.lastChild.textContent="não deu para ler a Timeline."});
+  return box;
+}
+
 const dataReal=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})};
 const hms=s=>{s=Math.floor(s);return[s/3600,s%3600/60,s%60].map(n=>String(Math.floor(n)).padStart(2,"0")).join(":")};
 
@@ -182,7 +224,7 @@ function desenharLista(){
     const legiveis=s.cenas.filter(c=>!c.bloqueada).length;
     const b=el("button",{type:"button",className:"sessao"+(atual?.id===s.id?" on":"")},
       el("b",{},s.titulo,s.publicada?null:el("span",{className:"tag rasc",textContent:"rascunho"})),
-      el("small",{textContent:dataReal(s.data)+(s.cenas.length?` · ${s.cenas.length} cena(s) privada(s)${legiveis&&legiveis<s.cenas.length?`, ${legiveis} sua(s)`:""}`:"")}));
+      el("small",{textContent:dataReal(s.data)+(s.jogo_inicio?` · ${periodoJogo(s.jogo_inicio,s.jogo_fim)}`:"")+(s.cenas.length?` · ${s.cenas.length} cena(s) privada(s)${legiveis&&legiveis<s.cenas.length?`, ${legiveis} sua(s)`:""}`:"")}));
     b.onclick=()=>abrir(s.id);
     return b;
   }));
@@ -202,8 +244,12 @@ function desenharSessao(){
   const s=atual,admin=dados.eu.admin;
   const livro=el("article",{className:"livro"},
     el("h2",{textContent:s.titulo}),
-    el("div",{className:"quando",textContent:dataReal(s.data)+(s.publicada?"":" · rascunho: só o mestre vê")+
-      (s.leitores?.length&&admin?" · só para contas escolhidas":"")}));
+    el("div",{className:"quando"},
+      el("span",{textContent:"No nosso mundo: "+dataReal(s.data)}),
+      s.jogo_inicio?el("span",{className:"jogo"}," · Em Malkharya: ",
+        el("a",{href:linkDia(s.jogo_inicio),target:"_blank",rel:"noopener",title:"Ver na Timeline",textContent:periodoJogo(s.jogo_inicio,s.jogo_fim)})):null,
+      el("span",{textContent:(s.publicada?"":" · rascunho: só o mestre vê")+(s.leitores?.length&&admin?" · só para contas escolhidas":"")})),
+    caixaTimeline(s));
   const corpo=el("div");
   if(!admin){
     livro.append(corpo);
@@ -457,6 +503,17 @@ function seletorContas(escolhidos,sugeridos=[]){
   return wrap;
 }
 
+// dia + mês + ano; vazio = sem data
+function campoDataJogo(j){
+  const d=el("input",{type:"number",min:1,max:30,placeholder:"dia",value:j?.d??"",className:"dia"});
+  const m=el("select",{},el("option",{value:"",textContent:"mês"}),...MESES.map((n,i)=>el("option",{value:i,textContent:n})));
+  m.value=j?String(j.m):"";
+  const y=el("input",{type:"number",placeholder:"ano",value:j?.y??"",className:"ano"});
+  const box=el("span",{className:"data-jogo"},d,m,y,el("small",{textContent:"DE"}));
+  box.valor=()=>d.value&&m.value!==""&&y.value?{d:Math.min(30,Math.max(1,Number(d.value))),m:Number(m.value),y:Number(y.value)}:null;
+  return box;
+}
+
 function painelMestre(s){
   const det=el("details",{className:"edicao",open:!s.publicada},el("summary",{textContent:"Editar e publicar (só o mestre vê)"}));
   const titulo=el("input",{type:"text",value:s.titulo,maxLength:160});
@@ -464,7 +521,12 @@ function painelMestre(s){
   const resumo=el("textarea",{value:partes.corpo,className:"grande",placeholder:"O resumo que os jogadores leem. Seções começam com ### [hh:mm] Título"});
   const emAberto=editorEmAberto(partes.itens);
   const pub=el("input",{type:"checkbox",checked:s.publicada});
-  det.append(el("label",{},"Título",titulo),el("label",{},"Resumo (o que todos leem no lugar da transcrição)",resumo),
+  const ini=campoDataJogo(s.jogo_inicio),fim=campoDataJogo(s.jogo_fim);
+  det.append(el("label",{},"Título",titulo),
+    el("div",{className:"bloco"},el("b",{textContent:"Data em Malkharya"}),
+      el("div",{className:"quem",textContent:"Quando a sessão se passou no mundo do jogo. O fim é opcional (sessões de mais de um dia)."}),
+      el("div",{className:"datas"},el("span",{textContent:"De"}),ini,el("span",{textContent:"até"}),fim)),
+    el("label",{},"Resumo (o que todos leem no lugar da transcrição)",resumo),
     el("div",{className:"bloco"},el("b",{textContent:"Em aberto"}),
       el("div",{className:"quem",textContent:"Ganchos que ficaram. Marque ✓ quando um for resolvido: ele aparece riscado para os jogadores."}),emAberto));
 
@@ -500,7 +562,7 @@ function painelMestre(s){
     salvar.disabled=true;msg.textContent="Salvando…";
     try{
       const res=await fetch(FN,{method:"POST",headers:{...await cabecalhos(),"Content-Type":"application/json"},
-        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,resumo:juntarEmAberto(resumo.value,emAberto.valor()),publicada:pub.checked,
+        body:JSON.stringify({action:"salvarSessao",sessao:{id:s.id,titulo:titulo.value,jogo_inicio:ini.valor(),jogo_fim:fim.valor(),resumo:juntarEmAberto(resumo.value,emAberto.valor()),publicada:pub.checked,
           leitores:todos.checked?[]:leitoresSessao.valor(),cenas:cenasEd.map(b=>b.coletar())}})});
       const body=await res.json();
       if(!res.ok)throw new Error(body.error||res.status);
