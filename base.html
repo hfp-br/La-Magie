@@ -49,14 +49,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- placa da guilda (topo) ---------- */
 .fachada{text-align:center;padding:26px 16px 10px;position:relative}
-.correntes{display:flex;justify-content:center;gap:min(380px,48vw);height:28px}
-.correntes i{width:3px;background:repeating-linear-gradient(180deg,#8a7356 0 6px,#4a3b2a 6px 9px);border-radius:2px}
+.mochila-lista{list-style:none;margin:8px 0 0;padding:0;columns:2 200px;column-gap:24px}
+.mochila-lista li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted rgba(43,32,24,.25);break-inside:avoid;color:var(--tinta)}
+.mochila-lista b{font-weight:400;color:var(--lacre)}
+.correntes{height:28px} /* espaço para as correntes, que ficam presas nos pregos da placa */
+.placa .corrente{position:absolute;bottom:calc(100% - 17px);width:3px;height:46px;border-radius:2px;
+  background:repeating-linear-gradient(180deg,#8a7356 0 6px,#4a3b2a 6px 9px)}
+.placa .corrente.esq{left:17px}.placa .corrente.dir{right:17px}
 .placa{display:inline-block;max-width:min(760px,100%);padding:16px 44px 14px;border-radius:14px 14px 18px 18px;position:relative;
   background:
     repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 7px),
     linear-gradient(180deg,var(--carvalho-2),var(--carvalho) 55%,var(--veio));
   border:2px solid #2a1d13;box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.18),inset 0 -3px 0 rgba(0,0,0,.25)}
-.placa::before,.placa::after{content:"";position:absolute;top:12px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9c08f,#6b5532)}
+.placa::before,.placa::after{content:"";position:absolute;z-index:1;top:12px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9c08f,#6b5532)}
 .placa::before{left:14px}.placa::after{right:14px}
 .placa h1{margin:0;font:400 clamp(34px,5.4vw,58px)/1.02 var(--fell-sc);color:var(--lanterna-2);letter-spacing:.01em;
   text-shadow:0 2px 0 #2a1a0d,0 0 26px rgba(240,176,74,.35)}
@@ -383,9 +388,10 @@ dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wr
 <body>
 
 <header class="fachada">
-  <div class="sessao"><span id="quemSou"></span><button class="btn leve" id="btnSair" type="button" hidden>Sair</button></div>
-  <div class="correntes" aria-hidden="true"><i></i><i></i></div>
+  <div class="sessao"><span id="quemSou"></span><a class="btn leve" id="btnFicha" href="index.html" hidden>Minha ficha</a><button class="btn leve" id="btnSair" type="button" hidden>Sair</button></div>
+  <div class="correntes" aria-hidden="true"></div>
   <div class="placa">
+    <i class="corrente esq" aria-hidden="true"></i><i class="corrente dir" aria-hidden="true"></i>
     <h1 id="nomeEquipe">A Guilda</h1>
     <div class="casa" id="nomeCasa"></div>
   </div>
@@ -944,6 +950,7 @@ function desenhar() {
   document.title = `${b.equipe_nome} — La Magie`;
   const eu = meusMembros().map(m => m.nome);
   $("quemSou").textContent = E.visor ? "Mestre de rodinhas (só olhar)" : E.mestre ? "Mestre" : juntar(eu);
+  $("btnFicha").hidden = E.mestre || !meusMembros().length; // jogador com ficha na equipe volta direto para ela
   $("rumoQuarto").textContent = E.mestre ? "Quartos" : "Meu quarto";
   const casa = emCasa(), total = E.membros.length;
   const quem = E.mestre ? "Mestre" : (eu[0] || "viajante");
@@ -1329,15 +1336,28 @@ function desenharQuarto() {
   $("bolsaQuarto").innerHTML = `<h3>A bolsa de ${esc(m.nome || m.id)}</h3>
     <p class="mudo" style="margin:4px 0 0">${esc(situacao)}</p>
     <div class="moedas-linha" id="bolsaMoedas">${trancado ? "A bolsa fica com o dono." : m.tipo === "jogador" ? "Abrindo a bolsa…" : "A bolsa do NPC fica na ficha dele."}</div>
-    ${m.tipo === "jogador" ? `<p style="margin:12px 0 0"><button class="btn peq" type="button" data-ir="cofre">Ir ao cofre</button></p>` : ""}`;
-  if (m.tipo === "jogador" && !trancado) lerBolsa(m.id).then(b => { const el = $("bolsaMoedas"); if (el && b) el.innerHTML = bolsaHtml(b); });
+    ${m.tipo === "jogador" ? `<p style="margin:12px 0 0"><button class="btn peq" type="button" data-ir="cofre">Ir ao cofre</button>${meu && !E.mestre ? ` <a class="btn leve" href="index.html">Abrir a ficha</a>` : ""}</p>` : ""}
+    ${m.tipo === "jogador" && !trancado ? `<h3 style="margin-top:18px">Na mochila</h3><div id="mochila" class="mochila mudo">Abrindo a mochila…</div>` : ""}`;
+  if (m.tipo === "jogador" && !trancado) lerBolsa(m.id).then(b => {
+    const el = $("bolsaMoedas"); if (el && b) el.innerHTML = bolsaHtml(b);
+    const mo = $("mochila"); if (mo) mo.innerHTML = mochilaHtml(b?.inventario, meu && !E.mestre);
+  });
 }
 async function lerBolsa(id) {
-  const { data } = await sb.from("fichas").select("dinheiro_t,dinheiro_pl,dinheiro_po,dinheiro_pp,dinheiro_pc").eq("id", id).maybeSingle();
+  const { data } = await sb.from("fichas").select("dinheiro_t,dinheiro_pl,dinheiro_po,dinheiro_pp,dinheiro_pc,inventario:conteudo_dinamico->inventario").eq("id", id).maybeSingle();
   return data;
 }
 const bolsaHtml = b => [`<span><b style="font:400 26px var(--fell)">${fmt(b.dinheiro_t ?? 0)}</b> T$</span>`,
   ...[["pl", "PL"], ["po", "PO"], ["pp", "PP"], ["pc", "PC"]].filter(([k]) => b["dinheiro_" + k]).map(([k, s]) => `<span>${fmt(b["dinheiro_" + k])} ${s}</span>`)].join(" &nbsp; ");
+
+// inventário da ficha, só para ver (mexer nele é na ficha)
+function mochilaHtml(inv, meu) {
+  const itens = (Array.isArray(inv) ? inv : []).filter(i => i && (i.nome || i.name));
+  if (!itens.length) return `<p class="vazio">A mochila está vazia.</p>`;
+  const peso = itens.reduce((t, i) => t + (Number(i.peso) || 0) * (Number(i.quantidade ?? 1) || 0), 0);
+  return `<ul class="mochila-lista">${itens.map(i => `<li><span>${esc(i.nome || i.name)}</span><b>${fmt(Number(i.quantidade ?? 1) || 0)}×</b></li>`).join("")}</ul>
+    <p class="peq mudo" style="margin:6px 0 0">${plural(itens.length, "item", "itens")}${peso ? `, ${fmt(Math.round(peso * 100) / 100)} kg` : ""}.${meu ? " Para guardar algo no baú, use 📦 no item, lá na ficha." : ""}</p>`;
+}
 
 let bauAcao = null;
 function cliqueCaixote(ev) {
