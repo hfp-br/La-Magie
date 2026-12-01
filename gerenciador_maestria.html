@@ -99,6 +99,19 @@ textarea{resize:vertical;min-height:80px}
 .entrar{max-width:420px;margin:50px auto 0}
 .entrar form{display:flex;flex-direction:column;gap:10px}
 details.regras summary{cursor:pointer;font-weight:600}
+/* animação */
+.pessoas button{transition:transform .15s ease,border-color .2s ease,background .2s ease}
+.pessoas button:hover{transform:translateX(3px)}
+.total{animation:entra .45s cubic-bezier(.2,.8,.3,1) backwards}.total:nth-child(2){animation-delay:.08s}.total:nth-child(3){animation-delay:.16s}
+.total.luz{position:relative;overflow:hidden}
+.hist li{animation:entra .4s ease backwards}
+.hist li:nth-child(2){animation-delay:.04s}.hist li:nth-child(3){animation-delay:.08s}.hist li:nth-child(4){animation-delay:.12s}.hist li:nth-child(n+5){animation-delay:.16s}
+.cat{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease,transform .15s ease}
+.cat:hover{transform:translateY(-1px)}
+.tipos button,.btn{transition:transform .15s ease,background .2s ease,box-shadow .2s ease}
+.tipos button:hover,.btn.pri:hover{transform:translateY(-1px)}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:9999;max-width:min(92vw,520px);padding:10px 16px;border-radius:12px;background:var(--couro);color:#fbf3e2;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.erro{background:var(--lacre)}
@@ -341,7 +354,7 @@ function escolher(p) {
   E.atual = p;
   $("semAlvo").hidden = true; $("comAlvo").hidden = false;
   $("nomeAlvo").textContent = p.nome;
-  $("lnkFicha").href = p.tipo === "npc" ? `npcsync_beta.html?id=${encodeURIComponent(p.id)}` : `index_beta.html`;
+  $("lnkFicha").href = p.tipo === "npc" ? `npcsync.html?id=${encodeURIComponent(p.id)}` : `index.html`;
   $("lnkFicha").hidden = p.tipo !== "npc";
   history.replaceState(null, "", `?alvo=${encodeURIComponent(chave(p.tipo, p.id))}`);
   desenharLista(); desenharAlvo();
