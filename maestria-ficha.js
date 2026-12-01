@@ -46,7 +46,7 @@
     const mod = modAtributo(atr), maestria = num(E.totais.pv);
     const bonus = R.bonusPV(maestria, mod);
     return { bonus, maestria, mod, atributo: atr,
-      linha: maestria ? `Maestria do PV: ${maestria} × ${R.ATRIBUTOS[atr]} ${mod < 0 ? `${fmtS(mod)} (conta 0)` : fmtS(mod)} = ${fmtS(bonus)}` : "" };
+      linha: maestria ? `Maestria do PV: ${maestria} × ${R.ATRIBUTOS[atr]} ${mod < 1 ? `${fmtS(mod)} (conta +1)` : fmtS(mod)} = ${fmtS(bonus)}` : "" };
   }
   function pm() {
     const maestria = num(E.totais.pm), g = R.grauDe(E.totais.iluminacao);
@@ -136,7 +136,7 @@
             <div class="mt-rot">Maestria do PV</div>
             <div class="mt-num">${p.maestria}</div>
             <div class="mt-efeito">${fmtS(p.bonus)} PV máximo</div>
-            <div class="mt-conta">${p.maestria} × ${esc(atrNome)} ${fmtS(p.mod)}${p.mod < 0 ? " (negativo conta 0)" : ""}</div>
+            <div class="mt-conta">${p.maestria} × ${esc(atrNome)} ${fmtS(p.mod)}${p.mod < 1 ? " (mínimo 1: conta +1)" : ""}</div>
           </div>
           <div class="mt-card mt-card-pm">
             <div class="mt-rot">Maestria do PM</div>
@@ -165,7 +165,7 @@
             <div><b>PV máximo</b> = PV + (bônus de ${esc(atrNome)} × Maestria do PV)</div>
             <div><b>PM máximo</b> = PM + (Maestria do PM × Nível de Iluminação)</div>
           </div>
-          <p class="mt-mudo">O valor entra direto no máximo de PV e PM da ficha (aparece na explicação do PV máximo e na conta do PM). Bônus de atributo negativo conta como 0. Na ficha a Maestria do PM só vale algo depois do primeiro grau de Iluminação.</p>
+          <p class="mt-mudo">O valor entra direto no máximo de PV e PM da ficha (aparece na explicação do PV máximo e na conta do PM). O bônus do atributo vale no mínimo 1: com 0 ou menos, soma só a própria Maestria do PV. Na ficha a Maestria do PM só vale algo depois do primeiro grau de Iluminação.</p>
 
           <h3>Maestria do PV</h3>
           <p class="mt-mudo">Resistência, disciplina e controle que o corpo e o espírito ganham ao atravessar provações.</p>

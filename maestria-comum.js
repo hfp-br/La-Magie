@@ -2,7 +2,7 @@
    e pelo Gerenciador de Maestria (gerenciador_maestria.html).
 
    PV máximo = PV + (bônus do atributo × Maestria do PV)   atributo padrão: Constituição
-              (bônus negativo conta como 0; o Mestre pode trocar o atributo)
+              (bônus mínimo 1: com 0 ou menos soma só a maestria; o Mestre pode trocar o atributo)
    PM máximo = PM + (Maestria do PM × Nível de Iluminação)
    Todo personagem começa com 0 de Maestria do PV, 0 de Maestria do PM e sem Iluminação. */
 (function () {
@@ -61,7 +61,7 @@
   const categoria = (tipo, id) => (tipo === "pm" ? PM : PV).find(c => c.id === id) || null;
 
   // bônus vindo da maestria, dado o total do banco e o modificador do atributo
-  const bonusPV = (maestria, mod) => Math.max(0, num(mod)) * Math.max(0, num(maestria));
+  const bonusPV = (maestria, mod) => Math.max(1, num(mod)) * Math.max(0, num(maestria));
   const bonusPM = (maestria, grau) => Math.max(0, num(maestria)) * grauDe(grau).valor;
 
   const dataJogo = j => (j && MESES[j.m] != null ? `${j.d} de ${MESES[j.m]} de ${j.y} DE` : "");

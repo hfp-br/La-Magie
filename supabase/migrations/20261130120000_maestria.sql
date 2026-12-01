@@ -1,6 +1,6 @@
 -- Maestria (Projeto Players): Maestria do PV, Maestria do PM e Nível de Iluminação.
 -- Todo personagem começa com 0 nos três. Só o Mestre (eh_mestre) registra.
---   PV máximo += max(0, mod do atributo) × Maestria do PV   (atributo padrão: Constituição)
+--   PV máximo += max(1, mod do atributo) × Maestria do PV   (atributo padrão: Constituição)
 --   PM máximo += Maestria do PM × valor da Iluminação (I=1, II=2, III=3, IV=5, V=7)
 -- Maestrias somam: cada registro de PV/PM soma seus pontos.
 -- Iluminação é um grau (0 a 5): vale o registro de iluminação mais recente.
