@@ -14259,18 +14259,10 @@ function getHpBreakdown(level) {
         niveisExtras *
         ganhoPorNivel;
 
-    // Maestria do PV (maestria-ficha.js): bônus do atributo × maestria
-    const maestriaPV =
-        window.MaestriaFicha
-            ? window.MaestriaFicha.pv()
-            : { bonus: 0, linha: "" };
-
-
     const total =
         vidaInicial +
         progressao +
-        bonusHP +
-        maestriaPV.bonus;
+        bonusHP;
 
     const lines = [
         "PV Máximo",
@@ -14324,12 +14316,6 @@ function getHpBreakdown(level) {
             }
         );
     }
-
-    if (maestriaPV.linha) {
-        lines.push("");
-        lines.push(maestriaPV.linha);
-    }
-
 
     lines.push("");
     lines.push("────────────");
@@ -22305,8 +22291,6 @@ body.editing .inventory-compact-row{display:none!important}
   }, true);
 })();
 </script>
-<script src="maestria-comum.js"></script>
-<script src="maestria-ficha.js"></script>
 <script src="pm-ficha.js"></script>
 <script src="refeicoes-ficha.js"></script>
 <script src="base-ficha.js"></script>

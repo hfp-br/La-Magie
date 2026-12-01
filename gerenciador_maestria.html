@@ -341,7 +341,7 @@ function escolher(p) {
   E.atual = p;
   $("semAlvo").hidden = true; $("comAlvo").hidden = false;
   $("nomeAlvo").textContent = p.nome;
-  $("lnkFicha").href = p.tipo === "npc" ? `npcsync.html?id=${encodeURIComponent(p.id)}` : `index.html`;
+  $("lnkFicha").href = p.tipo === "npc" ? `npcsync_beta.html?id=${encodeURIComponent(p.id)}` : `index_beta.html`;
   $("lnkFicha").hidden = p.tipo !== "npc";
   history.replaceState(null, "", `?alvo=${encodeURIComponent(chave(p.tipo, p.id))}`);
   desenharLista(); desenharAlvo();
