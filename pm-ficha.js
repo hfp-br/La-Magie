@@ -37,7 +37,9 @@
   function efeitos(){
     const soma=t=>{try{return typeof somarEfeitos==='function'?num(somarEfeitos(t),0):0}catch{return 0}};
     const fixo=soma('maxPm'),porNivel=soma('pmPerLevel');
-    return{fixo,porNivel,total:fixo+porNivel*nivel()};
+    // Maestria do PM × Iluminação (maestria-ficha.js)
+    let maestria=0;try{maestria=num(window.MaestriaFicha?.pm().bonus,0)}catch{}
+    return{fixo,porNivel,maestria,total:fixo+porNivel*nivel()+maestria};
   }
 
   function classeDoNome(){
@@ -81,6 +83,8 @@
   // Ficha sem configuração e sem efeitos de PM: nada muda.
   function recalcular(){
     if(typeof conteudo==='undefined'||!(typeof isOwner!=='undefined'&&isOwner))return;
+    // espera a maestria chegar do banco para não gravar um máximo sem ela
+    if(window.MaestriaFicha&&!window.MaestriaFicha.carregado())return;
     const r=recursoPM();if(!r)return;
     const ef=efeitos().total;
     if(!conteudo.pmConfig){
@@ -111,7 +115,7 @@
     const total=Math.max(max,atual+temp);
     const pct=total>0?Math.max(0,Math.min(100,atual/total*100)):0;
     const pctTemp=total>0?Math.max(0,Math.min(100-pct,temp/total*100)):0;
-    const txtEf=ef.total?sinal(ef.total,'(efeitos)'):'';
+    const txtEf=(ef.total-ef.maestria?sinal(ef.total-ef.maestria,'(efeitos)'):'')+(ef.maestria?sinal(ef.maestria,'(maestria)'):'');
     const atr=atributoDe(cfg);
     const formula=cfg.modo==='auto'
       ?`${porNivelDe(cfg)} PM × nível ${nivel()}${sinal(num(cfg.bonus,0),'bônus')}${cfg.somarAtributo?sinal(modDe(atr),`(${ATR[atr]})`)||` + 0 (${ATR[atr]})`:''}${txtEf} = ${maximo(cfg)}`
