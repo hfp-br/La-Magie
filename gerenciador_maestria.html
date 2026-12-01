@@ -180,7 +180,7 @@ details.regras summary{cursor:pointer;font-weight:600}
         </div>
 
         <div class="painel">
-          <div class="cab"><h2>Histórico</h2><span class="peq mudo">O jogador vê o próprio histórico na ficha.</span></div>
+          <div class="cab"><h2>Histórico</h2><span class="peq mudo">O jogador vê, registra e exclui a própria maestria na aba Maestria da ficha.</span></div>
           <ul class="hist" id="hist"></ul>
         </div>
       </div>
@@ -363,8 +363,8 @@ function nomeAlvo(r) {
 }
 function itemHist(r, comNome) {
   return `<li class="${esc(r.tipo)}"><div class="top"><b>${comNome ? esc(nomeAlvo(r)) + " · " : ""}${esc(R.descreverRegistro(r))}</b>
-    <span class="quando">${esc(R.dataReal(r.criado_em))}${r.jogo_data ? ` · ${esc(R.dataJogo(r.jogo_data))}` : ""}
-    <button class="btn fino claro" type="button" data-apagar="${esc(r.id)}" title="Apagar este registro" aria-label="Apagar registro">✕</button></span></div>
+    <span class="quando">${esc(R.dataReal(r.criado_em))}${r.jogo_data ? ` · ${esc(R.dataJogo(r.jogo_data))}` : ""}${r.origem === "jogador" ? ` · <i>pelo jogador</i>` : ""}
+    <button class="btn fino claro" type="button" data-apagar="${esc(r.id)}" title="Excluir este registro (a maestria sai junto)" aria-label="Excluir registro">✕ Excluir</button></span></div>
     <div class="motivo">${esc(r.motivo)}</div></li>`;
 }
 function desenharGeral() {

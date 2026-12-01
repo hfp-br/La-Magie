@@ -19,7 +19,8 @@
   const num = (v, p = 0) => { const n = Number(v); return Number.isFinite(n) ? n : p; };
   const fmtS = n => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
-  const E = { alvo: null, totais: { pv: 0, pm: 0, iluminacao: 0, atributo_pv: "con" }, registros: null, mestre: false, carregando: false };
+  const E = { alvo: null, totais: { pv: 0, pm: 0, iluminacao: 0, atributo_pv: "con" }, registros: null, mestre: false, carregando: false,
+    form: { tipo: "pv", cat: "relevante", grau: null, motivo: "", jogo: null }, hoje: null, salvando: false };
   let cli = null;
 
   const alvoAtual = () => {
@@ -76,12 +77,17 @@
       if (s?.session) {
         const [m, r] = await Promise.all([
           c.rpc("eh_mestre"),
-          c.from("maestria_registro").select("id,tipo,categoria,pontos,grau,motivo,jogo_data,criado_em")
+          c.from("maestria_registro").select("id,tipo,categoria,pontos,grau,motivo,jogo_data,criado_em,origem")
             .eq("alvo_tipo", alvo.tipo).eq("alvo_id", alvo.id).order("criado_em", { ascending: false })
         ]);
         E.mestre = !!m.data;
         E.registros = r.error ? null : r.data || [];
       } else { E.mestre = false; E.registros = null; }
+      if (!E.hoje) {
+        const { data: tl } = await c.from("timelines").select("configuracao").eq("slug", "publica").maybeSingle();
+        const h = tl?.configuracao?.hoje;
+        if (h && Number.isFinite(+h.d)) { E.hoje = { d: +h.d, m: +h.m, y: +h.y }; if (!E.form.jogo) E.form.jogo = { ...E.hoje }; }
+      }
       if (JSON.stringify(E.totais) !== antes) aplicarNaFicha();
       desenhar();
     } catch (e) { console.warn("maestria:", e); }
@@ -120,13 +126,14 @@
     const p = pv(), m = pm(), g = R.grauDe(E.totais.iluminacao);
     const atrNome = R.ATRIBUTOS[p.atributo];
     const linkMestre = E.mestre && E.alvo
-      ? `<a class="mt-btn" href="gerenciador_maestria.html?alvo=${encodeURIComponent(E.alvo.tipo + ":" + E.alvo.id)}">⚜ Registrar no Gerenciador de Maestria</a>` : "";
+      ? `<a class="mt-btn" href="gerenciador_maestria.html?alvo=${encodeURIComponent(E.alvo.tipo + ":" + E.alvo.id)}">⚜ Gerenciador de Maestria (todos)</a>` : "";
 
+    const edita = podeEditar();
     let hist;
-    if (E.registros === null) hist = `<p class="mt-mudo">${ehNpc ? "Entre como Mestre no Gerenciador de Combate ou de Maestria para ver o histórico deste NPC." : "Entre na sua conta para ver o histórico."}</p>`;
+    if (E.registros === null) hist = `<p class="mt-mudo">${ehNpc ? "Entre como Mestre (acima) para ver o histórico deste NPC." : "Entre na sua conta para ver o histórico."}</p>`;
     else if (!E.registros.length) hist = `<p class="mt-mudo">Nenhuma maestria registrada ainda. Todo personagem começa com 0.</p>`;
     else hist = `<ol class="mt-hist">${E.registros.map(r => `<li class="mt-${r.tipo}">
-        <div class="mt-h-top"><b>${esc(R.descreverRegistro(r))}</b><span>${esc(R.dataReal(r.criado_em))}${r.jogo_data ? ` · ${esc(R.dataJogo(r.jogo_data))}` : ""}</span></div>
+        <div class="mt-h-top"><b>${esc(R.descreverRegistro(r))}</b><span>${esc(R.dataReal(r.criado_em))}${r.jogo_data ? ` · ${esc(R.dataJogo(r.jogo_data))}` : ""}${r.origem === "jogador" ? ` · <i>pelo jogador</i>` : ""}${edita ? ` <button type="button" class="mt-x" data-mt-apagar="${esc(r.id)}" title="Excluir este registro (a maestria sai junto)">✕ Excluir</button>` : ""}</span></div>
         <div class="mt-h-motivo">${esc(r.motivo)}</div></li>`).join("")}</ol>`;
 
     s.innerHTML = `
@@ -152,6 +159,7 @@
           </div>
         </div>
         ${linkMestre ? `<div class="mt-acoes">${linkMestre}</div>` : ""}
+        ${edita ? formulario() : (ehNpc && E.alvo && !E.mestre ? loginNpc() : "")}
 
         <div class="mt-bloco">
           <h2>Histórico</h2>
@@ -181,6 +189,123 @@
             <p>${esc(x.texto)}</p><p class="mt-ex"><i>${esc(x.frase)}</i></p></details>`).join("")}
         </div>
       </div>`;
+  }
+
+  /* ---------- registrar pela ficha ---------- */
+  // dono da ficha de jogador ou Mestre (o banco confere de novo)
+  function podeEditar() {
+    if (!E.alvo || E.registros === null) return false;
+    if (E.mestre) return true;
+    return E.alvo.tipo === "jogador" && typeof isOwner !== "undefined" && !!isOwner;
+  }
+  function lerForm() {
+    const F = E.form;
+    if (F.tipo === "iluminacao") {
+      const grau = F.grau == null ? Math.min(5, num(E.totais.iluminacao) + 1) : F.grau;
+      return { tipo: "iluminacao", categoria: null, pontos: 0, grau, motivo: F.motivo.trim(), jogo_data: F.jogo };
+    }
+    const c = R.categoria(F.tipo, F.cat) || (F.tipo === "pm" ? R.PM : R.PV)[0];
+    return { tipo: F.tipo, categoria: c.id, pontos: c.pontos, grau: null, motivo: F.motivo.trim(), jogo_data: F.jogo };
+  }
+  function previa() {
+    const f = lerForm(), t = E.totais;
+    if (f.tipo === "iluminacao") return `Iluminação: ${R.grauDe(t.iluminacao).romano} → <b>${f.grau ? R.grauDe(f.grau).romano + " " + esc(R.grauDe(f.grau).nome) : "—"}</b> · PM ${fmtS(R.bonusPM(t.pm, t.iluminacao))} → <b>${fmtS(R.bonusPM(t.pm, f.grau))}</b>`;
+    if (f.tipo === "pm") return `Maestria do PM: ${t.pm} → <b>${t.pm + f.pontos}</b> · PM ${fmtS(R.bonusPM(t.pm, t.iluminacao))} → <b>${fmtS(R.bonusPM(t.pm + f.pontos, t.iluminacao))}</b>${t.iluminacao ? "" : " (sem Iluminação: vale 0 até o grau I)"}`;
+    const p = pv();
+    return `Maestria do PV: ${t.pv} → <b>${t.pv + f.pontos}</b> · PV ${fmtS(p.bonus)} → <b>${fmtS(R.bonusPV(t.pv + f.pontos, p.mod))}</b>`;
+  }
+  function formulario() {
+    const F = E.form, f = lerForm();
+    const opcoes = F.tipo === "iluminacao"
+      ? R.ILUMINACAO.map(g => `<option value="${g.grau}"${g.grau === f.grau ? " selected" : ""}>${g.grau ? `${g.romano}. ${esc(g.nome)} (×${g.valor})` : "Sem Iluminação (voltar a 0)"}${g.grau === num(E.totais.iluminacao) ? " · atual" : ""}</option>`).join("")
+      : (F.tipo === "pm" ? R.PM : R.PV).map(c => `<option value="${c.id}"${c.id === f.categoria ? " selected" : ""}>${esc(c.nome)} (+${c.pontos})</option>`).join("");
+    const j = F.jogo || { d: "", m: 0, y: "" };
+    return `<div class="mt-bloco mt-form">
+      <h2>Registrar experiência</h2>
+      <div class="mt-tipos" role="group" aria-label="O que evolui">
+        ${[["pv", "Maestria do PV"], ["pm", "Maestria do PM"], ["iluminacao", "Iluminação"]].map(([k, n]) => `<button type="button" class="mt-tipo mt-tipo-${k}" data-mt-tipo="${k}" aria-pressed="${F.tipo === k}">${n}</button>`).join("")}
+      </div>
+      <div class="mt-linha">
+        <label>${F.tipo === "iluminacao" ? "Grau" : "Porte da experiência"}<select data-mt-campo="${F.tipo === "iluminacao" ? "grau" : "cat"}">${opcoes}</select></label>
+        <label>Dia<input type="number" min="1" max="30" data-mt-campo="d" value="${esc(j.d)}"></label>
+        <label>Mês<select data-mt-campo="m">${R.MESES.map((n, i) => `<option value="${i}"${i === num(j.m) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label>Ano (DE)<input type="number" min="1" data-mt-campo="y" value="${esc(j.y)}"></label>
+      </div>
+      <label class="mt-motivo">Motivo: o que aconteceu<textarea data-mt-campo="motivo" maxlength="4000" rows="3" placeholder="Ex.: sobreviveu ao duelo contra o Arauto de Cinzas sem fugir.">${esc(F.motivo)}</textarea></label>
+      <div class="mt-previa" data-mt-previa>${previa()}</div>
+      <div class="mt-acoes"><button type="button" class="mt-btn mt-pri" data-mt-registrar${E.salvando ? " disabled" : ""}>Registrar</button></div>
+    </div>`;
+  }
+  function loginNpc() {
+    return `<form class="mt-bloco mt-login" data-mt-login>
+      <h2>Registrar maestria deste NPC</h2>
+      <p class="mt-mudo">Só o Mestre. Entre com a conta de Mestre do site dos jogadores:</p>
+      <div class="mt-linha"><label>Usuário<input type="text" name="u" autocomplete="username" required></label>
+      <label>Senha<input type="password" name="s" autocomplete="current-password" required></label></div>
+      <div class="mt-acoes"><button type="submit" class="mt-btn">Entrar</button><span class="mt-erro" data-mt-erro></span></div>
+    </form>`;
+  }
+  function avisar(t, erro) {
+    if (typeof Som !== "undefined" && !erro) try { Som.tocar("papel"); } catch {}
+    const el = document.querySelector("#maestria [data-mt-previa]");
+    if (el) { el.innerHTML = esc(t); el.classList.toggle("mt-erro", !!erro); } else if (erro) alert(t);
+  }
+  function ligarEventos(s) {
+    s.addEventListener("click", async ev => {
+      const tipo = ev.target.closest("[data-mt-tipo]");
+      if (tipo) { E.form.tipo = tipo.dataset.mtTipo; E.form.cat = "relevante"; E.form.grau = null; desenhar(); return; }
+      if (ev.target.closest("[data-mt-registrar]")) return registrar();
+      const x = ev.target.closest("[data-mt-apagar]");
+      if (x) return apagar(x.dataset.mtApagar);
+    });
+    s.addEventListener("input", ev => {
+      const el = ev.target.closest("[data-mt-campo]"); if (!el) return;
+      const k = el.dataset.mtCampo, F = E.form;
+      if (k === "motivo") F.motivo = el.value;
+      else if (k === "cat") F.cat = el.value;
+      else if (k === "grau") F.grau = num(el.value);
+      else { F.jogo = { ...(F.jogo || { d: 1, m: 0, y: 5001 }), [k]: num(el.value) }; }
+      const p = s.querySelector("[data-mt-previa]"); if (p) { p.classList.remove("mt-erro"); p.innerHTML = previa(); }
+    });
+    s.addEventListener("submit", async ev => {
+      const form = ev.target.closest("[data-mt-login]"); if (!form) return;
+      ev.preventDefault();
+      const nome = form.u.value.trim().toLowerCase(), senha = form.s.value;
+      const c = window.supabase.createClient(URL_PLAYERS, KEY_PLAYERS);
+      let ok = false;
+      for (const email of nome.includes("@") ? [nome] : [`${nome}@mestre.rpg`, `${nome}@players.rpg`]) {
+        const { error } = await c.auth.signInWithPassword({ email, password: senha });
+        if (!error) { ok = true; break; }
+      }
+      if (!ok) { form.querySelector("[data-mt-erro]").textContent = "Usuário ou senha incorretos."; return; }
+      cli = c; carregar(true);
+    });
+  }
+  async function registrar() {
+    const f = lerForm();
+    if (!f.motivo) { avisar("Escreva o motivo antes de registrar.", true); return; }
+    const j = f.jogo_data;
+    if (j && !(j.d >= 1 && j.d <= 30 && j.y >= 1)) f.jogo_data = null;
+    if (!confirm(`Registrar?\n\n${R.descreverRegistro(f)}\n${f.motivo}`)) return;
+    E.salvando = true; desenhar();
+    try {
+      const c = await cliente();
+      const nome = (typeof npcAtual !== "undefined" && npcAtual?.nome) || document.getElementById("configName")?.value || document.getElementById("characterName")?.textContent || "";
+      const { error } = await c.from("maestria_registro").insert({ alvo_tipo: E.alvo.tipo, alvo_id: E.alvo.id, alvo_nome: String(nome).trim().slice(0, 120), ...f });
+      if (error) { E.salvando = false; desenhar(); avisar("Não deu para registrar: " + error.message, true); return; }
+      E.form.motivo = ""; E.form.grau = null;
+    } finally { E.salvando = false; }
+    await carregar(true);
+    avisar("Registrado.");
+  }
+  async function apagar(id) {
+    const r = (E.registros || []).find(x => x.id === id); if (!r) return;
+    if (!confirm(`Excluir este registro? A maestria dele sai junto.\n\n${R.descreverRegistro(r)}\n${r.motivo}`)) return;
+    const c = await cliente();
+    const { data, error } = await c.from("maestria_registro").delete().eq("id", id).select("id");
+    if (error || !data?.length) { avisar("Não deu para excluir" + (error ? ": " + error.message : " (sem permissão)."), true); return; }
+    await carregar(true);
+    avisar("Registro excluído.");
   }
 
   const css = document.createElement("style");
@@ -215,11 +340,28 @@
 #maestria .mt-h-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #maestria .mt-h-top span{font-size:.82rem;color:var(--muted,#7d684d)}
 #maestria .mt-h-motivo{white-space:pre-wrap;margin-top:3px}
+#maestria .mt-x{font:inherit;font-size:.78rem;margin-left:6px;border:1px solid #d7a094;background:#fbe9e3;color:#8e2a1f;border-radius:999px;padding:1px 9px;cursor:pointer}
+#maestria .mt-tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+#maestria .mt-tipo{font:inherit;font-weight:bold;border:1px solid var(--line,#c9a96b);background:var(--sand-0,#f6edd7);border-radius:10px;padding:7px;cursor:pointer;color:var(--sand-5,#3d2b1d)}
+#maestria .mt-tipo-pv[aria-pressed="true"]{background:#9b3b2e;color:#fff3e0;border-color:#9b3b2e}
+#maestria .mt-tipo-pm[aria-pressed="true"]{background:#2f5a8a;color:#fff3e0;border-color:#2f5a8a}
+#maestria .mt-tipo-iluminacao[aria-pressed="true"]{background:#b8891f;color:#fff3e0;border-color:#b8891f}
+#maestria .mt-linha{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+#maestria .mt-form label,#maestria .mt-login label{display:grid;gap:3px;font-size:.8rem;font-weight:bold;color:var(--sand-5,#3d2b1d)}
+#maestria .mt-form select,#maestria .mt-form input,#maestria .mt-form textarea,#maestria .mt-login input{font:inherit;font-weight:normal;padding:5px 8px;border-radius:8px;border:1px solid var(--line,#c9a96b);background:#fffaf0}
+#maestria .mt-form input[type=number]{width:90px}
+#maestria .mt-motivo{margin-top:10px}#maestria .mt-motivo textarea{width:100%;resize:vertical;box-sizing:border-box}
+#maestria .mt-previa{margin:10px 0;padding:7px 12px;border:1px dashed var(--line,#c9a96b);border-radius:10px;background:var(--sand-0,#f6edd7);font-size:.92rem}
+#maestria .mt-previa.mt-erro,#maestria .mt-erro{color:#8e2a1f}
+#maestria .mt-pri{background:#8e2a1f;color:#fff3e0;border-color:#6b1d15;cursor:pointer}
+#maestria .mt-pri:disabled{opacity:.6;cursor:wait}
 `;
   document.head.append(css);
 
   function ligar() {
     criarAba();
+    const sec = document.getElementById("maestria");
+    if (sec) ligarEventos(sec);
     desenhar();
     // a ficha descobre o próprio id depois de carregar: confere de tempos em tempos
     setInterval(() => carregar(false), 2000);
