@@ -161,7 +161,9 @@ button,input,select,textarea{font:inherit;color:inherit}
   box-shadow:0 6px 10px rgba(0,0,0,.5);transform:rotate(var(--giro,0deg))}
 .plaquinha.minha .tabua,.plaquinha.mestre .tabua{cursor:pointer}
 .plaquinha .tabua:hover{filter:brightness(1.05)}
-.plaquinha .quem{display:block;font:19px/1.15 var(--fell)}
+.plaquinha .quem{display:block;font:19px/1.15 var(--fell);overflow-wrap:anywhere;hyphens:auto}
+.plaquinha .quem.longo{font-size:16px}.plaquinha .quem.muito-longo{font-size:14px;line-height:1.2}
+.plaquinha .tabua{min-width:0;transform-origin:50% -8px}
 .plaquinha .npc{font:italic 13px var(--fell);opacity:.75}
 .plaquinha .onde{display:block;font:italic 14px/1.3 var(--fell);margin-top:3px;color:#4e3820}
 /* fora: placa virada, madeira escura */
@@ -170,6 +172,28 @@ button,input,select,textarea{font:inherit;color:inherit}
 .plaquinha.missao .tabua{box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 0 0 2px #6f9b86}
 .plaquinha .voce{display:inline-block;margin-left:4px;font:italic 13px var(--fell);color:var(--lacre)}
 .plaquinha.fora .voce{color:#ffb19f}
+/* duas áreas do mural; as placas se arrastam de uma para a outra */
+.zonas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.zonas{grid-template-columns:1fr}}
+.zona{border-radius:8px;padding:10px 10px 16px;border:2px dashed transparent;transition:border-color .2s,background .2s,box-shadow .2s;min-height:120px}
+.zona.escura{background:rgba(0,0,0,.18)}
+.zona-tit{font:italic 15px var(--fell);color:#d9c39b;text-align:center;margin:0 0 10px;letter-spacing:.04em}
+.zona-tit b{font-style:normal;color:#f0d9a8}
+.zona.alvo{border-color:#d9b26a;background:rgba(217,178,106,.12);box-shadow:inset 0 0 22px rgba(217,178,106,.25)}
+.zona .vazio-zona{grid-column:1/-1;text-align:center;font:italic 14px var(--fell);color:#a8916f;padding:16px 4px;border:1px dashed #5a4330;border-radius:6px}
+.zona[hidden]{display:none}
+.zonas.so-uma{grid-template-columns:1fr}
+.plaquinha.arrastavel .tabua{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.plaquinha:hover .tabua{animation:balanca 1.1s ease-in-out}
+.plaquinha.levantada{opacity:.25}
+.plaquinha.levantada .tabua{animation:none}
+.plaquinha.chegou .tabua{animation:pendura .9s cubic-bezier(.3,1.5,.5,1)}
+.placa-voando{position:fixed;z-index:9000;pointer-events:none;margin:0;transition:transform .12s ease-out}
+.placa-voando .tabua{box-shadow:0 18px 26px rgba(0,0,0,.6)!important;cursor:grabbing;animation:none!important}
+.placa-voando.soltando{transition:left .32s cubic-bezier(.3,1.2,.5,1),top .32s cubic-bezier(.3,1.2,.5,1),transform .32s ease,opacity .32s}
+@keyframes balanca{0%,100%{transform:rotate(var(--giro,0deg))}25%{transform:rotate(calc(var(--giro,0deg) + 3deg))}60%{transform:rotate(calc(var(--giro,0deg) - 2deg))}}
+@keyframes pendura{0%{transform:rotate(calc(var(--giro,0deg) - 12deg)) translateY(-6px)}35%{transform:rotate(calc(var(--giro,0deg) + 8deg))}65%{transform:rotate(calc(var(--giro,0deg) - 4deg))}100%{transform:rotate(var(--giro,0deg))}}
+@media(prefers-reduced-motion:reduce){.plaquinha .tabua{animation:none!important}.placa-voando,.placa-voando.soltando{transition:none}}
 .contagem-presenca{font:italic 17px var(--fell);color:var(--cinza-luz);margin:10px 2px 0}
 
 /* recado do mestre: bilhete pregado */
@@ -435,7 +459,7 @@ dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wr
     <div class="salao-baixo">
       <div>
         <h2 class="subtitulo">Mural de presença</h2>
-        <p class="legenda">Placa clara: está em casa. Placa escura: saiu, e o bilhete diz para onde.</p>
+        <p class="legenda">Placa clara: está em casa. Placa escura: saiu, e o bilhete diz para onde. Arraste a sua placa de um lado para o outro (ou clique nela).</p>
         <div class="mural">
           <div class="mural-filtros" id="filtrosMural">
             <button type="button" data-f="todos" aria-pressed="true">Todos</button>
@@ -443,7 +467,10 @@ dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wr
             <button type="button" data-f="fora" aria-pressed="false">Fora</button>
             <input type="search" id="buscaMembro" placeholder="Procurar alguém" aria-label="Procurar membro">
           </div>
-          <div class="placas" id="placas"></div>
+          <div class="zonas" id="placas">
+            <div class="zona" data-zona="base"><p class="zona-tit"><b>Em casa</b></p><div class="placas" data-placas="base"></div></div>
+            <div class="zona escura" data-zona="fora"><p class="zona-tit"><b>Fora de casa</b></p><div class="placas" data-placas="fora"></div></div>
+          </div>
         </div>
         <p class="contagem-presenca" id="contagemPresenca"></p>
       </div>
@@ -1003,19 +1030,28 @@ function desenharMural() {
     .filter(({ s }) => f === "todos" || (f === "base" ? s.tipo === "base" : s.tipo !== "base"))
     .filter(({ m }) => !busca || (m.nome || "").toLowerCase().includes(busca))
     .sort((a, b) => (ehMeu(b.m) - ehMeu(a.m)) || (ordem[a.s.tipo] - ordem[b.s.tipo]) || (a.m.nome || "").localeCompare(b.m.nome || "", "pt-BR"));
-  $("placas").innerHTML = lista.length ? lista.map(({ m, s }) => {
+  const placa = ({ m, s }) => {
     const pode = E.mestre || ehMeu(m);
     let onde = STATUS[s.tipo];
     if (s.tipo === "missao") onde = `em missão: ${s.missao.titulo}`;
     else if (s.nota) onde = s.tipo === "base" ? s.nota : `${STATUS[s.tipo]}: ${s.nota}`;
     if (s.retorno) onde += `, volta lá por ${fdCurta(s.retorno)}`;
     if (s.tipo === "base" && !s.nota && s.inscrito.length) onde = `assinou “${s.inscrito[0].titulo}”`;
-    const cls = ["plaquinha", s.tipo !== "base" && "fora", s.tipo === "missao" && "missao", ehMeu(m) && "minha", E.mestre && "mestre"].filter(Boolean).join(" ");
+    const cls = ["plaquinha", s.tipo !== "base" && "fora", s.tipo === "missao" && "missao", ehMeu(m) && "minha", E.mestre && "mestre", pode && "arrastavel", E.chegou === chave(m) && "chegou"].filter(Boolean).join(" ");
     const tag = pode ? "button" : "div";
-    return `<div class="${cls}" style="--giro:${GIRO(m.id)}deg"><${tag} class="tabua" ${pode ? `type="button" data-membro="${esc(chave(m))}" title="Mudar a placa de ${esc(m.nome)}"` : ""}>
-      <span class="quem">${esc(m.nome || m.id)}${ehMeu(m) ? '<span class="voce">você</span>' : ""}${m.tipo === "npc" ? ' <span class="npc">(NPC)</span>' : ""}</span>
+    const nome = m.nome || m.id, tam = nome.length > 26 ? " muito-longo" : nome.length > 16 ? " longo" : "";
+    return `<div class="${cls}" style="--giro:${GIRO(m.id)}deg" data-chave="${esc(chave(m))}"><${tag} class="tabua" ${pode ? `type="button" data-membro="${esc(chave(m))}" title="Mudar a placa de ${esc(nome)} (clique ou arraste)"` : `title="${esc(nome)}"`}>
+      <span class="quem${tam}">${esc(nome)}${ehMeu(m) ? '<span class="voce">você</span>' : ""}${m.tipo === "npc" ? ' <span class="npc">(NPC)</span>' : ""}</span>
       <span class="onde">${esc(onde)}</span></${tag}></div>`;
-  }).join("") : `<p class="vazio">Ninguém com esse nome no mural.</p>`;
+  };
+  E.chegou = null;
+  const casa = lista.filter(x => x.s.tipo === "base"), longe = lista.filter(x => x.s.tipo !== "base");
+  const vazio = t => `<p class="vazio-zona">${busca ? "Ninguém com esse nome aqui." : t}</p>`;
+  document.querySelector('[data-placas="base"]').innerHTML = casa.map(placa).join("") || vazio("Ninguém em casa. Arraste uma placa para cá.");
+  document.querySelector('[data-placas="fora"]').innerHTML = longe.map(placa).join("") || vazio("Todos em casa. Arraste uma placa para cá quando alguém sair.");
+  document.querySelector('[data-zona="base"]').hidden = f === "fora";
+  document.querySelector('[data-zona="fora"]').hidden = f === "base";
+  $("placas").classList.toggle("so-uma", f !== "todos");
   const fora = E.membros.length - emCasa();
   $("contagemPresenca").textContent = `${plural(emCasa(), "placa clara", "placas claras")} e ${plural(fora, "escura", "escuras")} no mural.`;
 }
@@ -1039,17 +1075,127 @@ function desenharBoatos() {
 
 let membroEditando = null;
 $("placas").addEventListener("click", ev => {
+  if (arrasto.acabou) { arrasto.acabou = false; return; }
   const b = ev.target.closest("[data-membro]"); if (!b) return;
   const m = membroDe(b.dataset.membro); if (!m) return;
   membroEditando = m;
   const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
   const s = estadoMembro(m);
   $("dlgStatusTit").textContent = ehMeu(m) && !E.mestre ? "Onde você está?" : `Onde está ${m.nome || m.id}?`;
-  $("sStatus").value = st?.status || "base"; $("sNota").value = st?.nota || "";
+  $("sStatus").value = membroEditando.statusPedido || st?.status || "base"; $("sNota").value = st?.nota || "";
   campoData($("sRetorno"), st?.retorno);
   $("sAjuda").textContent = s.tipo === "missao" ? `Está em “${s.missao.titulo}”. Enquanto a missão estiver em andamento, a placa mostra a missão.` : "";
   $("dlgStatus").showModal();
 });
+/* ---------- arrastar placas entre "Em casa" e "Fora de casa" ----------
+   Mouse: arrasta na hora. Toque: segura um instante e arrasta (senão rola a página).
+   Soltar em "Em casa" pendura a placa clara direto. Soltar em "Fora" abre o
+   bilhete já com "Saiu" marcado, para dizer para onde foi. */
+const arrasto = { el: null, voando: null, membro: null, de: null, x0: 0, y0: 0, dx: 0, dy: 0, ultX: 0, ativo: false, acabou: false, timer: 0, tipo: "" };
+function zonaEm(x, y) {
+  const z = document.elementsFromPoint(x, y).find(e => e.matches?.("[data-zona]"));
+  return z && !z.hidden ? z : null;
+}
+function comecarArrasto() {
+  const a = arrasto, r = a.el.getBoundingClientRect();
+  a.ativo = true; a.dx = a.x0 - r.left; a.dy = a.y0 - r.top;
+  const v = a.el.cloneNode(true);
+  v.classList.add("placa-voando"); v.classList.remove("levantada", "chegou");
+  v.style.width = r.width + "px"; v.style.left = r.left + "px"; v.style.top = r.top + "px";
+  document.body.append(v); a.voando = v;
+  a.el.classList.add("levantada");
+  window.Som?.tocar("couro");
+  if (navigator.vibrate && a.tipo === "touch") navigator.vibrate(15);
+}
+function moverArrasto(x, y) {
+  const a = arrasto, v = a.voando;
+  const vel = Math.max(-18, Math.min(18, (x - a.ultX) * 1.4)); a.ultX = x;
+  v.style.left = x - a.dx + "px"; v.style.top = y - a.dy + "px";
+  v.style.transform = `rotate(${vel}deg) scale(1.06)`;
+  const z = zonaEm(x, y);
+  document.querySelectorAll("[data-zona]").forEach(e => e.classList.toggle("alvo", e === z && e.dataset.zona !== a.de));
+}
+function limparArrasto() {
+  const a = arrasto; clearTimeout(a.timer);
+  document.querySelectorAll("[data-zona].alvo").forEach(e => e.classList.remove("alvo"));
+  removeEventListener("pointermove", aoMover); removeEventListener("pointerup", aoSoltar); removeEventListener("pointercancel", aoCancelar);
+  a.el = null; a.ativo = false;
+}
+// a placa voa até onde vai ficar (ou volta) e some
+function pousar(destino, depois) {
+  const v = arrasto.voando; arrasto.voando = null;
+  if (!v) return depois?.();
+  const r = destino?.getBoundingClientRect();
+  if (semMovimento() || !r) { v.remove(); return depois?.(); }
+  v.classList.add("soltando");
+  v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.transform = "rotate(0deg) scale(1)";
+  setTimeout(() => { v.remove(); depois?.(); }, 330);
+}
+function aoMover(ev) {
+  const a = arrasto;
+  if (!a.ativo) {
+    const longe = Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) > 6;
+    if (a.tipo === "touch") { if (longe) limparArrasto(); return; }   // rolou a página antes de segurar
+    if (!longe) return;
+    comecarArrasto();
+  }
+  ev.preventDefault();
+  moverArrasto(ev.clientX, ev.clientY);
+}
+async function aoSoltar(ev) {
+  const a = arrasto;
+  if (!a.ativo) return limparArrasto();
+  a.acabou = true; setTimeout(() => (a.acabou = false), 400);
+  const el = a.el, m = a.membro, de = a.de, z = zonaEm(ev.clientX, ev.clientY);
+  limparArrasto();
+  if (!z || z.dataset.zona === de) { pousar(el, () => el.classList.remove("levantada")); return; }
+  const lista = z.querySelector(".placas");
+  if (z.dataset.zona === "base") {
+    // move já na tela; o banco confirma em seguida
+    lista.querySelector(".vazio-zona")?.remove();
+    lista.prepend(el); el.classList.remove("fora", "missao");
+    pousar(el, () => { el.classList.remove("levantada"); el.classList.add("chegou"); });
+    const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: "base", nota: "", retorno: null, atualizado_em: new Date().toISOString() };
+    if (await rodar(sb.from("base_status").upsert(linha), `${m.nome || m.id} está em casa.`, "batida")) {
+      await registrar("status", `${m.nome || m.id} está em casa`);
+      if (estadoMembro(m).tipo === "missao") avisar("Ainda está numa missão em andamento: a placa segue mostrando a missão até ela acabar.");
+      E.chegou = chave(m);
+    }
+    carregar(true);
+  } else {
+    pousar(el, () => el.classList.remove("levantada"));
+    membroEditando = { ...m, statusPedido: "fora" };
+    abrirPlacaPara(m, "fora");
+  }
+}
+function aoCancelar() { const el = arrasto.el; limparArrasto(); if (el) pousar(el, () => el.classList.remove("levantada")); }
+function abrirPlacaPara(m, status) {
+  const b = document.querySelector(`#placas [data-membro="${CSS.escape(chave(m))}"]`);
+  if (!b) return;
+  membroEditando = m;
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  $("dlgStatusTit").textContent = ehMeu(m) && !E.mestre ? "Para onde você foi?" : `Para onde ${m.nome || m.id} foi?`;
+  $("sStatus").value = status; $("sNota").value = st?.status !== "base" ? st?.nota || "" : "";
+  campoData($("sRetorno"), st?.status !== "base" ? st?.retorno : null);
+  $("sAjuda").textContent = "";
+  $("dlgStatus").showModal();
+  setTimeout(() => $("sNota").focus(), 50);
+}
+$("placas").addEventListener("pointerdown", ev => {
+  if (ev.button !== 0) return;
+  const b = ev.target.closest("[data-membro]"); if (!b) return;
+  const m = membroDe(b.dataset.membro); if (!m) return;
+  const a = arrasto;
+  a.el = b.closest(".plaquinha"); a.membro = m; a.de = b.closest("[data-zona]")?.dataset.zona;
+  a.x0 = a.ultX = ev.clientX; a.y0 = ev.clientY; a.tipo = ev.pointerType; a.ativo = false;
+  addEventListener("pointermove", aoMover, { passive: false });
+  addEventListener("pointerup", aoSoltar); addEventListener("pointercancel", aoCancelar);
+  if (ev.pointerType === "touch") a.timer = setTimeout(() => { if (a.el && !a.ativo) { comecarArrasto(); moverArrasto(a.x0, a.y0); } }, 260);
+});
+// toque segurando: não deixa a página rolar nem abrir o menu de contexto enquanto arrasta
+addEventListener("touchmove", ev => { if (arrasto.ativo) ev.preventDefault(); }, { passive: false });
+$("placas").addEventListener("contextmenu", ev => { if (arrasto.el) ev.preventDefault(); });
+
 $("formStatus").onsubmit = async ev => {
   ev.preventDefault();
   const m = membroEditando; if (!m) return;
