@@ -173,10 +173,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .plaquinha .voce{display:inline-block;margin-left:4px;font:italic 13px var(--fell);color:var(--lacre)}
 .plaquinha.fora .voce{color:#ffb19f}
 /* duas áreas do mural; as placas se arrastam de uma para a outra */
-.zonas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:700px){.zonas{grid-template-columns:1fr}}
+.zonas{display:grid;grid-template-columns:1fr;gap:12px}
+/* salão: o mural ocupa a largura toda; recado e conversas vão embaixo, lado a lado */
+.salao-baixo.mural-largo{grid-template-columns:1fr}
+.salao-baixo.mural-largo > aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:26px;align-items:start}
+.salao-baixo.mural-largo > aside > #recado{grid-row:1 / span 4}
+@media(max-width:760px){.salao-baixo.mural-largo > aside{grid-template-columns:1fr}.salao-baixo.mural-largo > aside > #recado{grid-row:auto}}
 .zona{border-radius:8px;padding:10px 10px 16px;border:2px dashed transparent;transition:border-color .2s,background .2s,box-shadow .2s;min-height:120px}
 .zona.escura{background:rgba(0,0,0,.18)}
+.zona .placas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .zona-tit{font:italic 15px var(--fell);color:#d9c39b;text-align:center;margin:0 0 10px;letter-spacing:.04em}
 .zona-tit b{font-style:normal;color:#f0d9a8}
 .zona.alvo{border-color:#d9b26a;background:rgba(217,178,106,.12);box-shadow:inset 0 0 22px rgba(217,178,106,.25)}
@@ -456,7 +461,7 @@ dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wr
   <!-- SALÃO -->
   <section class="lugar" data-lugar="salao" hidden>
     <div class="corredor" id="corredor"></div>
-    <div class="salao-baixo">
+    <div class="salao-baixo mural-largo">
       <div>
         <h2 class="subtitulo">Mural de presença</h2>
         <p class="legenda">Placa clara: está em casa. Placa escura: saiu, e o bilhete diz para onde. Arraste a sua placa de um lado para o outro (ou clique nela).</p>
@@ -1040,7 +1045,7 @@ function desenharMural() {
     const cls = ["plaquinha", s.tipo !== "base" && "fora", s.tipo === "missao" && "missao", ehMeu(m) && "minha", E.mestre && "mestre", pode && "arrastavel", E.chegou === chave(m) && "chegou"].filter(Boolean).join(" ");
     const tag = pode ? "button" : "div";
     const nome = m.nome || m.id, tam = nome.length > 26 ? " muito-longo" : nome.length > 16 ? " longo" : "";
-    return `<div class="${cls}" style="--giro:${GIRO(m.id)}deg" data-chave="${esc(chave(m))}"><${tag} class="tabua" ${pode ? `type="button" data-membro="${esc(chave(m))}" title="Mudar a placa de ${esc(nome)} (clique ou arraste)"` : `title="${esc(nome)}"`}>
+    return `<div class="${cls}" style="--giro:${GIRO(m.id)}deg" data-chave="${esc(chave(m))}"><${tag} class="tabua" ${pode ? `type="button" data-som="nenhum" data-membro="${esc(chave(m))}" title="Mudar a placa de ${esc(nome)} (clique ou arraste)"` : `title="${esc(nome)}"`}>
       <span class="quem${tam}">${esc(nome)}${ehMeu(m) ? '<span class="voce">você</span>' : ""}${m.tipo === "npc" ? ' <span class="npc">(NPC)</span>' : ""}</span>
       <span class="onde">${esc(onde)}</span></${tag}></div>`;
   };
@@ -1104,7 +1109,7 @@ function comecarArrasto() {
   v.style.width = r.width + "px"; v.style.left = r.left + "px"; v.style.top = r.top + "px";
   document.body.append(v); a.voando = v;
   a.el.classList.add("levantada");
-  window.Som?.tocar("couro");
+  window.Som?.tocar("couro", 0.3);
   if (navigator.vibrate && a.tipo === "touch") navigator.vibrate(15);
 }
 function moverArrasto(x, y) {
@@ -1156,7 +1161,8 @@ async function aoSoltar(ev) {
     lista.prepend(el); el.classList.remove("fora", "missao");
     pousar(el, () => { el.classList.remove("levantada"); el.classList.add("chegou"); });
     const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: "base", nota: "", retorno: null, atualizado_em: new Date().toISOString() };
-    if (await rodar(sb.from("base_status").upsert(linha), `${m.nome || m.id} está em casa.`, "batida")) {
+    if (await rodar(sb.from("base_status").upsert(linha), `${m.nome || m.id} está em casa.`)) {
+      window.Som?.tocar("batida", 0.3);
       await registrar("status", `${m.nome || m.id} está em casa`);
       if (estadoMembro(m).tipo === "missao") avisar("Ainda está numa missão em andamento: a placa segue mostrando a missão até ela acabar.");
       E.chegou = chave(m);
@@ -1200,7 +1206,8 @@ $("formStatus").onsubmit = async ev => {
   ev.preventDefault();
   const m = membroEditando; if (!m) return;
   const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: $("sStatus").value, nota: $("sNota").value.trim(), retorno: $("sRetorno").ler(), atualizado_em: new Date().toISOString() };
-  if (await rodar(sb.from("base_status").upsert(linha), "Placa pendurada.", "batida")) {
+  if (await rodar(sb.from("base_status").upsert(linha), "Placa pendurada.")) {
+    window.Som?.tocar("batida", 0.3);
     await registrar("status", linha.status === "base" ? `${m.nome || m.id} está em casa${linha.nota ? ` (${linha.nota})` : ""}` : `${m.nome || m.id} ${STATUS[linha.status]}${linha.nota ? `: ${linha.nota}` : ""}${linha.retorno ? `, volta lá por ${fd(linha.retorno)}` : ""}`);
     $("dlgStatus").close(); carregar(true);
   }
