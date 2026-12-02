@@ -282,7 +282,14 @@
       <p class="faixa"></p>`;
     document.body.append(btn, painel);
     btn.addEventListener("click", () => { painel.hidden = !painel.hidden; btn.setAttribute("aria-expanded", String(!painel.hidden)); desenharPainel(); });
-    document.addEventListener("click", ev => { if (!painel.hidden && !painel.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) { painel.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
+    // clicar fora fecha. composedPath() guarda o caminho do clique mesmo se o botão
+    // já trocou o ícone/texto de dentro (ev.target pode ter saído da página)
+    document.addEventListener("click", ev => {
+      if (painel.hidden) return;
+      const caminho = ev.composedPath ? ev.composedPath() : [ev.target];
+      if (caminho.includes(painel) || caminho.includes(btn)) return;
+      painel.hidden = true; btn.setAttribute("aria-expanded", "false");
+    });
     document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !painel.hidden) { painel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); } });
     painel.querySelectorAll("input[type=range]").forEach(r => r.addEventListener("input", () => {
       prefs[r.dataset.k] = Number(r.value) / 100; salvar(); desenharPainel();
@@ -297,7 +304,9 @@
   }
   function desenharPainel() {
     if (!btn) return;
-    btn.innerHTML = (prefs.mudo ? ICONE_MUDO : ICONE_SOM) + `<span>${prefs.mudo ? "Som desligado" : "Som"}</span>`;
+    // só troca o miolo do botão quando muda (som ligado/desligado)
+    const miolo = (prefs.mudo ? ICONE_MUDO : ICONE_SOM) + `<span>${prefs.mudo ? "Som desligado" : "Som"}</span>`;
+    if (btn.dataset.miolo !== String(!!prefs.mudo)) { btn.innerHTML = miolo; btn.dataset.miolo = String(!!prefs.mudo); }
     btn.classList.toggle("mudo", !!prefs.mudo);
     btn.title = prefs.mudo ? "Som desligado (clique para ajustar)" : "Volume da música e dos efeitos";
     btn.setAttribute("aria-label", btn.title);
