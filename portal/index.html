@@ -23,24 +23,22 @@
 
 /* ---- grupos, cards compactos e atalhos ---- */
 .grupo{margin:0 0 34px}
-/* grupos lado a lado: cada um é uma coluna de cards baixinhos */
-#grupos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px;align-items:start}
-#grupos .grupo{margin:0}
-@media(max-width:980px){#grupos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){#grupos{grid-template-columns:1fr}}
-.grupo .cards{display:grid;grid-template-columns:1fr;gap:10px}
-.card-wrap{position:relative;animation:sobe .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n,0) * 45ms)}
-.card-wrap .card{min-height:0;height:100%;flex-direction:row;align-items:center;width:100%;font:inherit}
-.card .art{height:auto;width:72px;flex:none;align-self:stretch;padding:10px 0}
-.art:after{display:none}
-.card .art{border-right:1px solid #e4b97622}
+/* um card por grupo; o clique abre a janela com as opções do grupo */
+#grupos .cards>.card-wrap{flex:0 1 calc((100% - 36px)/3);min-width:0}
+@media(max-width:850px){#grupos .cards>.card-wrap{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:540px){#grupos .cards>.card-wrap{flex-basis:100%}}
+.card-wrap{position:relative;animation:sobe .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n,0) * 60ms)}
+.card-wrap .card{height:100%;width:100%;font:inherit}
+.card .art{height:110px}
+.art .ico{width:58px;height:58px}
+.card .itens{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:8px}
+.card .itens span{font-size:11px;color:#e4cfa6;border:1px solid #9d826566;border-radius:999px;padding:1px 9px;background:#ffffff08}
+.voltar{position:absolute;left:14px;top:13px;border:0;background:#ffffff10;color:#e5d6be;cursor:pointer;border-radius:8px;height:30px;padding:0 10px;font:12px 'DM Sans',sans-serif}
+.voltar:hover{background:#ffffff28}
 .ico{display:block;width:40px;height:40px;background:linear-gradient(165deg,#fbe7b8,#d7a65b 55%,#8c6331);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .art .sombra{filter:drop-shadow(0 5px 8px #000c);transition:transform .3s ease}
 .card:hover .sombra,.card:focus-visible .sombra{transform:scale(1.12) rotate(-4deg)}
-.card .details{padding:11px 42px 12px 14px;gap:3px}
-.card .name{font-size:17px}
-.card .name .arrow{display:none}
-.card .desc{font-size:12px}
+.card .details{padding:14px 20px 17px}
 .pin{position:absolute;top:9px;right:9px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid transparent;background:transparent;cursor:pointer;display:grid;place-items:center;opacity:.45;transition:opacity .2s,background .2s,transform .2s,border-color .2s}
 .pin .ico{width:17px;height:17px;background:#e4c98f}
 .card-wrap:hover .pin,.pin:focus-visible{opacity:1}
@@ -62,7 +60,8 @@
 .choice-linha .choice{padding-right:78px}
 @keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes fincar{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-18deg)}100%{transform:scale(1)}}
-@media(max-width:540px){.card .art{width:62px}}
+#dialogChoices{animation:sobe .25s ease}
+.dialog{max-height:calc(100vh - 40px);overflow:auto}
 </style>
 <link rel="stylesheet" href="../encanto.css">
 </head>
@@ -76,7 +75,7 @@
 </main>
 <footer class="footer"><span>✧ &nbsp; LA MAGIE — PORTAL DA CAMPANHA</span><span>Que suas histórias sejam lembradas.</span></footer>
 </div>
-<div class="overlay" id="dialogOverlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="close" id="closeDialog" type="button" aria-label="Fechar">×</button><div class="dialog-head"><span class="dialog-icon" id="dialogIcon" aria-hidden="true"></span><h2 id="dialogTitle"></h2><p id="dialogSubtitle"></p></div><div id="dialogChoices"></div></section></div>
+<div class="overlay" id="dialogOverlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="voltar" id="voltar" type="button" hidden>‹ Voltar</button><button class="close" id="closeDialog" type="button" aria-label="Fechar">×</button><div class="dialog-head"><span class="dialog-icon" id="dialogIcon" aria-hidden="true"></span><h2 id="dialogTitle"></h2><p id="dialogSubtitle"></p></div><div id="dialogChoices"></div></section></div>
 <script>
 const raiz="../";
 const ICONES=raiz+"img/icones/";
@@ -84,19 +83,19 @@ const ico=(nome,extra="")=>`<span class="ico${extra}" style="--ico:url('${ICONES
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* tudo o que pode virar atalho: cards e opções das janelas */
 const GRUPOS=[
- {titulo:"Sua Aventura",itens:[
+ {id:"g-aventura",titulo:"Sua Aventura",icon:"combate",theme:"amber",desc:"Seu personagem e as batalhas em que ele entra.",itens:[
   {id:"fichas",icon:"fichas",tag:"Personagens",title:"Fichas",desc:"As fichas dos personagens jogadores.",url:raiz+"index.html",theme:"amber"},
   {id:"combate",icon:"combate",tag:"Batalha",title:"Combate",desc:"Ordem de iniciativa, vida e condições em jogo.",url:raiz+"combate.html",theme:"red"}]},
- {titulo:"Equipe",itens:[
+ {id:"g-equipe",titulo:"Equipe",icon:"guilda",theme:"green",desc:"A guilda, suas missões e recursos.",itens:[
   {id:"guilda",icon:"guilda",tag:"Guilda",title:"Salão da Guilda",desc:"Missões, inventário e recursos da equipe.",url:raiz+"base.html",theme:"amber"}]},
- {titulo:"Explorar Malkharya",itens:[
+ {id:"g-explorar",titulo:"Explorar Malkharya",icon:"mapa",theme:"gold",desc:"O mundo, seus itens e suas condições.",itens:[
   {id:"mapa",icon:"mapa",tag:"Atlas",title:"Mapa",desc:"Continentes, reinos e cidades de Malkharya.",url:raiz+"mapa.html",theme:"gold"},
   {id:"compendio",icon:"livro",tag:"Biblioteca",title:"Compêndio",desc:"Itens, equipamentos e descobertas do mundo.",url:raiz+"compendio_pack/compendio.html",theme:"blue"},
   {id:"codice",icon:"codice",tag:"Condições",title:"Códice",desc:"As condições da campanha e seus efeitos.",url:raiz+"condicoes.html",theme:"purple"}]},
- {titulo:"Crônicas e Registros",itens:[
+ {id:"g-cronicas",titulo:"Crônicas e Registros",icon:"cronicas",theme:"purple",desc:"O que aconteceu, sessão a sessão.",itens:[
   {id:"timeline",icon:"timeline",tag:"Crônicas",title:"Timeline",desc:"A história e os acontecimentos da campanha.",dialog:"timeline",theme:"purple"},
   {id:"diario",icon:"cronicas",tag:"Sessões",title:"Diário",desc:"Cada sessão e o que aconteceu a portas fechadas com você.",url:raiz+"diario.html",theme:"blue"}]},
- {titulo:"Ferramentas",itens:[
+ {id:"g-ferramentas",titulo:"Ferramentas",icon:"gestao",theme:"red",desc:"Câmbio e as ferramentas do mestre.",itens:[
   {id:"cambio",icon:"moedas",tag:"Economia",title:"Câmbio",desc:"Converta moedas e consulte valores.",url:raiz+"Cambio.html",theme:"green"},
   {id:"gestao",icon:"gestao",tag:"Ferramentas do mestre",title:"Gestão de Mundo",desc:"NPCs, Monstruário, combates, equipes e maestria.",dialog:"mundo",theme:"red"}]}
 ];
@@ -113,9 +112,11 @@ const modalData={
   {id:"tl-individual",icon:"vela",title:"Individual",subtitle:"Histórias e cronologias individuais",url:raiz+"Timeline%20Individual.html"}
  ]}
 };
+// cada grupo vira uma janela com as suas opções
+GRUPOS.forEach(g=>{modalData[g.id]={icon:g.icon,title:g.titulo,subtitle:g.desc,choices:g.itens.map(i=>({id:i.id,icon:i.icon,title:i.title,subtitle:i.desc,url:i.url,dialog:i.dialog}))}});
 const TODOS={};
-GRUPOS.forEach(g=>g.itens.forEach(i=>TODOS[i.id]=i));
-Object.values(modalData).forEach(m=>m.choices.forEach(c=>TODOS[c.id]={...c,tituloAtalho:`${c.title}`}));
+GRUPOS.forEach(g=>{TODOS[g.id]={id:g.id,icon:g.icon,title:g.titulo,dialog:g.id};g.itens.forEach(i=>TODOS[i.id]=i)});
+Object.values(modalData).forEach(m=>m.choices.forEach(c=>{if(!TODOS[c.id])TODOS[c.id]=c}));
 
 /* atalhos ficam neste navegador */
 const CHAVE_AT="laMagie.portal.atalhos";
@@ -125,18 +126,17 @@ const fixado=id=>atalhos.includes(id);
 const botaoPin=id=>`<button class="pin" type="button" data-pin="${id}" aria-pressed="${fixado(id)}" title="${fixado(id)?"Tirar dos atalhos":"Fixar nos atalhos"}" aria-label="${fixado(id)?"Tirar dos atalhos":"Fixar nos atalhos"}: ${esc(TODOS[id].title)}">${ico("alfinete")}</button>`;
 
 function desenharGrupos(){
-  let n=0;
-  document.getElementById("grupos").innerHTML=GRUPOS.map(g=>`<section class="grupo"><div class="section-head"><h2>${esc(g.titulo)}</h2></div><div class="cards">${g.itens.map(i=>{
-    const dentro=`<span class="art"><span class="sombra">${ico(i.icon)}</span></span><span class="details"><span class="tag">${esc(i.tag)}</span><span class="name">${esc(i.title)}</span><span class="desc">${esc(i.desc)}</span></span>`;
-    const card=i.dialog?`<button class="card" type="button" data-dialog="${i.dialog}" data-theme="${i.theme}">${dentro}</button>`:`<a class="card" href="${i.url}" data-theme="${i.theme}">${dentro}</a>`;
-    return `<div class="card-wrap" style="--n:${n++}">${card}${botaoPin(i.id)}</div>`}).join("")}</div></section>`).join("");
+  document.getElementById("grupos").innerHTML=`<div class="cards">${GRUPOS.map((g,n)=>`<div class="card-wrap" style="--n:${n}"><button class="card" type="button" data-dialog="${g.id}" data-theme="${g.theme}">
+    <span class="art"><span class="sombra">${ico(g.icon)}</span></span>
+    <span class="details"><span class="name">${esc(g.titulo)}<span class="arrow">›</span></span><span class="desc">${esc(g.desc)}</span>
+    <span class="itens">${g.itens.map(i=>`<span>${esc(i.title)}</span>`).join("")}</span></span></button>${botaoPin(g.id)}</div>`).join("")}</div>`;
 }
 function desenharAtalhos(){
   const sec=document.getElementById("atalhos");
   document.getElementById("listaAtalhos").innerHTML=atalhos.length?atalhos.map((id,k)=>{const i=TODOS[id];
     return i.dialog?`<button class="atalho" type="button" data-dialog="${i.dialog}" style="animation-delay:${k*40}ms">${ico(i.icon)}${esc(i.title)}</button>`
       :`<a class="atalho" href="${i.url}" style="animation-delay:${k*40}ms">${ico(i.icon)}${esc(i.title)}</a>`}).join("")
-    :`<p class="dica">Clique no alfinete de um card (ou de uma opção da Gestão de Mundo e da Timeline) para fixar um atalho aqui.</p>`;
+    :`<p class="dica">Clique no alfinete de um card ou de uma opção dentro dele para fixar um atalho aqui.</p>`;
 }
 function alternarPin(id,btn){
   atalhos=fixado(id)?atalhos.filter(x=>x!==id):[...atalhos,id];salvarAt();
@@ -148,17 +148,28 @@ const overlay=document.getElementById("dialogOverlay");
 const closeBtn=document.getElementById("closeDialog");
 let anterior=null;
 function fechar(){overlay.hidden=true;document.body.style.overflow="";if(anterior)anterior.focus()}
-function abrir(tipo,origem){const data=modalData[tipo];if(!data)return;anterior=origem;document.getElementById("dialogIcon").innerHTML=ico(data.icon);document.getElementById("dialogTitle").textContent=data.title;document.getElementById("dialogSubtitle").textContent=data.subtitle;
-  document.getElementById("dialogChoices").innerHTML=data.choices.map(c=>`<div class="choice-linha"><a class="choice" href="${c.url}"><span class="choice-icon">${ico(c.icon)}</span><span><b>${esc(c.title)}</b><small>${esc(c.subtitle)}</small></span><span class="chevron">›</span></a>${botaoPin(c.id)}</div>`).join("");
+let pilha=[];
+function abrir(tipo,origem,dentro=false){const data=modalData[tipo];if(!data)return;
+  if(!dentro){anterior=origem;pilha=[]}
+  pilha.push(tipo);
+  document.getElementById("dialogIcon").innerHTML=ico(data.icon);document.getElementById("dialogTitle").textContent=data.title;document.getElementById("dialogSubtitle").textContent=data.subtitle;
+  document.getElementById("voltar").hidden=pilha.length<2;
+  const lista=document.getElementById("dialogChoices");
+  lista.innerHTML=data.choices.map(c=>{const miolo=`<span class="choice-icon">${ico(c.icon)}</span><span><b>${esc(c.title)}</b><small>${esc(c.subtitle)}</small></span><span class="chevron">›</span>`;
+    return `<div class="choice-linha">${c.dialog?`<button class="choice" type="button" data-sub="${c.dialog}" style="width:100%;font:inherit;text-align:left;cursor:pointer">${miolo}</button>`:`<a class="choice" href="${c.url}">${miolo}</a>`}${botaoPin(c.id)}</div>`}).join("");
+  lista.style.animation="none";void lista.offsetWidth;lista.style.animation="";
   overlay.hidden=false;document.body.style.overflow="hidden";closeBtn.focus()}
+function voltar(){if(pilha.length<2)return;pilha.pop();abrir(pilha.pop(),null,true)}
 desenharGrupos();desenharAtalhos();
 document.addEventListener("click",ev=>{
   const p=ev.target.closest("[data-pin]");if(p){ev.preventDefault();alternarPin(p.dataset.pin,p);return}
+  const sub=ev.target.closest("[data-sub]");if(sub){abrir(sub.dataset.sub,null,true);return}
+  if(ev.target.closest("#voltar")){voltar();return}
   const d=ev.target.closest("[data-dialog]");if(d)abrir(d.dataset.dialog,d);
 });
 closeBtn.addEventListener("click",fechar);
 overlay.addEventListener("click",event=>{if(event.target===overlay)fechar()});
-document.addEventListener("keydown",event=>{if(overlay.hidden)return;if(event.key==="Escape")fechar();if(event.key==="Tab"){const focusables=[...overlay.querySelectorAll("button,a[href]")];const first=focusables[0],last=focusables[focusables.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
+document.addEventListener("keydown",event=>{if(overlay.hidden)return;if(event.key==="Escape"){if(pilha.length>1)voltar();else fechar()}if(event.key==="Tab"){const focusables=[...overlay.querySelectorAll("button,a[href]")];const first=focusables[0],last=focusables[focusables.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
 </script>
 <script src="../som.js"></script>
 </body></html>
