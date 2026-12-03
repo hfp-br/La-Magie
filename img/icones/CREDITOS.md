@@ -55,3 +55,11 @@ Desenhos de [game-icons.net](https://game-icons.net), licença [CC BY 3.0](https
 ## willdabeast
 
 - escudo.svg ← round-shield
+
+## Brasões (`brasoes/`, para Facções)
+
+game-icons.net, CC BY 3.0. delapouite: castelo ← castle, flor-de-lis ← fleur-de-lys, portao ← medieval-gate.
+lorc: coroa ← crown, espadas ← crossed-swords, dragao ← dragon-head, capuz ← hood, chave ← key, caveira ← skull-crossed-bones,
+torre ← stone-tower, lobo ← wolf-head, sol ← sun, lua ← moon, olho ← eye-shield, bigorna ← anvil, arvore ← tree-branch, leao ← lion,
+corvo ← raven, serpente ← snake, balanca ← scales, mao ← hand, estrela ← star-swirl, aguia ← eagle-emblem, rosa ← rose,
+tridente ← trident, lanterna ← lantern-flame, machado ← battle-axe, ankh ← ankh, lotus ← lotus, escudo-partido ← cracked-shield.

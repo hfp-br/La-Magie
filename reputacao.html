@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reputação — La Magie</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="faccoes.css">
+<style>
+/* Reputação: para cada facção do caderno, onde o personagem acha que está,
+   numa régua de sete marcas, com o histórico das mudanças. */
+.barra{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.barra select,.barra input{background:#14100c;border:1px solid #5a4330;border-radius:999px;padding:6px 14px;color:var(--pergaminho)}
+.abas{display:flex;gap:6px;margin:0 0 16px}
+.abas button{border:1px solid #5a4330;background:transparent;color:#d9c39b;border-radius:999px;padding:4px 14px;cursor:pointer;font:16px var(--fell)}
+.abas button[aria-selected="true"]{background:#d9b26a;color:#2a1b0d;border-color:#d9b26a}
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start}
+@media(max-width:420px){.cartas{grid-template-columns:1fr}}
+.carta{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.carta .cab{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.carta h3{margin:0;font:400 23px/1.1 var(--fell-sc);color:var(--tinta)}
+.carta h3 a{color:inherit;text-decoration:none}.carta h3 a:hover{text-decoration:underline}
+.carta .tipo{font:italic 15px var(--fell);color:var(--tinta-2)}
+.carta .estado{font:italic 16px var(--fell);color:var(--tinta-2)}
+.carta .estado b{font-style:normal;color:var(--c,#7d7262)}
+/* régua: sete marcas, do inimigo jurado ao venerado */
+.regua{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px 0 2px}
+.regua::before{content:"";position:absolute;left:7%;right:7%;top:50%;height:4px;margin-top:-4px;border-radius:2px;
+  background:linear-gradient(90deg,#7d1f17,#a8442f,#b07a3a,#7d7262,#6f8f4a,#3f8065,#c99a2e);opacity:.55}
+.marca{position:relative;z-index:1;display:grid;justify-items:center;gap:4px;border:0;background:none;cursor:pointer;padding:0;color:var(--tinta-2);font:12px/1.1 var(--fell)}
+.marca .ponto{width:20px;height:20px;border-radius:50%;background:#fffaf0;border:3px solid var(--c);transition:transform .2s,box-shadow .2s,background .2s}
+.marca:hover .ponto{transform:scale(1.25)}
+.marca[aria-pressed="true"] .ponto{background:var(--c);transform:scale(1.45);box-shadow:0 0 0 4px rgba(255,250,240,.9),0 0 14px var(--c)}
+.marca[aria-pressed="true"]{color:var(--tinta);font-weight:700}
+.marca.mudou .ponto{animation:pulsa .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pulsa{0%{transform:scale(.6)}50%{transform:scale(1.8)}100%{transform:scale(1.45)}}
+.marca:disabled{cursor:default}
+.marca:disabled:hover .ponto{transform:none}
+.marca:disabled[aria-pressed="true"]:hover .ponto{transform:scale(1.45)}
+.marca .rot{max-width:62px;text-align:center}
+.form-rep{display:grid;gap:8px;background:rgba(255,250,240,.6);border:1px dashed #b08f5c;border-radius:10px;padding:10px 12px;animation:entra .3s ease}
+.form-rep textarea{min-height:60px}
+.form-rep .linha{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.hist summary{cursor:pointer;font:italic 15px var(--fell);color:var(--tinta-2)}
+.hist ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.hist li{border-left:4px solid var(--c);background:rgba(255,250,240,.55);border-radius:0 8px 8px 0;padding:6px 10px;font-size:15px}
+.hist li.secreta{background:repeating-linear-gradient(135deg,rgba(155,44,34,.05) 0 10px,transparent 10px 20px),rgba(255,250,240,.55)}
+.hist .q{font:italic 13px var(--fell);color:var(--tinta-2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* panorama: facções × personagens */
+.panorama{overflow:auto;padding:6px}
+.panorama table{border-collapse:separate;border-spacing:0;min-width:100%}
+.panorama th,.panorama td{padding:8px 10px;text-align:center;border-bottom:1px solid #c9ad80}
+.panorama th{font:400 16px var(--fell-sc);color:var(--tinta)}
+.panorama td:first-child,.panorama th:first-child{text-align:left;position:sticky;left:0;background:#e9d8b4}
+.panorama .nome-f{display:flex;gap:10px;align-items:center;font:18px var(--fell)}
+.selo-n{display:inline-block;border-radius:999px;padding:1px 10px;color:#fff8e6;background:var(--c);font:13px var(--fell);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div><h1>Reputação</h1><p class="sub">Como achamos que estamos com cada facção. Marque a sua, diga por quê, e guarde em segredo se quiser.</p></div>
+  <div class="quem" id="quem" hidden><span id="nomeConta"></span><a class="btn leve peq" href="faccoes.html">Facções</a><button class="btn leve peq" id="btnSair" type="button">Sair</button></div>
+</header>
+<main class="wrap">
+  <div class="entrar papel" id="telaEntrar" hidden>
+    <form id="formEntrar">
+      <h2>Entrar</h2>
+      <p class="mudo" style="margin:0">Entre com o mesmo usuário e senha da sua ficha.</p>
+      <label class="campo">Usuário<input type="text" id="usuario" autocomplete="username" required></label>
+      <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="peq" id="erroEntrar" style="color:var(--lacre);margin:0" hidden>Usuário ou senha incorretos.</p>
+    </form>
+  </div>
+
+  <div id="telaRep" hidden>
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" data-aba="minha" aria-selected="true">Minha reputação</button>
+      <button type="button" role="tab" data-aba="panorama" aria-selected="false">Panorama do grupo</button>
+    </div>
+    <div id="abaMinha">
+      <div class="barra">
+        <label class="mudo">Personagem <select id="personagem"></select></label>
+        <input type="search" id="busca" placeholder="Procurar facção" aria-label="Procurar facção">
+      </div>
+      <div class="cartas" id="cartas"></div>
+    </div>
+    <div id="abaPanorama" hidden><div class="papel panorama" id="panorama"></div></div>
+  </div>
+</main>
+
+<script src="faccoes-comum.js"></script>
+<script>
+"use strict";
+const F = window.Faccoes, { sb, esc, conta } = F;
+const $ = id => document.getElementById(id);
+const E = { faccoes: [], reps: [], ficha: null, aberto: null, escolhido: null, hoje: null, mudou: null, aba: "minha" };
+
+$("formEntrar").onsubmit = async ev => {
+  ev.preventDefault();
+  if (!(await F.entrar($("usuario").value, $("senha").value))) { $("erroEntrar").hidden = false; return; }
+  iniciar();
+};
+$("btnSair").onclick = F.sair;
+
+async function iniciar() {
+  if (!(await F.carregarConta())) { $("telaEntrar").hidden = false; return; }
+  $("telaEntrar").hidden = true; $("telaRep").hidden = false; $("quem").hidden = false;
+  $("nomeConta").textContent = `Conta: ${conta.nome}`;
+  // jogador escolhe entre as próprias fichas; o Mestre, entre todas
+  const opcoes = conta.mestre ? conta.fichas : conta.fichas.filter(f => f.minha);
+  $("personagem").innerHTML = opcoes.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("") || `<option value="">(nenhuma ficha nesta conta)</option>`;
+  const salvo = localStorage.getItem("laMagie.reputacao.ficha");
+  if (opcoes.some(f => f.id === salvo)) $("personagem").value = salvo;
+  E.ficha = opcoes.find(f => f.id === $("personagem").value) || null;
+  E.hoje = await F.hojeMalkharya();
+  await carregar();
+  const pedido = new URLSearchParams(location.search).get("f");
+  if (pedido) setTimeout(() => document.querySelector(`[data-carta="${CSS.escape(pedido)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
+}
+async function carregar() {
+  const [f, r] = await Promise.all([
+    sb.from("faccoes").select("id,nome,tipo,brasao,cor,secreta").order("nome"),
+    sb.from("reputacao_registro").select("*").order("criado_em", { ascending: false })
+  ]);
+  E.faccoes = f.data || []; E.reps = r.data || [];
+  desenhar();
+}
+$("personagem").onchange = () => {
+  E.ficha = conta.fichas.find(f => f.id === $("personagem").value) || null;
+  localStorage.setItem("laMagie.reputacao.ficha", E.ficha?.id || "");
+  E.aberto = null; desenhar();
+};
+$("busca").oninput = () => desenhar();
+document.querySelectorAll("[data-aba]").forEach(b => b.onclick = () => {
+  E.aba = b.dataset.aba;
+  document.querySelectorAll("[data-aba]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  $("abaMinha").hidden = E.aba !== "minha"; $("abaPanorama").hidden = E.aba !== "panorama";
+  desenhar();
+});
+
+const historico = (fid, ficha) => E.reps.filter(r => r.faccao_id === fid && r.ficha_id === ficha);
+function desenhar() { if (E.aba === "panorama") desenharPanorama(); else desenharCartas(); }
+
+function desenharCartas() {
+  if (!E.faccoes.length) { $("cartas").innerHTML = `<div class="vazio" style="grid-column:1/-1">Nenhuma facção no caderno ainda. <a href="faccoes.html">Anote a primeira em Facções</a>.</div>`; return; }
+  if (!E.ficha) { $("cartas").innerHTML = `<div class="vazio" style="grid-column:1/-1">Esta conta não tem ficha para marcar reputação.</div>`; return; }
+  const busca = F.norm($("busca").value);
+  const lista = E.faccoes.filter(f => !busca || F.norm(f.nome).includes(busca));
+  $("cartas").innerHTML = lista.map((f, i) => {
+    const hist = historico(f.id, E.ficha.id), atual = hist[0], nv = atual ? F.nivel(atual.nivel) : null;
+    const aberto = E.aberto === f.id, escolhido = aberto ? E.escolhido : null;
+    return `<article class="papel carta entra" data-carta="${f.id}" style="animation-delay:${Math.min(i, 10) * 40}ms">
+      <div class="cab">${F.escudo(f, 48)}<div><div class="tipo">${esc(F.TIPOS[f.tipo] || "")}${f.secreta ? ' · <span class="selo-secreto">secreta</span>' : ""}</div>
+        <h3><a href="faccoes.html?f=${f.id}">${esc(f.nome)}</a></h3></div></div>
+      <div class="estado" style="--c:${nv ? nv.cor : "#7d7262"}">${nv ? `${esc(E.ficha.nome)} acha que está <b>${esc(nv.nome)}</b>${atual.secreta ? ' <span class="selo-secreto">🔒 em segredo</span>' : ""}` : `<i>${esc(E.ficha.nome)} ainda não marcou.</i>`}</div>
+      <div class="regua" role="group" aria-label="Reputação com ${esc(f.nome)}">
+        ${F.NIVEIS.map(x => `<button type="button" class="marca${E.mudou === f.id && atual?.nivel === x.n ? " mudou" : ""}" style="--c:${x.cor}" data-f="${f.id}" data-n="${x.n}"
+          aria-pressed="${escolhido != null ? escolhido === x.n : atual?.nivel === x.n}" title="${esc(x.nome)}"><span class="ponto"></span><span class="rot">${esc(x.nome)}</span></button>`).join("")}
+      </div>
+      ${aberto ? `<div class="form-rep">
+        <b style="font:400 17px var(--fell-sc)">Mudar para ${esc(F.nivel(escolhido).nome)}</b>
+        <textarea id="motivo" maxlength="4000" placeholder="Por quê? O que aconteceu?"></textarea>
+        <div class="linha"><label class="secreto"><input type="checkbox" id="secreta"> 🔒 Em segredo: só eu e o Mestre vemos</label>
+          <span><button class="btn leve peq" type="button" data-cancelar>Cancelar</button> <button class="btn peq" type="button" data-salvar="${f.id}">Marcar</button></span></div>
+      </div>` : ""}
+      ${hist.length ? `<details class="hist"${aberto ? " open" : ""}><summary>Histórico (${hist.length})</summary><ol>${hist.map(r => { const v = F.nivel(r.nivel);
+        return `<li class="${r.secreta ? "secreta" : ""}" style="--c:${v.cor}"><div class="q"><span><b>${esc(v.nome)}</b> · ${esc(r.autor_nome || "")} · ${F.dataReal(r.criado_em)}${r.jogo_data ? ` · ${esc(F.dataJogo(r.jogo_data))}` : ""}${r.secreta ? " · 🔒" : ""}</span>
+          ${F.podeMexer(r.autor) ? `<button class="btn perigo peq" type="button" data-apagar="${r.id}" title="Apagar este registro">✕</button>` : ""}</div>${r.motivo ? `<div>${F.textoRico(r.motivo)}</div>` : ""}</li>`; }).join("")}</ol></details>` : ""}
+    </article>`;
+  }).join("") || `<div class="vazio" style="grid-column:1/-1">Nenhuma facção com esse nome.</div>`;
+  E.mudou = null;
+  if (E.aberto) setTimeout(() => $("motivo")?.focus(), 30);
+}
+$("cartas").addEventListener("click", async ev => {
+  const m = ev.target.closest(".marca");
+  if (m) { E.aberto = m.dataset.f; E.escolhido = Number(m.dataset.n); window.Som?.tocar("toque", .6); desenhar(); return; }
+  if (ev.target.closest("[data-cancelar]")) { E.aberto = null; desenhar(); return; }
+  const s = ev.target.closest("[data-salvar]");
+  if (s) {
+    const h = E.hoje;
+    const linha = { faccao_id: s.dataset.salvar, ficha_id: E.ficha.id, ficha_nome: E.ficha.nome.slice(0, 120), nivel: E.escolhido,
+      motivo: $("motivo").value.trim(), secreta: $("secreta").checked, jogo_data: h ? { ...h } : null, autor_nome: conta.nome.slice(0, 120) };
+    s.disabled = true;
+    const res = await F.rodar(sb.from("reputacao_registro").insert(linha).select().single(), linha.secreta ? "Marcado em segredo." : "Reputação marcada.");
+    if (!res) { s.disabled = false; return; }
+    window.Som?.tocar("selo", .5);
+    E.reps.unshift(res); E.mudou = linha.faccao_id; E.aberto = null; desenhar();
+    return;
+  }
+  const a = ev.target.closest("[data-apagar]");
+  if (a) {
+    if (!confirm("Apagar este registro de reputação? Volta a valer o anterior.")) return;
+    if (await F.rodar(sb.from("reputacao_registro").delete().eq("id", a.dataset.apagar), "Registro apagado.")) { E.reps = E.reps.filter(r => r.id !== a.dataset.apagar); desenhar(); }
+  }
+});
+
+function desenharPanorama() {
+  // personagens que aparecem em algum registro visível, mais os meus
+  const nomes = new Map();
+  E.reps.forEach(r => { if (!nomes.has(r.ficha_id)) nomes.set(r.ficha_id, r.ficha_nome); });
+  conta.fichas.filter(f => f.minha).forEach(f => nomes.set(f.id, f.nome));
+  const pers = [...nomes.entries()].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+  if (!E.faccoes.length || !pers.length) { $("panorama").innerHTML = `<div class="vazio" style="color:var(--tinta-2)">Ainda não há reputações marcadas.</div>`; return; }
+  $("panorama").innerHTML = `<table><thead><tr><th>Facção</th>${pers.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead><tbody>
+    ${E.faccoes.map(f => `<tr><td><a class="nome-f" href="faccoes.html?f=${f.id}" style="color:inherit;text-decoration:none">${F.escudo(f, 28)}${esc(f.nome)}</a></td>
+      ${pers.map(([id]) => { const r = historico(f.id, id)[0]; if (!r) return `<td class="mudo">—</td>`; const v = F.nivel(r.nivel);
+        return `<td><span class="selo-n" style="--c:${v.cor}" title="${esc(r.motivo || "")}">${esc(v.nome)}${r.secreta ? " 🔒" : ""}</span></td>`; }).join("")}</tr>`).join("")}
+  </tbody></table>`;
+}
+
+iniciar();
+</script>
+<script src="portal-link.js"></script>
+<script src="som.js"></script>
+</body>
+</html>
