@@ -14,6 +14,12 @@ Desenhos de [game-icons.net](https://game-icons.net), licença [CC BY 3.0](https
 - moedas.svg ← two-coins
 - pao.svg ← bread
 
+- guilda.svg ← castle
+- codice.svg ← spell-book
+- equipes.svg ← three-friends
+- maestria.svg ← fleur-de-lys
+- alfinete.svg ← pin
+
 ## lorc
 
 - missoes.svg ← scroll-unfurled
@@ -28,6 +34,15 @@ Desenhos de [game-icons.net](https://game-icons.net), licença [CC BY 3.0](https
 - tesouro.svg ← cut-diamond
 - pergaminho.svg ← tied-scroll
 - livro.svg ← book-cover
+- fichas.svg ← visored-helm
+- combate.svg ← crossed-swords
+- mapa.svg ← treasure-map
+- timeline.svg ← hourglass
+- gestao.svg ← key
+- npcs.svg ← hood
+- monstros.svg ← dragon-head
+- coroa.svg ← crown
+- vela.svg ← candle-light
 - servico.svg ← ringing-bell
 - instrumento.svg ← lyre
 - magico.svg ← magic-swirl
@@ -40,4 +55,3 @@ Desenhos de [game-icons.net](https://game-icons.net), licença [CC BY 3.0](https
 ## willdabeast
 
 - escudo.svg ← round-shield
-

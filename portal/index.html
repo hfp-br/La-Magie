@@ -20,6 +20,49 @@
 @keyframes appear{from{opacity:0}to{opacity:1}}@keyframes floatin{from{opacity:0;transform:translateY(13px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:850px){.cards>.card{flex-basis:calc((100% - 18px)/2)}.hero{padding:42px 0 38px}}@media(max-width:540px){.page{padding:0 16px 22px}.topbar{padding:18px 0}.topbar small{font-size:8px}.hero{padding:41px 0 27px}.hero h1{letter-spacing:.08em}.hero:before,.hero:after{display:none}.hero p{font-size:13px}.cards{gap:12px}.card{min-height:184px}.card .art{height:78px}.card .art .symbol{font-size:35px}.card .details{padding:12px}.card .name{font-size:14px}.card .desc{font-size:11px}.card .tag{font-size:8px}.footer{flex-wrap:wrap}.dialog{padding:24px 18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- grupos, cards compactos e atalhos ---- */
+.grupo{margin:0 0 34px}
+/* grupos lado a lado: cada um é uma coluna de cards baixinhos */
+#grupos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px;align-items:start}
+#grupos .grupo{margin:0}
+@media(max-width:980px){#grupos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#grupos{grid-template-columns:1fr}}
+.grupo .cards{display:grid;grid-template-columns:1fr;gap:10px}
+.card-wrap{position:relative;animation:sobe .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n,0) * 45ms)}
+.card-wrap .card{min-height:0;height:100%;flex-direction:row;align-items:center;width:100%;font:inherit}
+.card .art{height:auto;width:72px;flex:none;align-self:stretch;padding:10px 0}
+.art:after{display:none}
+.card .art{border-right:1px solid #e4b97622}
+.ico{display:block;width:40px;height:40px;background:linear-gradient(165deg,#fbe7b8,#d7a65b 55%,#8c6331);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.art .sombra{filter:drop-shadow(0 5px 8px #000c);transition:transform .3s ease}
+.card:hover .sombra,.card:focus-visible .sombra{transform:scale(1.12) rotate(-4deg)}
+.card .details{padding:11px 42px 12px 14px;gap:3px}
+.card .name{font-size:17px}
+.card .name .arrow{display:none}
+.card .desc{font-size:12px}
+.pin{position:absolute;top:9px;right:9px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid transparent;background:transparent;cursor:pointer;display:grid;place-items:center;opacity:.45;transition:opacity .2s,background .2s,transform .2s,border-color .2s}
+.pin .ico{width:17px;height:17px;background:#e4c98f}
+.card-wrap:hover .pin,.pin:focus-visible{opacity:1}
+.pin:hover{background:#ffffff14;border-color:#c6a16e66;transform:rotate(-12deg)}
+.pin[aria-pressed="true"]{opacity:1;background:#c58e3433;border-color:#e8b87a}
+.pin[aria-pressed="true"] .ico{background:#ffd88c}
+.pin.pulou{animation:fincar .45s cubic-bezier(.3,1.6,.5,1)}
+.atalhos{margin:-8px 0 34px}
+.atalhos .lista{display:flex;flex-wrap:wrap;gap:10px}
+.atalho{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;border-radius:999px;border:1px solid #b18c5d;background:linear-gradient(150deg,#3a2c20,#231e1a);color:#f5ead7;text-decoration:none;font:600 14px Cinzel,Georgia,serif;letter-spacing:.03em;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;animation:sobe .35s ease backwards}
+.atalho .ico{width:22px;height:22px}
+.atalho:hover,.atalho:focus-visible{transform:translateY(-2px);border-color:#e8b87a;box-shadow:0 8px 18px #0008;outline:none}
+.atalhos .dica{color:#988978;font-size:12px;margin:0;font-style:italic}
+.choice .choice-icon .ico{width:28px;height:28px;margin:auto}
+.dialog .dialog-icon .ico{width:44px;height:44px;margin:0 auto}
+.choice-linha{position:relative}
+.choice-linha .pin{top:50%;right:40px;transform:translateY(-50%);opacity:.6}
+.choice-linha .pin:hover{transform:translateY(-50%) rotate(-12deg)}
+.choice-linha .choice{padding-right:78px}
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fincar{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-18deg)}100%{transform:scale(1)}}
+@media(max-width:540px){.card .art{width:62px}}
 </style>
 <link rel="stylesheet" href="../encanto.css">
 </head>
@@ -27,43 +70,92 @@
 <div class="page">
 <header class="topbar"><div class="brand"><span class="emblem">✧</span> LA MAGIE</div><small>ARQUIVOS DA CAMPANHA</small></header>
 <section class="hero" aria-labelledby="title"><div class="eyebrow">✦ &nbsp; Portal da Campanha &nbsp; ✦</div><h1 id="title">LA MAGIE</h1><p>Um mundo, inúmeras histórias.<br>Seu próximo capítulo começa aqui.</p><div class="ornament" aria-hidden="true">✧</div></section>
-<main><div class="section-head"><h2>Escolha seu destino</h2></div><div class="cards">
-<a class="card" href="../index.html" data-theme="amber"><div class="art"><span class="symbol" aria-hidden="true">⚔️</span></div><div class="details"><span class="tag">Personagens</span><span class="name">Fichas <span class="arrow">↗</span></span><span class="desc">Acesse diretamente as fichas dos personagens jogadores.</span></div></a>
-<a class="card" href="../compendio_pack/compendio.html" data-theme="blue"><div class="art"><span class="symbol" aria-hidden="true">📖</span></div><div class="details"><span class="tag">Biblioteca</span><span class="name">Compêndio <span class="arrow">↗</span></span><span class="desc">Explore itens, equipamentos e descobertas do mundo.</span></div></a>
-<a class="card" href="../condicoes.html" data-theme="purple"><div class="art"><span class="symbol" aria-hidden="true">📜</span></div><div class="details"><span class="tag">Condições</span><span class="name">Códice <span class="arrow">↗</span></span><span class="desc">Consulte as condições da campanha e seus efeitos.</span></div></a>
-<button class="card" type="button" data-dialog="timeline" data-theme="purple"><div class="art"><span class="symbol" aria-hidden="true">⌛</span></div><div class="details"><span class="tag">Crônicas</span><span class="name">Timeline <span class="arrow">↗</span></span><span class="desc">Acompanhe a história e os acontecimentos da campanha.</span></div></button>
-<a class="card" href="../diario.html" data-theme="blue"><div class="art"><span class="symbol" aria-hidden="true">📓</span></div><div class="details"><span class="tag">Sessões</span><span class="name">Diário <span class="arrow">↗</span></span><span class="desc">Reviva cada sessão e o que aconteceu a portas fechadas com você.</span></div></a>
-<a class="card" href="../Cambio.html" data-theme="green"><div class="art"><span class="symbol" aria-hidden="true">🪙</span></div><div class="details"><span class="tag">Economia</span><span class="name">Câmbio <span class="arrow">↗</span></span><span class="desc">Converta moedas e consulte valores em suas jornadas.</span></div></a>
-<button class="card" type="button" data-dialog="mundo" data-theme="red"><div class="art"><span class="symbol" aria-hidden="true">🗝️</span></div><div class="details"><span class="tag">Ferramentas do mestre</span><span class="name">Gestão de Mundo <span class="arrow">↗</span></span><span class="desc">Gerencie NPCs, consulte o Monstruário e conduza combates.</span></div></button>
-<a class="card" href="../mapa.html" data-theme="gold"><div class="art"><span class="symbol" aria-hidden="true">🗺️</span></div><div class="details"><span class="tag">Atlas</span><span class="name">Mapa <span class="arrow">↗</span></span><span class="desc">Explore continentes, reinos e cidades de Malkharya.</span></div></a>
-<a class="card" href="../combate.html" data-theme="red"><div class="art"><span class="symbol" aria-hidden="true">🛡️</span></div><div class="details"><span class="tag">Batalha</span><span class="name">Combate <span class="arrow">↗</span></span><span class="desc">Acompanhe a ordem de iniciativa e as condições em jogo.</span></div></a>
-
-<a class="card" href="../base.html" data-theme="amber"><div class="art"><span class="symbol" aria-hidden="true">🏰</span></div><div class="details"><span class="tag">Guilda</span><span class="name">Salão da Guilda <span class="arrow">↗</span></span><span class="desc">Quadro de missões, armazém, seu quarto, cofre e despensa da sua equipe.</span></div></a>
-</div></main>
+<main>
+<section class="atalhos grupo" id="atalhos" aria-labelledby="tAtalhos"><div class="section-head"><h2 id="tAtalhos">Atalhos</h2></div><div class="lista" id="listaAtalhos"></div></section>
+<div id="grupos"></div>
+</main>
 <footer class="footer"><span>✧ &nbsp; LA MAGIE — PORTAL DA CAMPANHA</span><span>Que suas histórias sejam lembradas.</span></footer>
 </div>
 <div class="overlay" id="dialogOverlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="close" id="closeDialog" type="button" aria-label="Fechar">×</button><div class="dialog-head"><span class="dialog-icon" id="dialogIcon" aria-hidden="true"></span><h2 id="dialogTitle"></h2><p id="dialogSubtitle"></p></div><div id="dialogChoices"></div></section></div>
 <script>
 const raiz="../";
+const ICONES=raiz+"img/icones/";
+const ico=(nome,extra="")=>`<span class="ico${extra}" style="--ico:url('${ICONES}${nome}.svg')" aria-hidden="true"></span>`;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* tudo o que pode virar atalho: cards e opções das janelas */
+const GRUPOS=[
+ {titulo:"Sua Aventura",itens:[
+  {id:"fichas",icon:"fichas",tag:"Personagens",title:"Fichas",desc:"As fichas dos personagens jogadores.",url:raiz+"index.html",theme:"amber"},
+  {id:"combate",icon:"combate",tag:"Batalha",title:"Combate",desc:"Ordem de iniciativa, vida e condições em jogo.",url:raiz+"combate.html",theme:"red"}]},
+ {titulo:"Equipe",itens:[
+  {id:"guilda",icon:"guilda",tag:"Guilda",title:"Salão da Guilda",desc:"Missões, inventário e recursos da equipe.",url:raiz+"base.html",theme:"amber"}]},
+ {titulo:"Explorar Malkharya",itens:[
+  {id:"mapa",icon:"mapa",tag:"Atlas",title:"Mapa",desc:"Continentes, reinos e cidades de Malkharya.",url:raiz+"mapa.html",theme:"gold"},
+  {id:"compendio",icon:"livro",tag:"Biblioteca",title:"Compêndio",desc:"Itens, equipamentos e descobertas do mundo.",url:raiz+"compendio_pack/compendio.html",theme:"blue"},
+  {id:"codice",icon:"codice",tag:"Condições",title:"Códice",desc:"As condições da campanha e seus efeitos.",url:raiz+"condicoes.html",theme:"purple"}]},
+ {titulo:"Crônicas e Registros",itens:[
+  {id:"timeline",icon:"timeline",tag:"Crônicas",title:"Timeline",desc:"A história e os acontecimentos da campanha.",dialog:"timeline",theme:"purple"},
+  {id:"diario",icon:"cronicas",tag:"Sessões",title:"Diário",desc:"Cada sessão e o que aconteceu a portas fechadas com você.",url:raiz+"diario.html",theme:"blue"}]},
+ {titulo:"Ferramentas",itens:[
+  {id:"cambio",icon:"moedas",tag:"Economia",title:"Câmbio",desc:"Converta moedas e consulte valores.",url:raiz+"Cambio.html",theme:"green"},
+  {id:"gestao",icon:"gestao",tag:"Ferramentas do mestre",title:"Gestão de Mundo",desc:"NPCs, Monstruário, combates, equipes e maestria.",dialog:"mundo",theme:"red"}]}
+];
 const modalData={
- mundo:{icon:"🗝️",title:"Gestão de Mundo",subtitle:"O que deseja acessar?",choices:[
-  {icon:"📜",title:"NPCs",subtitle:"Gerenciamento dos personagens não jogáveis",url:raiz+"npcssync.html"},
-  {icon:"🐉",title:"Monstros",subtitle:"Acessar o Monstruário da campanha",url:raiz+"monstruario.html"},
-  {icon:"⚔️",title:"Gerenciador de Combate",subtitle:"Ordem de iniciativa, vida e condições",url:raiz+"combate.html"},
-  {icon:"👥",title:"Gerenciador de Equipes",subtitle:"Equipes da Base: quem faz parte de cada uma",url:raiz+"gerenciador_equipes.html"},
-  {icon:"⚜️",title:"Gerenciador de Maestria",subtitle:"Maestria do PV, do PM e Iluminação: quem ganhou, quando e por quê",url:raiz+"gerenciador_maestria.html"}
+ mundo:{icon:"gestao",title:"Gestão de Mundo",subtitle:"O que deseja acessar?",choices:[
+  {id:"npcs",icon:"npcs",title:"NPCs",subtitle:"Gerenciamento dos personagens não jogáveis",url:raiz+"npcssync.html"},
+  {id:"monstros",icon:"monstros",title:"Monstros",subtitle:"Acessar o Monstruário da campanha",url:raiz+"monstruario.html"},
+  {id:"g-combate",icon:"combate",title:"Gerenciador de Combate",subtitle:"Ordem de iniciativa, vida e condições",url:raiz+"combate.html"},
+  {id:"g-equipes",icon:"equipes",title:"Gerenciador de Equipes",subtitle:"Equipes da Base: quem faz parte de cada uma",url:raiz+"gerenciador_equipes.html"},
+  {id:"g-maestria",icon:"maestria",title:"Gerenciador de Maestria",subtitle:"Maestria do PV, do PM e Iluminação: quem ganhou, quando e por quê",url:raiz+"gerenciador_maestria.html"}
  ]},
- timeline:{icon:"⌛",title:"Timeline",subtitle:"Escolha qual cronologia deseja consultar.",choices:[
-  {icon:"👑",title:"Mestre",subtitle:"Linha do tempo principal da campanha",url:raiz+"Timeline.html"},
-  {icon:"🕯️",title:"Individual",subtitle:"Histórias e cronologias individuais",url:raiz+"Timeline%20Individual.html"}
+ timeline:{icon:"timeline",title:"Timeline",subtitle:"Escolha qual cronologia deseja consultar.",choices:[
+  {id:"tl-mestre",icon:"coroa",title:"Mestre",subtitle:"Linha do tempo principal da campanha",url:raiz+"Timeline.html"},
+  {id:"tl-individual",icon:"vela",title:"Individual",subtitle:"Histórias e cronologias individuais",url:raiz+"Timeline%20Individual.html"}
  ]}
 };
+const TODOS={};
+GRUPOS.forEach(g=>g.itens.forEach(i=>TODOS[i.id]=i));
+Object.values(modalData).forEach(m=>m.choices.forEach(c=>TODOS[c.id]={...c,tituloAtalho:`${c.title}`}));
+
+/* atalhos ficam neste navegador */
+const CHAVE_AT="laMagie.portal.atalhos";
+let atalhos=[];try{atalhos=JSON.parse(localStorage.getItem(CHAVE_AT)||"[]").filter(id=>TODOS[id])}catch{}
+const salvarAt=()=>{try{localStorage.setItem(CHAVE_AT,JSON.stringify(atalhos))}catch{}};
+const fixado=id=>atalhos.includes(id);
+const botaoPin=id=>`<button class="pin" type="button" data-pin="${id}" aria-pressed="${fixado(id)}" title="${fixado(id)?"Tirar dos atalhos":"Fixar nos atalhos"}" aria-label="${fixado(id)?"Tirar dos atalhos":"Fixar nos atalhos"}: ${esc(TODOS[id].title)}">${ico("alfinete")}</button>`;
+
+function desenharGrupos(){
+  let n=0;
+  document.getElementById("grupos").innerHTML=GRUPOS.map(g=>`<section class="grupo"><div class="section-head"><h2>${esc(g.titulo)}</h2></div><div class="cards">${g.itens.map(i=>{
+    const dentro=`<span class="art"><span class="sombra">${ico(i.icon)}</span></span><span class="details"><span class="tag">${esc(i.tag)}</span><span class="name">${esc(i.title)}</span><span class="desc">${esc(i.desc)}</span></span>`;
+    const card=i.dialog?`<button class="card" type="button" data-dialog="${i.dialog}" data-theme="${i.theme}">${dentro}</button>`:`<a class="card" href="${i.url}" data-theme="${i.theme}">${dentro}</a>`;
+    return `<div class="card-wrap" style="--n:${n++}">${card}${botaoPin(i.id)}</div>`}).join("")}</div></section>`).join("");
+}
+function desenharAtalhos(){
+  const sec=document.getElementById("atalhos");
+  document.getElementById("listaAtalhos").innerHTML=atalhos.length?atalhos.map((id,k)=>{const i=TODOS[id];
+    return i.dialog?`<button class="atalho" type="button" data-dialog="${i.dialog}" style="animation-delay:${k*40}ms">${ico(i.icon)}${esc(i.title)}</button>`
+      :`<a class="atalho" href="${i.url}" style="animation-delay:${k*40}ms">${ico(i.icon)}${esc(i.title)}</a>`}).join("")
+    :`<p class="dica">Clique no alfinete de um card (ou de uma opção da Gestão de Mundo e da Timeline) para fixar um atalho aqui.</p>`;
+}
+function alternarPin(id,btn){
+  atalhos=fixado(id)?atalhos.filter(x=>x!==id):[...atalhos,id];salvarAt();
+  document.querySelectorAll(`[data-pin="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed",String(fixado(id)));b.title=fixado(id)?"Tirar dos atalhos":"Fixar nos atalhos";b.classList.remove("pulou");void b.offsetWidth;b.classList.add("pulou")});
+  window.Som?.tocar(fixado(id)?"selo":"papel",.5);
+  desenharAtalhos();
+}
 const overlay=document.getElementById("dialogOverlay");
 const closeBtn=document.getElementById("closeDialog");
 let anterior=null;
 function fechar(){overlay.hidden=true;document.body.style.overflow="";if(anterior)anterior.focus()}
-function abrir(tipo,origem){const data=modalData[tipo];if(!data)return;anterior=origem;document.getElementById("dialogIcon").textContent=data.icon;document.getElementById("dialogTitle").textContent=data.title;document.getElementById("dialogSubtitle").textContent=data.subtitle;const area=document.getElementById("dialogChoices");area.replaceChildren();data.choices.forEach(item=>{const a=document.createElement("a");a.className="choice";a.href=item.url;const icon=document.createElement("span");icon.className="choice-icon";icon.textContent=item.icon;const info=document.createElement("span");const titulo=document.createElement("b");titulo.textContent=item.title;const subtitulo=document.createElement("small");subtitulo.textContent=item.subtitle;info.append(titulo,subtitulo);const seta=document.createElement("span");seta.className="chevron";seta.textContent="›";a.append(icon,info,seta);area.appendChild(a)});overlay.hidden=false;document.body.style.overflow="hidden";closeBtn.focus()}
-document.querySelectorAll("[data-dialog]").forEach(btn=>btn.addEventListener("click",()=>abrir(btn.dataset.dialog,btn)));
+function abrir(tipo,origem){const data=modalData[tipo];if(!data)return;anterior=origem;document.getElementById("dialogIcon").innerHTML=ico(data.icon);document.getElementById("dialogTitle").textContent=data.title;document.getElementById("dialogSubtitle").textContent=data.subtitle;
+  document.getElementById("dialogChoices").innerHTML=data.choices.map(c=>`<div class="choice-linha"><a class="choice" href="${c.url}"><span class="choice-icon">${ico(c.icon)}</span><span><b>${esc(c.title)}</b><small>${esc(c.subtitle)}</small></span><span class="chevron">›</span></a>${botaoPin(c.id)}</div>`).join("");
+  overlay.hidden=false;document.body.style.overflow="hidden";closeBtn.focus()}
+desenharGrupos();desenharAtalhos();
+document.addEventListener("click",ev=>{
+  const p=ev.target.closest("[data-pin]");if(p){ev.preventDefault();alternarPin(p.dataset.pin,p);return}
+  const d=ev.target.closest("[data-dialog]");if(d)abrir(d.dataset.dialog,d);
+});
 closeBtn.addEventListener("click",fechar);
 overlay.addEventListener("click",event=>{if(event.target===overlay)fechar()});
 document.addEventListener("keydown",event=>{if(overlay.hidden)return;if(event.key==="Escape")fechar();if(event.key==="Tab"){const focusables=[...overlay.querySelectorAll("button,a[href]")];const first=focusables[0],last=focusables[focusables.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
