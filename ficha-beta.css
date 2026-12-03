@@ -1,0 +1,55 @@
+/* FICHA BETA — ajustes de uso (celular, login, salvamento, abas).
+   As cores e a imagem de fundo de cada ficha continuam as que o jogador escolheu. */
+
+/* a ficha não encosta mais no topo da janela */
+body{padding-top:72px}
+@media(max-width:850px){body{padding-top:64px}}
+
+/* ---------- abas ---------- */
+.tabs{z-index:5}
+.tab-button{font-family:var(--lm-display);font-weight:600;letter-spacing:.04em;min-height:44px}
+@media(max-width:700px){
+  .tabs{left:0;right:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab-button{flex:none;padding:11px 16px}
+  .tab-button:last-child{margin-right:28px}
+}
+
+/* ---------- login: tela com a marca, sem a ficha falsa atrás ---------- */
+.login-overlay{background:linear-gradient(180deg,#221a12 0,#14120f 420px);padding:20px}
+.login-box{width:min(380px,100%);padding:32px 28px 24px;gap:0;background:#221d17;color:#f1e8d6;border:1px solid #8a6e4a;border-radius:16px;
+  box-shadow:0 24px 60px #000a;font-family:'Alegreya Sans',system-ui,sans-serif}
+.login-box .login-marca{margin:0 0 18px;font:700 16px 'Cinzel',Georgia,serif;letter-spacing:.24em;color:#f3d6a0;text-align:center}
+.login-box h2{margin:0;font:600 24px/1.2 'Cinzel',Georgia,serif;color:#f1e8d6;text-align:center}
+.login-box .login-ajuda{margin:6px 0 20px;text-align:center;color:#c9bba3;font-size:15px}
+.login-box label{font-size:14px;font-weight:700;color:#d9b982;margin:12px 0 6px;letter-spacing:.02em}
+.login-box input{min-height:46px;padding:10px 12px;font-size:16px;color:#f1e8d6;background:#14120f;border:1px solid #6b5640;border-radius:8px}
+.login-box input:focus{outline:2px solid #f3d6a0;outline-offset:1px;border-color:#d9b982}
+.login-box button{margin-top:20px;min-height:46px;font:600 15px 'Cinzel',Georgia,serif;letter-spacing:.08em;color:#20170c;
+  background:#d9b982;border:1px solid #f3d6a0;border-radius:8px;cursor:pointer;transition:background .2s}
+.login-box button:hover{background:#f3d6a0}
+.login-box .login-error{min-height:22px;margin-top:10px;font-size:15px;color:#ffb2a6;text-align:center}
+.login-box .login-portal{align-self:center;margin-top:6px;padding:10px;color:#c9bba3;font-size:14px}
+
+/* ---------- aviso de salvamento ---------- */
+#lmSalvar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9995;display:flex;align-items:center;gap:10px;min-height:40px;
+  padding:6px 8px 6px 14px;border-radius:999px;background:#1b1713f2;border:1px solid #8a6e4a;color:#f1e8d6;
+  font:500 15px 'Alegreya Sans',system-ui,sans-serif;box-shadow:0 8px 22px #0008}
+#lmSalvar[hidden]{display:none}
+#lmSalvar .ponto{width:9px;height:9px;border-radius:50%;background:#d9b982}
+#lmSalvar.salvando .ponto{animation:lmPulsa 1s ease-in-out infinite}
+#lmSalvar.ok .ponto{background:#86c08f}
+#lmSalvar.ok{padding-right:16px}
+#lmSalvar.erro{border-color:#e0776a;background:#2a1714f5}
+#lmSalvar.erro .ponto{background:#e0776a}
+#lmSalvar button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #e0776a;background:#e0776a26;color:#ffd9d2;
+  font:600 14px 'Alegreya Sans',sans-serif;cursor:pointer}
+#lmSalvar button:hover{background:#e0776a44}
+@keyframes lmPulsa{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#lmSalvar .ponto{animation:none!important}}
+
+/* ---------- moedas: texto legível ---------- */
+.coin-symbol{font-size:12px;color:#241a10}
+.coin small{font-size:11px}
+.coin-pc .coin-symbol{background:linear-gradient(145deg,#e0ad84,#b57449);color:#1c120a}

@@ -1,0 +1,78 @@
+/* ==========================================================================
+   TEMA BETA — o mundo escuro e dourado de La Magie (versões _beta)
+   Só usado pelas páginas *_beta.html. As páginas atuais não carregam isto.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+
+:root{
+  --lm-bg:#14120f;
+  --lm-bg-2:#1b1814;
+  --lm-painel:#221d17;
+  --lm-painel-2:#2b241c;
+  --lm-linha:#5e4c3666;
+  --lm-linha-forte:#8a6e4a;
+  --lm-ouro:#d9b982;
+  --lm-ouro-vivo:#f3d6a0;
+  --lm-texto:#f1e8d6;
+  --lm-texto-2:#c9bba3;
+  --lm-apagado:#a99a83;
+  --lm-papel:#f3ead6;
+  --lm-tinta:#2a2018;
+  /* cores dos grupos: seguem da porta até a página */
+  --lm-aventura:#d58a4f;
+  --lm-equipe:#78b585;
+  --lm-mundo:#dcb75e;
+  --lm-cronicas:#ad92d6;
+  --lm-ferramentas:#7fabd9;
+  --lm-mestre:#d36a5c;
+  /* estados */
+  --lm-ok:#86c08f;
+  --lm-aviso:#e3b65a;
+  --lm-erro:#e0776a;
+  --lm-display:'Cinzel',Georgia,serif;
+  --lm-texto-fonte:'Alegreya Sans',system-ui,sans-serif;
+  --lm-raio:12px;
+  --lm-ease:cubic-bezier(.16,1,.3,1);
+}
+
+/* superfícies do navegador também pertencem ao mundo */
+.lm-mundo ::selection{background:#d9b98255;color:#fff7e6}
+.lm-mundo{scrollbar-color:#6b5640 #17140f}
+.lm-mundo ::-webkit-scrollbar{width:11px;height:11px}
+.lm-mundo ::-webkit-scrollbar-track{background:#17140f}
+.lm-mundo ::-webkit-scrollbar-thumb{background:#5a4835;border-radius:8px;border:2px solid #17140f}
+.lm-mundo :focus-visible{outline:2px solid var(--lm-ouro-vivo);outline-offset:2px}
+.lm-mundo a{text-underline-offset:3px}
+
+/* ---------- dock: Portal + Som num só lugar ---------- */
+#lmDock{position:fixed;left:12px;bottom:12px;z-index:9990;display:flex;gap:6px;align-items:center;padding:5px;border-radius:999px;
+  background:#1b1713f2;border:1px solid #8a6e4a;box-shadow:0 8px 22px #0009}
+#lmDock #laMagiePortalLink,#lmDock #laMagieSomBtn{position:static;opacity:1;transform:none;height:36px;min-width:44px;padding:0 14px;border-radius:999px;
+  font:600 13px/1 'Cinzel',Georgia,serif;letter-spacing:.06em;color:#f3d6a0;background:transparent;border:1px solid transparent;box-shadow:none;filter:none}
+#lmDock #laMagiePortalLink:hover,#lmDock #laMagiePortalLink:focus-visible,
+#lmDock #laMagieSomBtn:hover,#lmDock #laMagieSomBtn:focus-visible,#lmDock #laMagieSomBtn[aria-expanded="true"]{background:#d9b9821f;border-color:#d9b98266;transform:none}
+#lmDock #laMagieSomBtn.mudo{color:#a99a83;background:transparent}
+#lmDock .lm-dock-sep{width:1px;height:20px;background:#8a6e4a88}
+#laMagieSomPainel{bottom:66px!important;background:#221d17!important;color:#f1e8d6!important;border-color:#8a6e4a!important;font-family:'Alegreya Sans',sans-serif!important}
+#laMagieSomPainel h2{font-family:'Cinzel',Georgia,serif!important;color:#f3d6a0}
+#laMagieSomPainel output,#laMagieSomPainel .faixa{color:#c9bba3!important}
+#laMagieSomPainel input[type=range]{accent-color:#d9b982!important}
+body.lm-com-dock{padding-bottom:64px}
+#lmDock{transition:transform .3s var(--lm-ease),opacity .3s}
+#lmDock.lm-escondido{transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none}
+#lmDock:focus-within{transform:none;opacity:1;pointer-events:auto}
+/* só ícones (o nome fica no title/aria-label): cabe na margem ao lado da ficha */
+#lmDock #laMagiePortalLink,#lmDock #laMagieSomBtn{height:44px;width:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+#lmDock #laMagiePortalLink svg{margin:0!important;width:18px;height:18px}
+@media(min-width:541px){
+  #lmDock{flex-direction:column;border-radius:26px}
+  #lmDock .lm-dock-sep{width:20px;height:1px}
+}
+@media(max-width:540px){#lmDock{left:8px;bottom:8px}}
+@media(prefers-reduced-motion:reduce){#lmDock{transition:none}}
+@media print{#lmDock{display:none}}
+
+/* ---------- lua de Malkharya (lua.js) ---------- */
+.lua-fase .lua-sombra{fill:#2a2a33}
+.lua-fase .lua-luz{fill:#efe6cf}
+.lua-fase .lua-aro{fill:none;stroke:#d9b98299;stroke-width:.06}

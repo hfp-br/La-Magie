@@ -1,0 +1,693 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T22:33:27+00:00",
+  "title": "Design System: La Magie",
+  "extensions": {
+    "colorMeta": {
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "tonalRamp": [
+          "oklch(15% 0.002 78)",
+          "oklch(26% 0.003 78)",
+          "oklch(38% 0.004 78)",
+          "oklch(49% 0.006 78)",
+          "oklch(61% 0.007 78)",
+          "oklch(72% 0.005 78)",
+          "oklch(84% 0.004 78)",
+          "oklch(95% 0.003 78)"
+        ],
+        "cssVar": "--lm-bg"
+      },
+      "dusk-walnut": {
+        "role": "neutral",
+        "displayName": "Dusk Walnut",
+        "tonalRamp": [
+          "oklch(15% 0.005 67)",
+          "oklch(26% 0.009 67)",
+          "oklch(38% 0.012 67)",
+          "oklch(49% 0.016 67)",
+          "oklch(61% 0.019 67)",
+          "oklch(72% 0.016 67)",
+          "oklch(84% 0.012 67)",
+          "oklch(95% 0.008 67)"
+        ]
+      },
+      "dock-walnut": {
+        "role": "neutral",
+        "displayName": "Dock Walnut",
+        "tonalRamp": [
+          "oklch(15% 0.003 67)",
+          "oklch(26% 0.004 67)",
+          "oklch(38% 0.006 67)",
+          "oklch(49% 0.008 67)",
+          "oklch(61% 0.010 67)",
+          "oklch(72% 0.008 67)",
+          "oklch(84% 0.006 67)",
+          "oklch(95% 0.004 67)"
+        ]
+      },
+      "walnut-panel": {
+        "role": "neutral",
+        "displayName": "Walnut Panel",
+        "tonalRamp": [
+          "oklch(15% 0.003 72)",
+          "oklch(26% 0.006 72)",
+          "oklch(38% 0.009 72)",
+          "oklch(49% 0.011 72)",
+          "oklch(61% 0.013 72)",
+          "oklch(72% 0.011 72)",
+          "oklch(84% 0.008 72)",
+          "oklch(95% 0.006 72)"
+        ],
+        "cssVar": "--lm-painel"
+      },
+      "walnut-panel-raised": {
+        "role": "neutral",
+        "displayName": "Raised Walnut",
+        "tonalRamp": [
+          "oklch(15% 0.004 71)",
+          "oklch(26% 0.008 71)",
+          "oklch(38% 0.011 71)",
+          "oklch(49% 0.015 71)",
+          "oklch(61% 0.018 71)",
+          "oklch(72% 0.014 71)",
+          "oklch(84% 0.011 71)",
+          "oklch(95% 0.007 71)"
+        ],
+        "cssVar": "--lm-painel-2"
+      },
+      "hairline-seam": {
+        "role": "neutral",
+        "displayName": "Hairline Seam",
+        "tonalRamp": [
+          "oklch(15% 0.010 72)",
+          "oklch(26% 0.018 72)",
+          "oklch(38% 0.026 72)",
+          "oklch(49% 0.034 72)",
+          "oklch(61% 0.041 72)",
+          "oklch(72% 0.033 72)",
+          "oklch(84% 0.025 72)",
+          "oklch(95% 0.017 72)"
+        ],
+        "cssVar": "--lm-linha",
+        "canonical": "#5e4c3666"
+      },
+      "brass-seam": {
+        "role": "neutral",
+        "displayName": "Brass Seam",
+        "tonalRamp": [
+          "oklch(15% 0.016 73)",
+          "oklch(26% 0.027 73)",
+          "oklch(38% 0.039 73)",
+          "oklch(49% 0.051 73)",
+          "oklch(61% 0.061 73)",
+          "oklch(72% 0.050 73)",
+          "oklch(84% 0.038 73)",
+          "oklch(95% 0.026 73)"
+        ],
+        "cssVar": "--lm-linha-forte"
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "tonalRamp": [
+          "oklch(15% 0.011 68)",
+          "oklch(26% 0.019 68)",
+          "oklch(38% 0.027 68)",
+          "oklch(49% 0.036 68)",
+          "oklch(61% 0.043 68)",
+          "oklch(72% 0.035 68)",
+          "oklch(84% 0.026 68)",
+          "oklch(95% 0.018 68)"
+        ]
+      },
+      "lamp-gold": {
+        "role": "primary",
+        "displayName": "Lamp Gold",
+        "tonalRamp": [
+          "oklch(15% 0.020 81)",
+          "oklch(26% 0.035 81)",
+          "oklch(38% 0.051 81)",
+          "oklch(49% 0.066 81)",
+          "oklch(61% 0.080 81)",
+          "oklch(72% 0.064 81)",
+          "oklch(84% 0.049 81)",
+          "oklch(95% 0.034 81)"
+        ],
+        "cssVar": "--lm-ouro"
+      },
+      "candle-gold": {
+        "role": "primary",
+        "displayName": "Candle Gold",
+        "tonalRamp": [
+          "oklch(15% 0.019 83)",
+          "oklch(26% 0.034 83)",
+          "oklch(38% 0.048 83)",
+          "oklch(49% 0.063 83)",
+          "oklch(61% 0.076 83)",
+          "oklch(72% 0.061 83)",
+          "oklch(84% 0.047 83)",
+          "oklch(95% 0.032 83)"
+        ],
+        "cssVar": "--lm-ouro-vivo"
+      },
+      "on-gold-ink": {
+        "role": "primary",
+        "displayName": "On-Gold Ink",
+        "tonalRamp": [
+          "oklch(15% 0.006 71)",
+          "oklch(26% 0.011 71)",
+          "oklch(38% 0.015 71)",
+          "oklch(49% 0.020 71)",
+          "oklch(61% 0.024 71)",
+          "oklch(72% 0.020 71)",
+          "oklch(84% 0.015 71)",
+          "oklch(95% 0.010 71)"
+        ]
+      },
+      "bone-text": {
+        "role": "neutral",
+        "displayName": "Bone Text",
+        "tonalRamp": [
+          "oklch(15% 0.006 85)",
+          "oklch(26% 0.011 85)",
+          "oklch(38% 0.016 85)",
+          "oklch(49% 0.021 85)",
+          "oklch(61% 0.026 85)",
+          "oklch(72% 0.021 85)",
+          "oklch(84% 0.016 85)",
+          "oklch(95% 0.011 85)"
+        ],
+        "cssVar": "--lm-texto"
+      },
+      "ash-text": {
+        "role": "neutral",
+        "displayName": "Ash Text",
+        "tonalRamp": [
+          "oklch(15% 0.009 81)",
+          "oklch(26% 0.016 81)",
+          "oklch(38% 0.023 81)",
+          "oklch(49% 0.030 81)",
+          "oklch(61% 0.036 81)",
+          "oklch(72% 0.029 81)",
+          "oklch(84% 0.022 81)",
+          "oklch(95% 0.015 81)"
+        ],
+        "cssVar": "--lm-texto-2"
+      },
+      "faded-text": {
+        "role": "neutral",
+        "displayName": "Faded Text",
+        "tonalRamp": [
+          "oklch(15% 0.009 79)",
+          "oklch(26% 0.016 79)",
+          "oklch(38% 0.023 79)",
+          "oklch(49% 0.030 79)",
+          "oklch(61% 0.037 79)",
+          "oklch(72% 0.029 79)",
+          "oklch(84% 0.022 79)",
+          "oklch(95% 0.015 79)"
+        ],
+        "cssVar": "--lm-apagado"
+      },
+      "parchment": {
+        "role": "tertiary",
+        "displayName": "Parchment",
+        "tonalRamp": [
+          "oklch(15% 0.007 87)",
+          "oklch(26% 0.012 87)",
+          "oklch(38% 0.018 87)",
+          "oklch(49% 0.023 87)",
+          "oklch(61% 0.028 87)",
+          "oklch(72% 0.023 87)",
+          "oklch(84% 0.017 87)",
+          "oklch(95% 0.012 87)"
+        ],
+        "cssVar": "--lm-papel"
+      },
+      "parchment-ink": {
+        "role": "tertiary",
+        "displayName": "Parchment Ink",
+        "tonalRamp": [
+          "oklch(15% 0.005 60)",
+          "oklch(26% 0.009 60)",
+          "oklch(38% 0.013 60)",
+          "oklch(49% 0.017 60)",
+          "oklch(61% 0.021 60)",
+          "oklch(72% 0.017 60)",
+          "oklch(84% 0.013 60)",
+          "oklch(95% 0.009 60)"
+        ],
+        "cssVar": "--lm-tinta"
+      },
+      "parchment-muted": {
+        "role": "tertiary",
+        "displayName": "Parchment Muted",
+        "tonalRamp": [
+          "oklch(15% 0.011 72)",
+          "oklch(26% 0.020 72)",
+          "oklch(38% 0.028 72)",
+          "oklch(49% 0.037 72)",
+          "oklch(61% 0.044 72)",
+          "oklch(72% 0.036 72)",
+          "oklch(84% 0.027 72)",
+          "oklch(95% 0.019 72)"
+        ]
+      },
+      "rubric-red": {
+        "role": "tertiary",
+        "displayName": "Rubric Red",
+        "tonalRamp": [
+          "oklch(15% 0.023 33)",
+          "oklch(26% 0.040 33)",
+          "oklch(38% 0.057 33)",
+          "oklch(49% 0.075 33)",
+          "oklch(61% 0.090 33)",
+          "oklch(72% 0.073 33)",
+          "oklch(84% 0.055 33)",
+          "oklch(95% 0.038 33)"
+        ]
+      },
+      "group-aventura": {
+        "role": "secondary",
+        "displayName": "Ember Amber",
+        "tonalRamp": [
+          "oklch(15% 0.030 57)",
+          "oklch(26% 0.052 57)",
+          "oklch(38% 0.075 57)",
+          "oklch(49% 0.097 57)",
+          "oklch(61% 0.117 57)",
+          "oklch(72% 0.095 57)",
+          "oklch(84% 0.072 57)",
+          "oklch(95% 0.049 57)"
+        ],
+        "cssVar": "--lm-aventura"
+      },
+      "group-equipe": {
+        "role": "secondary",
+        "displayName": "Guild Green",
+        "tonalRamp": [
+          "oklch(15% 0.024 150)",
+          "oklch(26% 0.041 150)",
+          "oklch(38% 0.059 150)",
+          "oklch(49% 0.077 150)",
+          "oklch(61% 0.093 150)",
+          "oklch(72% 0.075 150)",
+          "oklch(84% 0.057 150)",
+          "oklch(95% 0.039 150)"
+        ],
+        "cssVar": "--lm-equipe"
+      },
+      "group-mundo": {
+        "role": "secondary",
+        "displayName": "Wheat Gold",
+        "tonalRamp": [
+          "oklch(15% 0.029 87)",
+          "oklch(26% 0.051 87)",
+          "oklch(38% 0.073 87)",
+          "oklch(49% 0.095 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(72% 0.093 87)",
+          "oklch(84% 0.070 87)",
+          "oklch(95% 0.048 87)"
+        ],
+        "cssVar": "--lm-mundo"
+      },
+      "group-cronicas": {
+        "role": "secondary",
+        "displayName": "Chronicle Violet",
+        "tonalRamp": [
+          "oklch(15% 0.025 302)",
+          "oklch(26% 0.045 302)",
+          "oklch(38% 0.064 302)",
+          "oklch(49% 0.083 302)",
+          "oklch(61% 0.100 302)",
+          "oklch(72% 0.081 302)",
+          "oklch(84% 0.061 302)",
+          "oklch(95% 0.042 302)"
+        ],
+        "cssVar": "--lm-cronicas"
+      },
+      "group-ferramentas": {
+        "role": "secondary",
+        "displayName": "Slate Blue",
+        "tonalRamp": [
+          "oklch(15% 0.021 250)",
+          "oklch(26% 0.036 250)",
+          "oklch(38% 0.052 250)",
+          "oklch(49% 0.068 250)",
+          "oklch(61% 0.081 250)",
+          "oklch(72% 0.066 250)",
+          "oklch(84% 0.050 250)",
+          "oklch(95% 0.034 250)"
+        ],
+        "cssVar": "--lm-ferramentas"
+      },
+      "group-mestre": {
+        "role": "secondary",
+        "displayName": "Seal Red",
+        "tonalRamp": [
+          "oklch(15% 0.034 29)",
+          "oklch(26% 0.060 29)",
+          "oklch(38% 0.085 29)",
+          "oklch(49% 0.111 29)",
+          "oklch(61% 0.134 29)",
+          "oklch(72% 0.108 29)",
+          "oklch(84% 0.082 29)",
+          "oklch(95% 0.056 29)"
+        ],
+        "cssVar": "--lm-mestre"
+      },
+      "state-ok": {
+        "role": "state",
+        "displayName": "Ok",
+        "tonalRamp": [
+          "oklch(15% 0.023 149)",
+          "oklch(26% 0.041 149)",
+          "oklch(38% 0.058 149)",
+          "oklch(49% 0.076 149)",
+          "oklch(61% 0.091 149)",
+          "oklch(72% 0.074 149)",
+          "oklch(84% 0.056 149)",
+          "oklch(95% 0.038 149)"
+        ],
+        "cssVar": "--lm-ok"
+      },
+      "state-warn": {
+        "role": "state",
+        "displayName": "Warning",
+        "tonalRamp": [
+          "oklch(15% 0.030 83)",
+          "oklch(26% 0.054 83)",
+          "oklch(38% 0.077 83)",
+          "oklch(49% 0.100 83)",
+          "oklch(61% 0.120 83)",
+          "oklch(72% 0.097 83)",
+          "oklch(84% 0.074 83)",
+          "oklch(95% 0.051 83)"
+        ],
+        "cssVar": "--lm-aviso"
+      },
+      "state-error": {
+        "role": "state",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.033 28)",
+          "oklch(26% 0.059 28)",
+          "oklch(38% 0.084 28)",
+          "oklch(49% 0.109 28)",
+          "oklch(61% 0.131 28)",
+          "oklch(72% 0.106 28)",
+          "oklch(84% 0.081 28)",
+          "oklch(95% 0.055 28)"
+        ],
+        "cssVar": "--lm-erro"
+      },
+      "state-error-text": {
+        "role": "state",
+        "displayName": "Error Text on Dark",
+        "tonalRamp": [
+          "oklch(15% 0.023 29)",
+          "oklch(26% 0.041 29)",
+          "oklch(38% 0.058 29)",
+          "oklch(49% 0.076 29)",
+          "oklch(61% 0.091 29)",
+          "oklch(72% 0.074 29)",
+          "oklch(84% 0.056 29)",
+          "oklch(95% 0.038 29)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The in-world date, page titles, the parchment item title."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles in Lamp Gold."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Destination names and event titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page default and field text (16px in fields)."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Descriptions, event summaries, help text."
+      },
+      "label": {
+        "displayName": "Group Label",
+        "purpose": "Uppercase group name beside its diamond, coloured by the group."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Buttons, tabs, chips, dock."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "LA MAGIE in the top bar and login."
+      },
+      "parchment-text": {
+        "displayName": "Parchment Text",
+        "purpose": "Reading text on the parchment item page only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-chrome",
+        "value": "0 8px 22px #0009",
+        "purpose": "Dock and save chip."
+      },
+      {
+        "name": "object-on-table",
+        "value": "0 18px 40px #0008",
+        "purpose": "Parchment item page."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px #000a",
+        "purpose": "Login box."
+      },
+      {
+        "name": "moon-halo",
+        "value": "drop-shadow(0 0 18px #efe6cf22)",
+        "purpose": "Moon glyph only (filter)."
+      },
+      {
+        "name": "today-light",
+        "value": "0 0 0 7px #f3d6a03a",
+        "purpose": "Peak of the one-time pulse on today's day cell."
+      }
+    ],
+    "motion": [
+      {
+        "name": "lm-ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "House easing for row washes and icon movement."
+      },
+      {
+        "name": "color-transition",
+        "value": "0.2s",
+        "purpose": "Background, border and colour changes."
+      },
+      {
+        "name": "icon-lift",
+        "value": "transform 0.3s var(--lm-ease); scale(1.08) rotate(-4deg)",
+        "purpose": "Destination icon on row hover."
+      },
+      {
+        "name": "today-pulse",
+        "value": "1.1s var(--lm-ease) 0.25s, once",
+        "purpose": "Today's cell lights once on load."
+      },
+      {
+        "name": "save-pulse",
+        "value": "1s ease-in-out infinite, opacity to .35",
+        "purpose": "Save chip dot while saving."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none; transition:none",
+        "purpose": "Honoured under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "compact",
+        "value": "700px"
+      },
+      {
+        "name": "sheet-tablet",
+        "value": "850px"
+      },
+      {
+        "name": "single-column",
+        "value": "1000px"
+      },
+      {
+        "name": "wide-toolbar",
+        "value": "1101px"
+      }
+    ],
+    "gradients": [
+      {
+        "name": "page-ground",
+        "value": "linear-gradient(180deg,#221a12 0,#14120f 420px)",
+        "purpose": "Ground of every world page and the login."
+      },
+      {
+        "name": "gold-icon",
+        "value": "linear-gradient(165deg,#fbe7b8,#d7a65b 55%,#8c6331)",
+        "purpose": "Fill behind every masked SVG icon."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single gold action: login submit, Compêndio primary.",
+      "html": "<button class=\"ds-btn-primary\">Entrar</button>",
+      "css": ".ds-btn-primary{min-height:46px;padding:0 24px;font:600 15px 'Cinzel',Georgia,serif;letter-spacing:.08em;color:#20170c;background:var(--lm-ouro,#d9b982);border:1px solid var(--lm-ouro-vivo,#f3d6a0);border-radius:8px;cursor:pointer;transition:background .2s}.ds-btn-primary:hover{background:var(--lm-ouro-vivo,#f3d6a0)}.ds-btn-primary:focus-visible{outline:2px solid var(--lm-ouro-vivo,#f3d6a0);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Walnut toolbar button in the Compêndio.",
+      "html": "<button class=\"ds-btn-sec\">Exportar</button>",
+      "css": ".ds-btn-sec{min-height:40px;padding:0 14px;border-radius:9px;font:400 15px 'Alegreya Sans',system-ui,sans-serif;color:var(--lm-texto,#f1e8d6);background:var(--lm-painel,#221d17);border:1px solid #6b5640;cursor:pointer;transition:background .2s,border-color .2s}.ds-btn-sec:hover{border-color:var(--lm-ouro,#d9b982);background:var(--lm-painel-2,#2b241c)}.ds-btn-sec:focus-visible{outline:2px solid var(--lm-ouro-vivo,#f3d6a0);outline-offset:2px}"
+    },
+    {
+      "name": "Pill Link",
+      "kind": "button",
+      "refersTo": "button-pill",
+      "description": "Account and sheet link in the top bar.",
+      "html": "<a class=\"ds-pill\" href=\"#\">Minha ficha</a>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--lm-linha-forte,#8a6e4a);border-radius:999px;color:var(--lm-ouro-vivo,#f3d6a0);text-decoration:none;font:600 14px 'Cinzel',Georgia,serif;letter-spacing:.06em;background:transparent;transition:background .2s}.ds-pill:hover{background:#d9b98218}.ds-pill:focus-visible{outline:2px solid var(--lm-ouro-vivo,#f3d6a0);outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text field on a walnut panel, darker than its ground.",
+      "html": "<label class=\"ds-field\"><span>Nome</span><input placeholder=\"Buscar item\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;padding:16px;background:#221d17}.ds-field span{font:700 14px 'Alegreya Sans',sans-serif;color:#d9b982;letter-spacing:.02em}.ds-field input{min-height:46px;padding:10px 12px;font:16px 'Alegreya Sans',sans-serif;color:#f1e8d6;background:#14120f;border:1px solid #6b5640;border-radius:8px}.ds-field input::placeholder{color:#8f8270}.ds-field input:focus{outline:2px solid #f3d6a0;outline-offset:1px;border-color:#d9b982}"
+    },
+    {
+      "name": "Destination Row",
+      "kind": "nav",
+      "refersTo": "destination-row",
+      "description": "Group label with diamond, then seam-divided rows with gold mask icon, name, description and pin.",
+      "html": "<div class=\"ds-grupo\" style=\"--cor:#dcb75e\"><h3>Malkharya</h3><a class=\"ds-dest\" href=\"#\"><svg class=\"ds-ic\" viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\".4\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbe7b8\"/><stop offset=\".55\" stop-color=\"#d7a65b\"/><stop offset=\"1\" stop-color=\"#8c6331\"/></linearGradient></defs><path fill=\"url(#g)\" d=\"M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z\"/></svg><span><b>Mapa</b><span>Continentes, reinos e cidades</span></span></a></div>",
+      "css": ".ds-grupo{background:#14120f;padding:16px;min-width:280px}.ds-grupo h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:600 13px 'Cinzel',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--cor)}.ds-grupo h3::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--cor);transform:rotate(45deg)}.ds-dest{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:12px 8px;border-top:1px solid #5e4c3666;border-radius:10px;text-decoration:none;transition:background .2s cubic-bezier(.16,1,.3,1)}.ds-dest:hover,.ds-dest:focus-visible{background:#d9b98214}.ds-dest:focus-visible{outline:2px solid #f3d6a0;outline-offset:2px}.ds-dest b{display:block;font:600 17px/1.2 'Cinzel',Georgia,serif;color:#f1e8d6;letter-spacing:.02em}.ds-dest span span{display:block;font:15px/1.35 'Alegreya Sans',sans-serif;color:#c9bba3;margin-top:2px}.ds-ic{width:36px;height:36px;transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-dest:hover .ds-ic{transform:scale(1.08) rotate(-4deg)}"
+    },
+    {
+      "name": "Month Strip",
+      "kind": "custom",
+      "refersTo": "day-cell",
+      "description": "Signature: the month's days in one row; today lit in gold, event days with a violet dot.",
+      "html": "<div class=\"ds-dias\"><a class=\"ds-dia p\">1</a><a class=\"ds-dia p ev\">2</a><a class=\"ds-dia p\">3</a><a class=\"ds-dia hoje ev\">4</a><a class=\"ds-dia\">5</a><a class=\"ds-dia ev\">6</a><a class=\"ds-dia\">7</a></div>",
+      "css": ".ds-dias{display:grid;grid-template-columns:repeat(7,44px);gap:3px;padding:16px;background:#14120f}.ds-dia{position:relative;display:grid;place-items:center;height:44px;border-radius:6px;font:500 13px 'Alegreya Sans',sans-serif;font-variant-numeric:tabular-nums;color:#7d715f;border:1px solid #ffffff0c;cursor:pointer;transition:background .2s,border-color .2s,color .2s}.ds-dia.p{color:#c9bba3;background:#ffffff0d;border-color:transparent}.ds-dia:hover{border-color:#8a6e4a;color:#f1e8d6}.ds-dia.ev::after{content:'';position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#ad92d6}.ds-dia.hoje{color:#20170c;background:#d9b982;border-color:#f3d6a0;font-weight:700}.ds-dia.hoje::after{background:#20170c}"
+    },
+    {
+      "name": "Pinned Chip",
+      "kind": "chip",
+      "refersTo": "pinned-chip",
+      "description": "A pinned shortcut at the top of Caminhos.",
+      "html": "<a class=\"ds-chip\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\"><path fill=\"#d7a65b\" d=\"M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z\"/></svg>Fichas</a>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #8a6e4a;background:#221d17;text-decoration:none;font:600 14px 'Cinzel',Georgia,serif;letter-spacing:.03em;color:#f1e8d6;transition:border-color .2s,background .2s}.ds-chip:hover{border-color:#d9b982;background:#2b241c}.ds-chip:focus-visible{outline:2px solid #f3d6a0;outline-offset:2px}"
+    },
+    {
+      "name": "Save Chip",
+      "kind": "custom",
+      "refersTo": "dock",
+      "description": "Floating save status on the sheet: pulsing gold while saving, green when saved, loud red on failure.",
+      "html": "<div class=\"ds-save\"><span class=\"ds-pt\"></span>Salvando…</div> <div class=\"ds-save err\"><span class=\"ds-pt\"></span>Não salvou <button>Tentar de novo</button></div>",
+      "css": ".ds-save{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:6px 14px;border-radius:999px;background:#1b1713f2;border:1px solid #8a6e4a;color:#f1e8d6;font:500 15px 'Alegreya Sans',sans-serif;box-shadow:0 8px 22px #0008;margin:8px}.ds-pt{width:9px;height:9px;border-radius:50%;background:#d9b982;animation:dsP 1s ease-in-out infinite}.ds-save.err{border-color:#e0776a;background:#2a1714f5;padding-right:8px}.ds-save.err .ds-pt{background:#e0776a;animation:none}.ds-save button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #e0776a;background:#e0776a26;color:#ffd9d2;font:600 14px 'Alegreya Sans',sans-serif;cursor:pointer}.ds-save button:hover{background:#e0776a44}@keyframes dsP{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.ds-pt{animation:none}}"
+    },
+    {
+      "name": "Parchment Page",
+      "kind": "card",
+      "refersTo": "parchment-page",
+      "description": "The Compêndio item page: parchment lying on the dark table.",
+      "html": "<div class=\"ds-wrap\"><article class=\"ds-perg\"><h2>Espada longa</h2><p class=\"sub\">Arma marcial · 1,5 kg</p><h3>Descrição</h3><p class=\"txt\">Lâmina reta de dois gumes, forjada nas oficinas de Astapor.</p></article></div>",
+      "css": ".ds-wrap{background:#14120f;padding:24px}.ds-perg{background:#f3ead6;color:#2a2018;border:1px solid #8a6e4a;border-radius:14px;box-shadow:0 18px 40px #0008;padding:22px 24px 26px;max-width:520px}.ds-perg h2{margin:0;font:600 30px/1.1 'Cinzel',Georgia,serif}.ds-perg .sub{margin:4px 0 16px;font:14px 'Alegreya Sans',sans-serif;color:#6e5a42}.ds-perg h3{margin:0 0 6px;font:600 14px 'Cinzel',Georgia,serif;letter-spacing:.1em;color:#7a3b2e}.ds-perg .txt{margin:0;font:16px/1.6 Georgia,'Times New Roman',serif;color:#3a2c1e;max-width:72ch}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Front Hall at Night",
+    "overview": "La Magie is a lamplit hall in Malkharya after dark. The walls are warm near-black and walnut. Gold is the light, and it falls only on what matters: titles, today, the current selection, the one primary action. The look is a deliberate category standard, a dark fantasy portal in the lineage of D&D Beyond, Baldur's Gate 3 menus and Foundry VTT. Its quality comes from execution, not novelty: exact seams, real type, a hand-drawn gold icon set, and tap targets that work on a phone in the middle of a session.\n\nThe density is that of a working tool. Lists are rows divided by hairline seams, not floating cards. Groups are named by a small Cinzel label and a coloured diamond, and that colour follows the group from the Portal into its pages. Paper exists only as an object in the world: the character sheet and the Compêndio's item page are parchment set on the dark table. The chrome around them stays dark.\n\nThe character sheet is a special case. Each sheet keeps the hue theme and background its player chose. Only the login screen, the tabs, the save chip, the dock and the coins adopt this world. Do not force the walnut palette onto a sheet's body.",
+    "keyCharacteristics": [
+      "Warm near-black ground with a dusk-walnut gradient at the top of each page.",
+      "Gold as light, never as decoration: titles, today, selection, the primary action.",
+      "Cinzel for every title, label and button; Alegreya Sans for reading and UI text.",
+      "Hairline seams between rows instead of boxed cards.",
+      "Six group colours carried as diamond markers from door to page.",
+      "The custom gold SVG icon set, rendered as masks filled with a gold gradient. No emoji.",
+      "Parchment only as an object (sheet, item page), never as the page ground."
+    ],
+    "rules": [
+      {
+        "name": "The Lamplight Rule",
+        "body": "Gold marks what matters now: a title, today, the selection, the single primary action. If gold is on something that is neither a title nor a state, remove it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Door-to-Page Rule",
+        "body": "A group's colour is fixed. The colour a group carries on the Portal is the colour it carries on its own pages. Never reassign a group hue, and never use a group hue for a different meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-on-Gold Rule",
+        "body": "Text on a gold fill is always On-Gold Ink (#20170c). Never white, never bone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inscription Rule",
+        "body": "Every title, label, tab and button is Cinzel; every sentence is Alegreya Sans. Cinzel never sets a paragraph.",
+        "section": "typography"
+      },
+      {
+        "name": "The Twelve-Pixel Floor",
+        "body": "No reading text below 12px. Stat labels on parchment (11px) and coin captions (11px) are the only exceptions, and they are short captions.",
+        "section": "typography"
+      },
+      {
+        "name": "The Table-and-Lamp Rule",
+        "body": "A surface is flat unless it floats (dock, chip, dialog) or is an object lying on the table (parchment). Panels and rows never carry a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** start every world page with `class=\"lm-mundo\"`, `tema-beta.css`, and the dusk-walnut to night-ground gradient.",
+      "**Do** use the `--lm-*` custom properties instead of new hex values; a new colour needs a role in this file first.",
+      "**Do** separate rows with hairline seams (#5e4c36 at 40%) and let the page breathe instead of boxing content in cards.",
+      "**Do** put text on gold only in On-Gold Ink (#20170c).",
+      "**Do** carry a group's colour from its Portal diamond into its pages, and only for that group.",
+      "**Do** use the gold SVG icons from `img/icones/` as masks over the gold gradient.",
+      "**Do** keep tap targets at 44px or more and field text at 16px.",
+      "**Do** honour `prefers-reduced-motion`: the Portal disables all animation and transition under it.",
+      "**Do** ease movement on `cubic-bezier(.16,1,.3,1)` (`--lm-ease`), with 0.2s colour transitions and 0.3s icon movement."
+    ],
+    "donts": [
+      "**Don't** use emoji or text glyphs as icons.",
+      "**Don't** set a parchment or light page ground; paper appears only as an object (the sheet, the item page).",
+      "**Don't** repaint a player's character sheet in walnut and gold; the sheet keeps the colours its player chose.",
+      "**Don't** put shadows on panels or rows; shadows belong to floating chrome, dialogs and parchment objects.",
+      "**Don't** set paragraphs in Cinzel, or titles and buttons in Alegreya Sans.",
+      "**Don't** use white or bone text on a gold fill.",
+      "**Don't** drift toward a generic app or SaaS look: no flat grey UI, no plain system type for titles."
+    ]
+  }
+}
