@@ -45,7 +45,9 @@
 .lm-mundo a{text-underline-offset:3px}
 
 /* ---------- dock: Portal + Som num só lugar ---------- */
+/* páginas com estilo próprio para <nav> (ex.: Diário) não podem esticar o dock */
 #lmDock{position:fixed;left:12px;bottom:12px;z-index:9990;display:flex;gap:6px;align-items:center;padding:5px;border-radius:999px;
+  width:auto;height:auto;max-height:none;min-width:0;overflow:visible;margin:0;flex:none;
   background:#1b1713f2;border:1px solid #8a6e4a;box-shadow:0 8px 22px #0009}
 #lmDock #laMagiePortalLink,#lmDock #laMagieSomBtn{position:static;opacity:1;transform:none;height:36px;min-width:44px;padding:0 14px;border-radius:999px;
   font:600 13px/1 'Cinzel',Georgia,serif;letter-spacing:.06em;color:#f3d6a0;background:transparent;border:1px solid transparent;box-shadow:none;filter:none}

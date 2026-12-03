@@ -1,0 +1,53 @@
+/* TIMELINE BETA — o topo (abas, busca, zoom, contas) entra no mundo escuro-dourado.
+   A régua do tempo e os eventos continuam com a Aparência escolhida para cada timeline
+   (cor e modo salvos na timeline): é a "página" dentro do salão. */
+
+body > header,.timeline-bar{
+  background:var(--lm-bg)!important;color:var(--lm-texto);font-family:var(--lm-texto-fonte);
+  border-bottom:1px solid #5e4c36!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.timeline-bar{background:#1b1713!important}
+body > header h1{font:600 20px/1.2 var(--lm-display)!important;font-style:normal!important;letter-spacing:.06em;color:var(--lm-ouro-vivo)}
+body > header h1::after{background:#5e4c36;opacity:1}
+
+:is(body > header,.timeline-bar) .b{
+  min-height:38px;padding:7px 13px;font:500 15px var(--lm-texto-fonte);color:var(--lm-texto);
+  background:var(--lm-painel);border:1px solid #6b5640;border-radius:8px;box-shadow:none;transform:none;
+}
+:is(body > header,.timeline-bar) .b:hover{background:var(--lm-painel-2);border-color:var(--lm-ouro);transform:none;box-shadow:none}
+:is(body > header,.timeline-bar) .b.on,.timeline-tab.active{color:#20170c!important;background:var(--lm-ouro)!important;border-color:var(--lm-ouro-vivo)!important;font-weight:700}
+body > header .pri{color:#20170c;background:var(--lm-ouro);border-color:var(--lm-ouro-vivo)}
+body > header #zm{background:transparent;border-color:#5e4c36}
+body > header .f{color:var(--lm-texto);background:#100e0b;border:1px solid #6b5640;border-radius:8px;box-shadow:none}
+body > header .f::placeholder{color:var(--lm-apagado)}
+body > header .f:focus{border-color:var(--lm-ouro);box-shadow:0 0 0 2px #d9b98244}
+:is(body > header,.timeline-bar) .b:focus-visible{outline:2px solid var(--lm-ouro-vivo);outline-offset:2px;box-shadow:none}
+#st,.account-label,.sync-state{color:var(--lm-texto-2)!important;font-size:14px!important}
+.timeline-tab{font-size:15px!important}
+.filter-count{background:var(--lm-ouro);color:#20170c}
+
+/* celular: topo em duas linhas em vez de cinco (a régua ganha a tela) */
+@media(max-width:760px){
+  body > header{display:grid!important;grid-template-columns:auto 1fr;gap:8px;padding:8px 10px!important}
+  body > header h1{width:auto!important;border:0!important;padding:0!important;font-size:15px!important;align-self:center;white-space:nowrap}
+  body > header .lm-abas{grid-column:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;
+    mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  body > header .lm-abas::-webkit-scrollbar{display:none}
+  body > header .lm-abas .b{flex:none;min-height:40px;padding:6px 11px}
+  body > header #q{grid-column:1/-1;grid-row:2;order:0;min-height:42px}
+  body > header #zm{grid-column:1/-1;grid-row:3;justify-content:flex-start}
+  body > header #add{position:fixed;right:14px;bottom:14px;z-index:40;width:52px!important;height:52px!important;font-size:26px;box-shadow:0 8px 22px #0009}
+  .timeline-bar{padding:6px 10px!important;gap:6px}
+  .timeline-bar{flex-wrap:nowrap!important}
+  .filter-wrap{min-width:0;overflow-x:auto;scrollbar-width:none}
+  .account-area{width:auto!important;flex:none;gap:6px}
+  #syncState,#accountLabel{display:none}
+}
+@media(max-width:760px) and (min-width:0){
+  /* busca e zoom dividem a mesma linha */
+  body > header{grid-template-columns:auto 1fr auto}
+  body > header .lm-abas{grid-column:2/4}
+  body > header #q{grid-column:1/3;grid-row:2}
+  body > header #zm{grid-column:3;grid-row:2;padding:0;border:0}
+  body > header #zm .b{min-width:40px;padding:6px 8px}
+}

@@ -1,0 +1,44 @@
+/* DIÁRIO BETA — o Diário já vivia no mundo escuro-dourado; aqui ele só passa a usar
+   as mesmas cores, botões e piso de texto do resto do site. O livro (pergaminho,
+   IM Fell, Alegreya) continua igual: é a página de leitura. */
+
+body{background:linear-gradient(180deg,#221a12 0,var(--lm-bg) 420px)!important}
+header{background:var(--lm-bg)!important;border-bottom:1px solid #5e4c36!important}
+header h1{color:var(--lm-ouro-vivo)!important}
+header .sub{color:var(--lm-texto-2)!important}
+#conta{color:var(--lm-texto-2)!important;font-family:var(--lm-texto-fonte)}
+
+/* botões fora do livro: ouro sólido (principal) ou contorno (secundário) */
+header .b,dialog .b{min-height:40px;padding:8px 16px;font:600 15px var(--lm-texto-fonte);border-radius:8px;filter:none;
+  color:#20170c;background:var(--lm-ouro);border:1px solid var(--lm-ouro-vivo)}
+header .b:hover,dialog .b:hover{background:var(--lm-ouro-vivo);filter:none}
+header .b.leve,dialog .b.leve{color:var(--lm-texto);background:transparent;border-color:#6b5640}
+header .b.leve:hover,dialog .b.leve:hover{background:var(--lm-painel-2);border-color:var(--lm-ouro)}
+
+/* lista de sessões */
+nav{border-color:#5e4c36!important}
+nav h2{color:var(--lm-ouro)!important;font-size:13px!important}
+.sessao{min-height:44px}
+.sessao.on{background:#d9b9821a;border-color:#d9b98266}
+.sessao small{color:var(--lm-texto-2)}
+.vazio{color:var(--lm-texto-2)}
+
+/* login */
+dialog{background:var(--lm-painel)!important;border-color:var(--lm-linha-forte)!important;font-family:var(--lm-texto-fonte)}
+dialog h3{color:var(--lm-ouro-vivo)!important}
+dialog label{display:block;font-size:14px;font-weight:700;color:var(--lm-ouro)}
+dialog input{min-height:44px;font-size:16px;color:var(--lm-texto);background:var(--lm-bg)!important;border-color:#6b5640!important}
+dialog input:focus{outline:2px solid var(--lm-ouro-vivo);outline-offset:1px}
+dialog .erro{color:#ffb2a6}
+dialog::backdrop{background:#0b0907cc}
+
+/* piso de 12px no que é lido */
+.chip small,h3.secao small{font-size:12px}
+.tag{font-size:11px}
+
+@media(max-width:760px){
+  header{flex-wrap:wrap;gap:8px 12px;padding:10px 14px}
+  header h1{font-size:19px}
+  nav{max-height:30vh}
+  #leitura{padding:16px 8px 90px}
+}

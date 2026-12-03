@@ -1,0 +1,62 @@
+/* FOLHA BETA — moldura escura para as páginas "folha de pergaminho"
+   (Gerenciador de Combate, Lista de Compras). A folha continua pergaminho:
+   só o salão em volta, o título e os botões do topo entram no mundo escuro-dourado. */
+
+body{
+  background:linear-gradient(180deg,#221a12 0,var(--lm-bg) 420px)!important;background-attachment:scroll!important;
+  color:var(--lm-texto);font-family:var(--lm-texto-fonte);
+}
+body::before,body::after{display:none!important}
+
+/* ---------- topo ---------- */
+.top{padding-bottom:4px}
+.brand h1{font:600 clamp(26px,3.2vw,36px)/1.1 var(--lm-display)!important;letter-spacing:.04em;color:var(--lm-ouro-vivo);text-shadow:none}
+.brand small{color:var(--lm-texto-2);font-size:15px}
+.brand-icon{background:var(--lm-painel)!important;border:1px solid var(--lm-linha-forte)!important;box-shadow:none!important}
+.ornament{color:var(--lm-ouro)}
+.ornament::before,.ornament::after{background:linear-gradient(90deg,transparent,#8a6e4a,transparent)}
+
+/* botões e selos fora da folha ficam no tom do salão */
+:is(.top,.conta,.top-dir) .btn{min-height:40px;padding:8px 14px;font:500 15px var(--lm-texto-fonte);color:var(--lm-texto);
+  background:var(--lm-painel);border:1px solid #6b5640;box-shadow:none}
+:is(.top,.conta,.top-dir) .btn:hover:not(:disabled){background:var(--lm-painel-2);border-color:var(--lm-ouro);transform:none;box-shadow:none}
+:is(.top,.conta,.top-dir) .btn.primary{color:#20170c;background:var(--lm-ouro);border-color:var(--lm-ouro-vivo)}
+:is(.top,.conta,.top-dir) .pill{min-height:32px;padding:5px 12px;font-size:14px;color:var(--lm-texto-2);background:transparent;border:1px solid #6b5640}
+:is(.top,.conta,.top-dir) .pill.mestre{color:#20170c;background:var(--lm-ouro);border-color:var(--lm-ouro-vivo)}
+.conta{color:var(--lm-texto-2);font-size:14px}
+
+/* a folha: pergaminho com moldura dourada fina, sem brilho */
+.sheet{box-shadow:0 18px 50px #0009!important}
+
+/* texto pequeno: piso de 12px */
+.sub,.tag,.barra-linha em,.icone-btn .n{font-size:12px}
+.ini small{font-size:11px}
+
+/* toque no celular: alvos maiores durante a sessão */
+@media(max-width:620px){
+  .icone-btn{width:40px;height:40px}
+  .btn.small{min-height:36px;padding:6px 12px}
+  .ajuste input{min-height:36px;width:72px;font-size:15px}
+  .brand h1{font-size:25px!important}
+}
+
+/* toast e diálogos no tom do mundo */
+.toast{background:var(--lm-painel);color:var(--lm-texto);border:1px solid var(--lm-linha-forte);font-family:var(--lm-texto-fonte);font-size:15px}
+dialog::backdrop{background:#0b0907cc}
+.dlg-head h2,dialog h2{font-family:var(--lm-display);font-weight:600;letter-spacing:.03em}
+
+/* contraste do texto apagado na folha, sem listras, sem "mola" */
+:root{--spring:var(--lm-ease)}
+.sheet{--muted:#66543d;background:linear-gradient(180deg,var(--paper),var(--paper2))!important}
+.sheet ::placeholder{color:#6f5d46}
+
+/* dentro da folha a tinta continua escura (o salão claro não vaza para o pergaminho) */
+.sheet,dialog{color:var(--ink)}
+.sheet .btn,dialog .btn{font-family:var(--lm-texto-fonte)}
+
+/* tipo do participante: borda inteira tingida no lugar da faixa lateral */
+.card::before{display:none}
+.card[data-tipo=jogador]{border-color:#3f5f8666}
+.card[data-tipo=npc]{border-color:#aa773577}
+.card[data-tipo=monstro]{border-color:#8f493d66}
+.card.turno{border-color:#aa7735}

@@ -148,7 +148,7 @@ li:hover .pin,.pin:focus-visible{opacity:1}
       </div>
     </div>
     <div class="mes" id="mes" hidden>
-      <div class="mes-cab"><h2 id="tMes">Mês</h2><a id="linkMes" href="../Timeline.html?tl=publica">Abrir na Timeline</a></div>
+      <div class="mes-cab"><h2 id="tMes">Mês</h2><a id="linkMes" href="../Timeline_beta.html?tl=publica">Abrir na Timeline</a></div>
       <div class="dias" id="dias" role="list"></div>
       <div class="legenda"><span><i style="background:var(--lm-ouro)"></i>Hoje</span><span><i style="background:var(--lm-cronicas)"></i>Acontecimento</span></div>
     </div>
@@ -156,7 +156,7 @@ li:hover .pin,.pin:focus-visible{opacity:1}
 
   <div class="corpo">
     <section class="acontecimentos" aria-labelledby="tAcont">
-      <div class="titulo-secao"><h2 id="tAcont">Acontecimentos</h2><a href="../Timeline.html?tl=publica">Timeline</a></div>
+      <div class="titulo-secao"><h2 id="tAcont">Acontecimentos</h2><a href="../Timeline_beta.html?tl=publica">Timeline</a></div>
       <ul class="lista-ev" id="eventos"><li class="estado">Lendo a Timeline pública…</li></ul>
     </section>
 
@@ -190,7 +190,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const GRUPOS=[
  {id:"aventura",titulo:"Sua aventura",cor:"var(--lm-aventura)",itens:[
   {id:"fichas",icon:"fichas",title:"Fichas",desc:"Seu personagem, ataques e inventário",url:raiz+"index_beta.html"},
-  {id:"combate",icon:"combate",title:"Combate",desc:"Iniciativa, vida e condições em jogo",url:raiz+"combate.html"}]},
+  {id:"combate",icon:"combate",title:"Combate",desc:"Iniciativa, vida e condições em jogo",url:raiz+"combate_beta.html"}]},
  {id:"equipe",titulo:"Equipe",cor:"var(--lm-equipe)",itens:[
   {id:"guilda",icon:"guilda",title:"Salão da Guilda",desc:"Missões, cofre, armazém e despensa",url:raiz+"base.html"}]},
  {id:"mundo",titulo:"Malkharya",cor:"var(--lm-mundo)",itens:[
@@ -198,16 +198,16 @@ const GRUPOS=[
   {id:"compendio",icon:"livro",title:"Compêndio",desc:"Itens, equipamentos e a loja",url:raiz+"compendio_pack/compendio_beta.html"},
   {id:"codice",icon:"codice",title:"Códice",desc:"As condições e seus efeitos",url:raiz+"condicoes.html"}]},
  {id:"cronicas",titulo:"Crônicas",cor:"var(--lm-cronicas)",itens:[
-  {id:"tl-mestre",icon:"timeline",title:"Timeline da campanha",desc:"A história e os acontecimentos",url:raiz+"Timeline.html"},
-  {id:"tl-individual",icon:"vela",title:"Timelines individuais",desc:"A história de cada personagem",url:raiz+"Timeline%20Individual.html"},
-  {id:"diario",icon:"cronicas",title:"Diário",desc:"Cada sessão, e o que viveu a portas fechadas",url:raiz+"diario.html"}]},
+  {id:"tl-mestre",icon:"timeline",title:"Timeline da campanha",desc:"A história e os acontecimentos",url:raiz+"Timeline_beta.html"},
+  {id:"tl-individual",icon:"vela",title:"Timelines individuais",desc:"A história de cada personagem",url:raiz+"Timeline%20Individual_beta.html"},
+  {id:"diario",icon:"cronicas",title:"Diário",desc:"Cada sessão, e o que viveu a portas fechadas",url:raiz+"diario_beta.html"}]},
  {id:"ferramentas",titulo:"Ferramentas",cor:"var(--lm-ferramentas)",itens:[
   {id:"cambio",icon:"moedas",title:"Câmbio",desc:"Converta T$, PO, Yan e outras moedas",url:raiz+"Cambio.html"}]}
 ];
 const MESTRE=[
  {id:"npcs",icon:"npcs",title:"NPCs",desc:"Personagens não jogáveis",url:raiz+"npcssync.html"},
  {id:"monstros",icon:"monstros",title:"Monstruário",desc:"Monstros da campanha",url:raiz+"monstruario.html"},
- {id:"g-combate",icon:"combate",title:"Gerenciador de Combate",desc:"Equipes, iniciativa e treino",url:raiz+"combate.html"},
+ {id:"g-combate",icon:"combate",title:"Gerenciador de Combate",desc:"Equipes, iniciativa e treino",url:raiz+"combate_beta.html"},
  {id:"g-equipes",icon:"equipes",title:"Equipes da Guilda",desc:"Quem faz parte de cada equipe",url:raiz+"gerenciador_equipes.html"},
  {id:"g-maestria",icon:"maestria",title:"Maestria",desc:"PV, PM e Iluminação de cada um",url:raiz+"gerenciador_maestria.html"},
  {id:"g-condicoes",icon:"codice",title:"Gerenciador de Condições",desc:"Aprovar e liberar condições",url:raiz+"gerenciador_condicoes.html"}
@@ -250,7 +250,7 @@ const idx=(y,m,d)=>y*360+m*30+d-1;
 const deIdx=t=>({y:Math.floor(t/360),m:Math.floor((t%360)/30),d:t%30+1});
 const URL_P="https://drkcfrhjgkztdtneuofr.supabase.co",KEY_P="sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY";
 const sb=window.supabase?.createClient(URL_P,KEY_P);
-const linkDia=t=>`${raiz}Timeline.html?tl=publica&dia=${t}`;
+const linkDia=t=>`${raiz}Timeline_beta.html?tl=publica&dia=${t}`;
 
 async function carregarHoje(){
   const lista=document.getElementById("eventos");
@@ -277,7 +277,7 @@ async function carregarHoje(){
 
     const ult=(evs||[]).slice(0,4);
     lista.innerHTML=ult.length?ult.map(e=>{const p=deIdx(Math.floor(e.tempo));
-      return `<li><a href="${raiz}Timeline.html?tl=publica&evento=${encodeURIComponent(e.id)}"><small>${p.d} de ${MES[p.m][0]}, ${p.y}</small><h3>${esc(e.nome)}</h3>${e.descricao?`<p>${esc(e.descricao)}</p>`:""}</a></li>`}).join("")
+      return `<li><a href="${raiz}Timeline_beta.html?tl=publica&evento=${encodeURIComponent(e.id)}"><small>${p.d} de ${MES[p.m][0]}, ${p.y}</small><h3>${esc(e.nome)}</h3>${e.descricao?`<p>${esc(e.descricao)}</p>`:""}</a></li>`}).join("")
       :`<li class="estado">Nenhum acontecimento público até hoje.</li>`;
   }catch(err){
     console.error(err);

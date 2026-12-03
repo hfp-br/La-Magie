@@ -1068,7 +1068,7 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
     const link = document.getElementById("shopListLink");
     if (link) { link.classList.remove("bump"); void link.offsetWidth; link.classList.add("bump"); }
     const nome = String(item.nome || "Item").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    aviso(existente ? `${nome}: quantidade ${existente.qtd} · <a href="lista.html">ver lista</a>` : `${nome} adicionado · <a href="lista.html">ver lista</a>`);
+    aviso(existente ? `${nome}: quantidade ${existente.qtd} · <a href="lista_beta.html">ver lista</a>` : `${nome} adicionado · <a href="lista_beta.html">ver lista</a>`);
   }
 
   const ICONE_BOLSA = '<svg class="bolsa" aria-hidden="true"><use href="#iconeBolsa"/></svg>';
@@ -1105,7 +1105,7 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
     const a = document.createElement("a");
     a.id = "shopListLink";
     a.className = "btn";
-    a.href = "lista.html";
+    a.href = "lista_beta.html";
     a.style.textDecoration = "none";
     a.innerHTML = `${ICONE_BOLSA} Lista <span id="shopListCount"></span>`;
     actions.prepend(a);
