@@ -35,12 +35,12 @@ a{color:var(--lanterna-2)}
 .papel .mudo{color:var(--tinta-2)}
 .papel .btn.leve{color:var(--tinta);border-color:#b08f5c}
 .papel .btn.perigo{color:var(--lacre);border-color:#d7a094}
-/* escudo heráldico */
-.escudo{--px:64px;display:inline-grid;place-items:center;flex:none;width:var(--px);height:calc(var(--px) * 1.16);
-  background:linear-gradient(160deg,color-mix(in srgb,var(--cor) 78%,#fff 22%),var(--cor) 55%,color-mix(in srgb,var(--cor) 70%,#000 30%));
-  clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));position:relative}
-.escudo::before{content:"";position:absolute;inset:3px;clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);border-top:2px solid rgba(255,240,200,.35);box-shadow:inset 0 0 0 2px rgba(255,235,190,.25)}
-.escudo i{display:block;width:56%;height:56%;margin-top:-14%;background:linear-gradient(170deg,#fff4d6,#e9cf98);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+/* brasão: bandeira em SVG + símbolos por cima (máscaras), recortados pela forma */
+.escudo{--px:64px;position:relative;display:inline-block;flex:none;width:var(--px);height:calc(var(--px) * 1.2);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.escudo svg{position:absolute;inset:0;width:100%;height:100%}
+.escudo .simb{position:absolute;inset:0}
+.escudo .simb i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r,0deg));background:var(--t);
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 /* campos */
 label.campo{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--tinta-2)}
 .papel input[type=text],.papel input[type=number],.papel input[type=password],.papel select,.papel textarea{border:1px solid #b08f5c;background:#fffaf0;border-radius:7px;padding:6px 9px;color:var(--tinta);min-width:0}
