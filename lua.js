@@ -1,34 +1,19 @@
 /* Fases da lua de Malkharya (La Magie)
-   - Ciclo lunar de ~29,53 dias, contado sobre o índice de dia das timelines
-     (ano*360 + mês*30 + dia-1).
-   - Âncora: lua cheia em 11 de Pharstyth de 5001 DE (próxima: 10 de Véu).
-   - Avança sozinha com a data: qualquer dia do calendário tem sua fase. */
+   - Ciclo fixo de 30 dias, sincronizado com cada mês do calendário.
+   - Cada fase ocupa os dias definidos na tabela lunar da campanha. */
 (function(){
-  const CICLO=29.53;
-  // instante da lua cheia de 11 de Pharstyth de 5001 (fração 0.2 dentro do dia),
-  // escolhido para a cheia seguinte cair em 10 de Véu
-  const CHEIA=5001*360+9*30+(11-1)+0.2;
-  const NOVA=CHEIA-CICLO/2;
+  const CICLO=30;
   const NOMES=['Lua Nova','Lua Crescente','Quarto Crescente','Gibosa Crescente','Lua Cheia','Gibosa Minguante','Quarto Minguante','Lua Minguante'];
+  const LIMITES=[3,7,11,15,18,22,26,30];
   const mod=(a,b)=>((a%b)+b)%b;
 
-  // fase do dia t: as quatro fases principais valem no dia em que o instante cai;
-  // os demais dias recebem a fase intermediária pelo meio do dia
+  // o índice da timeline começa em zero; o dia do mês começa em um
   function fase(t){
-    const idade=mod(t+0.5-NOVA,CICLO);
-    const inicio=mod(t-NOVA,CICLO);
-    let principal=-1;
-    for(let k=0;k<4;k++){
-      const alvo=k*CICLO/4;
-      const dist=mod(alvo-inicio,CICLO);
-      if(dist<1){principal=k;break}
-    }
-    let i;
-    if(principal>=0)i=principal*2;
-    else{const q=idade/CICLO*4;i=Math.floor(q)*2+1}
-    const ang=2*Math.PI*idade/CICLO;
+    const dia=mod(Math.floor(t),CICLO)+1;
+    const i=LIMITES.findIndex(limite=>dia<=limite);
+    const ang=i*Math.PI/4;
     const luz=(1-Math.cos(ang))/2;
-    return{indice:i,nome:NOMES[i],principal:principal>=0,idade,luz,ang,crescente:idade<CICLO/2};
+    return{indice:i,nome:NOMES[i],principal:i%2===0,idade:mod(t,CICLO),luz,ang,crescente:i<4};
   }
 
   const NS='http://www.w3.org/2000/svg';
