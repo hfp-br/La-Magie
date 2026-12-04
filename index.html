@@ -1,5 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="lm-mundo">
+<head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14120f">
+<title>Ficha — La Magie</title>
 <link rel="stylesheet" href="encanto.css">
+<link rel="stylesheet" href="tema-mundo.css">
 <script src="acoes-ficha.js"></script>
 <script src="acoes-turno.js"></script>
 <style>
@@ -3848,28 +3855,28 @@ body.editing
 <div class="sheet">
 
   <div id="loginOverlay" class="login-overlay">
-    <div class="login-box">
-      <h2>Entrar</h2>
+    <form class="login-box" id="loginForm" novalidate>
+      <p class="login-marca">LA MAGIE</p>
+      <h2>Entrar na sua ficha</h2>
+      <p class="login-ajuda">Use o mesmo usuário e senha de sempre.</p>
 
-      <input
-  id="loginUsername"
-  class="editable"
-  type="text"
-  placeholder="Nome de usuário"
-  autocomplete="username"
->
-      <input id="loginPassword" class="editable" type="password" placeholder="Senha">
+      <label for="loginUsername">Usuário</label>
+      <input id="loginUsername" class="editable" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 
-      <button id="loginButton" type="button">Entrar</button>
+      <label for="loginPassword">Senha</label>
+      <input id="loginPassword" class="editable" type="password" name="password" autocomplete="current-password" required>
 
-      <div id="loginError" class="login-error"></div>
-    </div>
+      <button id="loginButton" type="submit">Entrar</button>
+
+      <div id="loginError" class="login-error" role="alert"></div>
+      <a class="login-portal" href="portal/index.html">Ir ao Portal sem entrar</a>
+    </form>
   </div>
 
-  <div class="tabs">
-    <button class="tab-button active" data-tab="normal">Ficha</button>
-    <button class="tab-button" data-tab="combat">Combate</button>
-    <button class="tab-button" data-tab="acoes">Ações</button>
+  <div class="tabs" role="tablist" aria-label="Partes da ficha">
+    <button class="tab-button active" type="button" role="tab" aria-selected="true" data-tab="normal">Ficha</button>
+    <button class="tab-button" type="button" role="tab" aria-selected="false" data-tab="combat">Combate</button>
+    <button class="tab-button" type="button" role="tab" aria-selected="false" data-tab="acoes">Ações</button>
   </div>
 
 
@@ -5738,6 +5745,9 @@ function configurarLogin() {
 
     document.getElementById("loginButton")
         ?.addEventListener("click", fazerLogin);
+
+    document.getElementById("loginForm")
+        ?.addEventListener("submit", ev => ev.preventDefault());
 
     document.getElementById("loginSkip")
         ?.addEventListener("click", () => {
@@ -21828,5 +21838,14 @@ setInterval(atualizarLinkCozinha, 1500);
 <script src="pm-ficha.js"></script>
 <script src="refeicoes-ficha.js"></script>
 <script src="base-ficha.js"></script>
+<script src="salvar-status.js"></script>
 <script src="portal-link.js"></script>
 <script src="som.js"></script>
+<script src="tema-mundo.js"></script>
+<link rel="stylesheet" href="ficha-mundo.css">
+<script>
+/* abas acessíveis: aria-selected acompanha a aba ativa (inclui a aba Maestria, criada depois) */
+(function(){const t=document.querySelector(".tabs");if(!t)return;
+const sync=()=>t.querySelectorAll(".tab-button").forEach(b=>{b.setAttribute("role","tab");b.setAttribute("aria-selected",String(b.classList.contains("active")))});
+new MutationObserver(sync).observe(t,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});sync()})();
+</script>

@@ -168,14 +168,14 @@ components:
 
 # Design System: La Magie
 
-The tokens live in `tema-beta.css` as `--lm-*` custom properties. Pages opt in with `class="lm-mundo"` on `<html>` and by loading `tema-beta.css` (plus `tema-beta.js` for the dock). As of this writing the world is applied only to the `_beta` pages: `portal/index_beta.html`, `index_beta.html` (the sheet), `compendio_pack/compendio_beta.html`, `combate_beta.html`, `compendio_pack/lista_beta.html`, `Timeline_beta.html`, `Timeline Individual_beta.html` and `diario_beta.html`. The live pages still run the older styles.
+The tokens live in `tema-mundo.css` as `--lm-*` custom properties. Pages opt in with `class="lm-mundo"` on `<html>` and by loading `tema-mundo.css` (plus `tema-mundo.js` for the dock). Every page of the site loads it (since 2026-12-04). `legado/` is out of scope.
 
 Page adapters, one per page family:
-- `folha-beta.css` serves the parchment-sheet pages (Combate, Lista). The hall, title and top buttons join the world, and the `.sheet` keeps its parchment and dark ink. Inside the sheet, text must set `color:var(--ink)` explicitly, because the hall's light text would otherwise bleed in.
-- `timeline-beta.css` re-themes only the header and the timeline bar. The ruler keeps each timeline's saved Aparência (colour and mode), just as the character sheet keeps each player's hue.
-- `paginas-beta.css` covers the second group: Guilda, Mapa, Códice, Facções, Reputação, Câmbio and the Mestre tools (Monstruário, Monstro, NPCs, and the managers for Condições, Equipes and Maestria). Each page marks `<html data-lm="name">`, and its rules are scoped to that page. The hall is dark, while panels and sheets stay parchment with explicit dark ink.
-- Exceptions: `cozinha_beta.html` (Rek'No's desert kitchen) keeps its own identity and only gains the dock. `npcsync_beta.html` (the NPC sheet) keeps its per-NPC theme, just as the player sheet does.
-- `diario-beta.css` aligns the Diário, which already sat in this world, to the shared buttons, tokens and 12 px floor. The book keeps IM Fell and Alegreya for reading.
+- `folha-mundo.css` serves the parchment-sheet pages (Combate, Lista). The hall, title and top buttons join the world, and the `.sheet` keeps its parchment and dark ink. Inside the sheet, text must set `color:var(--ink)` explicitly, because the hall's light text would otherwise bleed in.
+- `timeline-mundo.css` re-themes only the header and the timeline bar. The ruler keeps each timeline's saved Aparência (colour and mode), just as the character sheet keeps each player's hue.
+- `paginas-mundo.css` covers the second group: Guilda, Mapa, Códice, Facções, Reputação, Câmbio and the Mestre tools (Monstruário, Monstro, NPCs, and the managers for Condições, Equipes and Maestria). Each page marks `<html data-lm="name">`, and its rules are scoped to that page. The hall is dark, while panels and sheets stay parchment with explicit dark ink.
+- Exceptions: `cozinha.html` (Rek'No's desert kitchen) keeps its own identity and only gains the dock. `npcsync.html` (the NPC sheet) keeps its per-NPC theme, just as the player sheet does.
+- `diario-mundo.css` aligns the Diário, which already sat in this world, to the shared buttons, tokens and 12 px floor. The book keeps IM Fell and Alegreya for reading.
 
 ## Overview
 
@@ -349,7 +349,7 @@ The item detail panel is a sheet of parchment on the dark table: Parchment fill,
 ## Do's and Don'ts
 
 ### Do:
-- **Do** start every world page with `class="lm-mundo"`, `tema-beta.css`, and the dusk-walnut to night-ground gradient.
+- **Do** start every world page with `class="lm-mundo"`, `tema-mundo.css`, and the dusk-walnut to night-ground gradient.
 - **Do** use the `--lm-*` custom properties instead of new hex values; a new colour needs a role in this file first.
 - **Do** separate rows with hairline seams (#5e4c36 at 40%) and let the page breathe instead of boxing content in cards.
 - **Do** put text on gold only in On-Gold Ink (#20170c).

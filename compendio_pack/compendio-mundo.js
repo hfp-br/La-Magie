@@ -1,4 +1,4 @@
-/* COMPÊNDIO BETA — filtros no celular, "Limpar filtros", busca mais leve e atalho "/".
+/* COMPÊNDIO — filtros no celular, "Limpar filtros", busca mais leve e atalho "/".
    Só muda a tela; nenhum item é alterado. */
 (function(){
   const $=id=>document.getElementById(id);

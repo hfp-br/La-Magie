@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="lm-mundo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -436,14 +436,16 @@ body > header{animation:encFadeDown .45s var(--enc-ease) backwards}
 #sc{animation:encFade 0.6s var(--enc-ease) 0.1s backwards}
 #cal:not([hidden]),#lib:not([hidden]),#set:not([hidden]){animation:encFadeUp 0.4s var(--enc-ease) 0s backwards}
 </style>
+<meta name="theme-color" content="#14120f">
+<link rel="stylesheet" href="tema-mundo.css">
 </head>
 <body>
 <header>
   <h1>Linha do Tempo</h1>
-  <button class="b on" data-t="sc">Linha do tempo</button>
+  <span class="lm-abas"><button class="b on" data-t="sc">Linha do tempo</button>
   <button class="b" data-t="cal">Calendário</button>
   <button class="b" data-t="lib">Biblioteca</button>
-  <button class="b" data-t="set" id="appearanceTab">Aparência</button>
+  <button class="b" data-t="set" id="appearanceTab">Aparência</button></span>
   <input id="q" class="f" type="search" placeholder="Buscar evento…" aria-label="Buscar evento">
   <span id="zm"><button class="b" id="zo" title="Diminuir zoom" aria-label="Diminuir zoom">−</button><button class="b" id="fit" title="Mostrar todos os eventos">Ajustar</button><button class="b" id="zi" title="Aumentar zoom" aria-label="Aumentar zoom">+</button></span>
   <button class="b pri" id="add" title="Novo evento" aria-label="Novo evento">+</button>
@@ -1983,5 +1985,7 @@ $('#q').addEventListener('keydown',e=>{
 </script>
 <script src="portal-link.js"></script>
 <script src="som.js"></script>
+<link rel="stylesheet" href="timeline-mundo.css">
+<script src="tema-mundo.js"></script>
 </body>
 </html>

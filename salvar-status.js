@@ -1,4 +1,4 @@
-/* SALVAR STATUS (beta) — mostra quando a ficha está salvando, salvou ou falhou.
+/* SALVAR STATUS — mostra quando a ficha está salvando, salvou ou falhou.
    Antes, um erro de salvamento só ia para o console e o jogador nunca sabia.
    Observa toda escrita (update/insert/upsert/delete) feita pelo cliente `sb` da página,
    sem mudar o que é salvo. Se falhar, guarda a escrita e oferece "Tentar de novo". */
