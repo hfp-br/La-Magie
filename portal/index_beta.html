@@ -24,6 +24,7 @@ a{color:inherit}
 .conta .sair{min-height:44px;padding:0 12px;border:0;background:none;color:var(--lm-texto-2);font:500 15px var(--lm-texto-fonte);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .conta .sair:hover{color:var(--lm-texto)}
 .conta b{color:var(--lm-texto);font-weight:500}
+.topo-dir{display:flex;align-items:center;gap:10px}
 .selo-mestre{font:600 12px var(--lm-display);letter-spacing:.12em;color:#ffd9d2;background:#d36a5c2e;border:1px solid #d36a5c88;border-radius:999px;padding:4px 10px}
 
 /* ---------- hoje em Malkharya (o mês como uma faixa de dias) ---------- */
@@ -138,7 +139,8 @@ li:hover .pin,.pin:focus-visible{opacity:1}
 <div class="pagina">
   <header class="topo">
     <a class="marca" href="./index_beta.html">LA MAGIE</a>
-    <div class="conta" id="conta" aria-live="polite"><a href="../index_beta.html">Entrar</a></div>
+    <div class="topo-dir"><span id="lmSomSlot"></span>
+    <div class="conta" id="conta" aria-live="polite"><a href="../index_beta.html">Entrar</a></div></div>
   </header>
 
   <section class="hoje" aria-labelledby="tData">

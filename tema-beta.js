@@ -8,6 +8,9 @@
     const portal=document.getElementById('laMagiePortalLink');
     const som=document.getElementById('laMagieSomBtn');
     if(!portal&&!som)return false;
+    /* página com lugar próprio para o Som (o Portal): o botão vai para o topo e não há dock cobrindo o conteúdo */
+    const slot=document.getElementById('lmSomSlot');
+    if(slot){if(som&&som.parentNode!==slot){slot.append(som);document.body.classList.add('lm-som-no-topo')}return !!som}
     let dock=document.getElementById('lmDock');
     if(!dock){dock=document.createElement('nav');dock.id='lmDock';dock.setAttribute('aria-label','Atalhos do site');document.body.append(dock)}
     if(portal&&portal.parentNode!==dock){portal.href=portalBeta;portal.setAttribute('aria-label','Portal');portal.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="margin-right:6px"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Portal';dock.prepend(portal)}

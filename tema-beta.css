@@ -73,6 +73,12 @@ body.lm-com-dock{padding-bottom:64px}
 @media(max-width:540px){#lmDock{left:8px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){#lmDock{transition:none}}
 @media print{#lmDock{display:none}}
+/* Som no topo da página (Portal) */
+#lmSomSlot #laMagieSomBtn{position:static;width:44px;height:44px;min-width:44px;padding:0;justify-content:center;font-size:0;gap:0;border-radius:999px;
+  color:var(--lm-ouro-vivo);background:transparent;border:1px solid var(--lm-linha-forte);box-shadow:none;filter:none;opacity:1;transform:none}
+#lmSomSlot #laMagieSomBtn:hover,#lmSomSlot #laMagieSomBtn[aria-expanded="true"]{background:#d9b9821f}
+#lmSomSlot #laMagieSomBtn.mudo{color:var(--lm-apagado)}
+body.lm-som-no-topo #laMagieSomPainel{top:76px;bottom:auto!important;left:auto!important;right:16px}
 
 /* ---------- lua de Malkharya (lua.js) ---------- */
 .lua-fase .lua-sombra{fill:#2a2a33}

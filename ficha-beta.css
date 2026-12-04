@@ -53,3 +53,13 @@ body{padding-top:72px}
 .coin-symbol{font-size:12px;color:#241a10}
 .coin small{font-size:11px}
 .coin-pc .coin-symbol{background:linear-gradient(145deg,#e0ad84,#b57449);color:#1c120a}
+
+/* ---------- Ações: borda inteira tingida pelo tipo, sem faixa lateral ---------- */
+#acoes details.ac-card{border-left-width:1px!important}
+#acoes .ac-cor-padrao{border-color:#aa7735aa!important}
+#acoes .ac-cor-movimento{border-color:#546547aa!important}
+#acoes .ac-cor-completa{border-color:#8f493daa!important}
+#acoes .ac-cor-livre{border-color:#6b7f95aa!important}
+#acoes .ac-cor-reacao{border-color:#7a5a8caa!important}
+#acoes .ac-cor-manobra{border-color:#3d2b1daa!important}
+#acoes .ac-cor-geral{border-color:#a9824daa!important}
