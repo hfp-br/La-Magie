@@ -1,0 +1,67 @@
+/* PÁGINAS BETA — o segundo grupo de páginas entra no mundo escuro-dourado.
+   Cada página marca <html data-lm="nome">; as regras abaixo valem só para ela.
+   Regra geral: o salão (fundo, títulos e botões que ficam sobre ele) é escuro;
+   painéis e folhas continuam pergaminho, com tinta escura explícita. */
+
+/* ---------- salão comum ---------- */
+html[data-lm] body{background:linear-gradient(180deg,#221a12 0,var(--lm-bg) 420px)!important;background-attachment:scroll!important}
+html[data-lm] body::before{display:none}
+html[data-lm] ::placeholder{color:#6f5d46}
+
+/* ---------- Códice e Gerenciador de Condições (condicoes.css) ---------- */
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .page > header{padding:6px 0 14px;border-bottom:1px solid #5e4c36}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .page > header h1{font:600 clamp(26px,3.2vw,34px)/1.1 var(--lm-display);letter-spacing:.04em;color:var(--lm-ouro-vivo)}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .page > header .btn{min-height:40px;font:500 15px var(--lm-texto-fonte);color:var(--lm-texto);background:var(--lm-painel);border-color:#6b5640;text-decoration:none;display:inline-flex;align-items:center}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .page > header .btn:hover{border-color:var(--lm-ouro);background:var(--lm-painel-2)}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .page > header .btn.primary{color:#20170c;background:var(--lm-ouro);border-color:var(--lm-ouro-vivo)}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) #status{color:var(--lm-texto-2)}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) #status.erro{color:#ffb2a6}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .panel{background:var(--paper);color:var(--ink);box-shadow:0 18px 50px #0008;--muted:#66543d}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .panel h2{font-family:var(--lm-display);font-weight:600}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .row-text strong,html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .row-text b{font-family:var(--lm-display);font-weight:600;letter-spacing:.02em}
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .tag{font-size:12px}
+
+/* ---------- Câmbio, Monstruário, NPCs: a folha (.app) fica, o topo vira faixa escura ---------- */
+html:is([data-lm=Cambio],[data-lm=monstruario],[data-lm=npcssync]) .app{box-shadow:0 18px 50px #0009;--muted:#66543d;
+  background:var(--sand-0)!important}
+html:is([data-lm=Cambio],[data-lm=monstruario],[data-lm=npcssync]) .topbar{background:var(--lm-painel)!important;border-bottom:1px solid var(--lm-linha-forte)!important;color:var(--lm-texto)}
+html:is([data-lm=Cambio],[data-lm=monstruario],[data-lm=npcssync]) .topbar h1{font:600 clamp(22px,2.6vw,28px)/1.1 var(--lm-display)!important;letter-spacing:.04em;color:var(--lm-ouro-vivo)}
+html:is([data-lm=Cambio],[data-lm=monstruario],[data-lm=npcssync]) .topbar :is(p,small){color:var(--lm-texto-2)!important;font-size:14px}
+html:is([data-lm=monstruario],[data-lm=npcssync]) .topbar button{min-height:40px;color:var(--lm-texto);background:var(--lm-painel-2);border-color:#6b5640;font-family:var(--lm-texto-fonte);font-size:15px}
+html:is([data-lm=monstruario],[data-lm=npcssync]) .topbar button:hover{border-color:var(--lm-ouro);transform:none}
+html:is([data-lm=monstruario],[data-lm=npcssync]) .topbar button.primary{color:#20170c;background:var(--lm-ouro);border-color:var(--lm-ouro-vivo)}
+html:is([data-lm=monstruario],[data-lm=npcssync]) .app{background:var(--sand-0)!important}
+html[data-lm=Cambio] body{padding:18px}
+@media(max-width:700px){html[data-lm=Cambio] body{padding:10px}}
+
+/* ---------- Monstro (bloco de estatísticas) ---------- */
+html[data-lm=monstro] .top-actions button,html[data-lm=monstro] .top-actions a{min-height:40px;color:var(--lm-texto);background:var(--lm-painel);border:1px solid #6b5640;font-family:var(--lm-texto-fonte);font-size:15px}
+html[data-lm=monstro] .top-actions button:hover{border-color:var(--lm-ouro)}
+html[data-lm=monstro] body > p,html[data-lm=monstro] body > div:not(.top-actions):not([class*=login]):not([id^=lm]){color:var(--lm-texto-2)}
+html[data-lm=monstro] .statblock{box-shadow:0 18px 50px #0009}
+
+/* ---------- Equipes e Maestria: a faixa de couro vira o salão ---------- */
+html:is([data-lm=gerenciador_equipes],[data-lm=gerenciador_maestria]) .topo{background:var(--lm-bg)!important;border-bottom:1px solid #5e4c36!important;box-shadow:none!important}
+html:is([data-lm=gerenciador_equipes],[data-lm=gerenciador_maestria]) .topo h1{color:var(--lm-ouro-vivo)}
+html:is([data-lm=gerenciador_equipes],[data-lm=gerenciador_maestria]) .topo .sub{color:var(--lm-texto-2)}
+html:is([data-lm=gerenciador_equipes],[data-lm=gerenciador_maestria]) .topo .btn{min-height:40px;color:var(--lm-texto);background:var(--lm-painel);border-color:#6b5640}
+html:is([data-lm=gerenciador_equipes],[data-lm=gerenciador_maestria]) .painel{box-shadow:0 14px 40px #0008}
+html:is([data-lm=gerenciador_equipes],[data-lm=gerenciador_maestria]) .wrap > :is(h2,p,.mudo){color:var(--lm-texto-2)}
+
+/* ---------- Guilda, Mapa, Facções, Reputação: já eram escuras; só o salão e os textos pequenos ---------- */
+html:is([data-lm=faccoes],[data-lm=reputacao]) .topo{border-bottom-color:#5e4c36}
+html[data-lm=mapa] body{background:var(--lm-bg)!important}
+
+/* ---------- ajustes do detector ---------- */
+/* placeholder escuro só dentro de painéis claros (no Mapa o campo é escuro) */
+html[data-lm] ::placeholder{color:revert}
+html[data-lm] :is(.panel,.app,.painel,.papel,.statblock,.login-card) ::placeholder{color:#6f5d46}
+html[data-lm=mapa] ::placeholder{color:var(--lm-apagado)}
+/* sem brilho difuso nos títulos: só a sombra dura de gravação */
+html:is([data-lm=faccoes],[data-lm=reputacao]) .topo h1{text-shadow:0 2px 0 #00000080}
+/* Códice: linha de leitura mais curta */
+html:is([data-lm=condicoes],[data-lm=gerenciador_condicoes]) .page{max-width:680px}
+/* Câmbio e Mestre: piso de 12px */
+html[data-lm=Cambio] :is(.currency-field label,.currency-quick-values button,.currency-results-head span,.currency-coin,.currency-code-text small,.currency-result .currency-eq,.currency-note,.footer-note){font-size:12px}
+html[data-lm=base] .placa h1{text-shadow:0 2px 0 #2a1a0d}
+html:is([data-lm=monstruario],[data-lm=npcssync]) :is(.backup-status,.calendar-event,.calendar-weekdays div,.currency-code-text small,.currency-coin,.currency-field label,.currency-note,.currency-quick-values button,.currency-result .currency-eq,.currency-results-head span,.field label,.folder-count,.npc-updated,.storage-line,.storage-refresh){font-size:12px}

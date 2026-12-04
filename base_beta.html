@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="lm-mundo" data-lm="base">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Guilda — La Magie (beta)</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+/* A Guilda (Base da Equipe). A casa à noite: paredes de nogueira, luz de lanterna.
+   Papel (cartazes, livro, bilhetes) é objeto pendurado na madeira, nunca o fundo. */
+:root{
+  --noz:#1c1611;
+  --noz-2:#261d16;
+  --carvalho:#4b3523;
+  --carvalho-2:#6a4b31;
+  --veio:#3a291c;
+  --lanterna:#f0b04a;
+  --lanterna-2:#ffd88a;
+  --pergaminho:#eadcbf;
+  --pergaminho-2:#dccaa4;
+  --tinta:#2b2018;
+  --tinta-2:#5c4a38;
+  --patina:#6f9b86;
+  --lacre:#9b2c22;
+  --cinza-luz:#b9a993;
+  --fell:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --fell-sc:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --texto:Alegreya,Georgia,serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0;min-height:100vh;color:var(--pergaminho);font:18px/1.55 var(--texto);
+  background:
+    radial-gradient(900px 520px at 50% -140px,rgba(240,176,74,.20),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 148px),
+    repeating-linear-gradient(90deg,transparent 0 37px,rgba(255,220,160,.018) 37px 39px,transparent 39px 74px),
+    linear-gradient(180deg,#221a13,var(--noz) 60%);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lanterna);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 96px}
+.mudo{color:var(--cinza-luz)}
+.peq{font-size:15px}
+
+/* ---------- placa da guilda (topo) ---------- */
+.fachada{text-align:center;padding:26px 16px 10px;position:relative}
+.mochila-lista{list-style:none;margin:8px 0 0;padding:0;columns:2 200px;column-gap:24px}
+.mochila-lista li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted rgba(43,32,24,.25);break-inside:avoid;color:var(--tinta)}
+.mochila-lista b{font-weight:400;color:var(--lacre)}
+.correntes{height:28px} /* espaço para as correntes, que ficam presas nos pregos da placa */
+.placa .corrente{position:absolute;bottom:calc(100% - 17px);width:3px;height:46px;border-radius:2px;
+  background:repeating-linear-gradient(180deg,#8a7356 0 6px,#4a3b2a 6px 9px)}
+.placa .corrente.esq{left:17px}.placa .corrente.dir{right:17px}
+.placa{display:inline-block;max-width:min(760px,100%);padding:16px 44px 14px;border-radius:14px 14px 18px 18px;position:relative;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,var(--carvalho-2),var(--carvalho) 55%,var(--veio));
+  border:2px solid #2a1d13;box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.18),inset 0 -3px 0 rgba(0,0,0,.25)}
+.placa::before,.placa::after{content:"";position:absolute;z-index:1;top:12px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9c08f,#6b5532)}
+.placa::before{left:14px}.placa::after{right:14px}
+.placa h1{margin:0;font:400 clamp(34px,5.4vw,58px)/1.02 var(--fell-sc);color:var(--lanterna-2);letter-spacing:.01em;
+  text-shadow:0 2px 0 #2a1a0d,0 0 26px rgba(240,176,74,.35)}
+.placa .casa{font:italic 18px var(--fell);color:#e7cf9d;margin-top:4px}
+.troca{margin-top:12px;display:inline-flex;gap:8px;align-items:center;font:italic 16px var(--fell);color:var(--cinza-luz)}
+.visor-aviso{margin:10px auto 0;max-width:640px;font:italic 15px var(--fell);color:var(--lanterna-2);border:1px dashed var(--carvalho-2);border-radius:8px;padding:6px 12px}
+.troca select{background:var(--noz-2);border:1px solid var(--carvalho-2);border-radius:6px;padding:3px 8px;color:var(--lanterna-2)}
+.dia{margin:14px auto 0;max-width:62ch;font:italic 19px/1.5 var(--fell);color:#dcc8a3}
+.dia strong{font-style:normal;color:var(--lanterna-2);font-weight:400}
+.sessao{position:absolute;top:12px;right:16px;display:flex;gap:10px;align-items:center;font-size:15px;color:var(--cinza-luz)}
+
+/* ---------- navegação: placas penduradas ---------- */
+.rumo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:18px auto 4px;max-width:960px}
+.rumo button{border:1px solid #3a2a1c;background:linear-gradient(180deg,#3b2a1b,#2c2016);color:#e6d2ab;border-radius:6px;
+  padding:5px 13px 6px;font:17px var(--fell);cursor:pointer;box-shadow:0 3px 0 #140f0b}
+.rumo button:hover{color:var(--lanterna-2);border-color:var(--carvalho-2)}
+.rumo button[aria-current="page"]{background:linear-gradient(180deg,#f0c36d,#d39a3d);color:#2a1b0d;border-color:#8b6326;box-shadow:0 3px 0 #6b4a1b,0 0 18px rgba(240,176,74,.35)}
+.rumo .sinal{display:inline-block;min-width:20px;margin-left:6px;border-radius:999px;background:var(--lacre);color:#fff;font:700 12px/20px var(--texto);text-align:center}
+
+/* entrar num cômodo: a porta abre (só em resposta ao clique) */
+.lugar{animation:abrir .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes abrir{from{opacity:0;transform:perspective(900px) rotateY(-7deg) translateX(-14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lugar{animation:none}*{transition:none!important}}
+
+.titulo-lugar{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 14px}
+.titulo-lugar h2{margin:0;font:400 clamp(28px,3.6vw,40px)/1.1 var(--fell);color:var(--lanterna-2)}
+.titulo-lugar p{margin:4px 0 0;font:italic 18px var(--fell);color:var(--cinza-luz);max-width:60ch}
+.voltar{border:0;background:none;color:var(--cinza-luz);font:italic 17px var(--fell);cursor:pointer;padding:4px 0}
+.voltar:hover{color:var(--lanterna-2)}
+
+/* ---------- desenhos (game-icons.net, CC BY 3.0): silhueta usada como máscara ---------- */
+.gi{display:inline-block;width:1em;height:1em;background:currentColor;vertical-align:-.12em;
+  -webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
+
+/* ---------- botões ---------- */
+.btn{border:1px solid #7b5a32;background:linear-gradient(180deg,#f2d08b,#d7a650);color:#2a1b0d;border-radius:7px;padding:6px 14px;cursor:pointer;
+  font:600 16px var(--texto);display:inline-flex;gap:6px;align-items:center;white-space:nowrap;box-shadow:0 2px 0 #6b4a1b;text-decoration:none}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #6b4a1b}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.madeira{background:linear-gradient(180deg,#4a3523,#36271a);color:#ead6ad;border-color:#21170f;box-shadow:0 2px 0 #140f0b}
+.btn.lacre{background:linear-gradient(180deg,#b23a2c,var(--lacre));color:#fbe9da;border-color:#5e1a12;box-shadow:0 2px 0 #4a140e}
+.btn.patina{background:linear-gradient(180deg,#86b29d,var(--patina));color:#13241c;border-color:#40604f;box-shadow:0 2px 0 #304a3c}
+.btn.leve{background:none;border-color:transparent;box-shadow:none;color:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:4px 6px}
+.btn.peq{padding:3px 10px;font-size:15px}
+
+/* ---------- papel ---------- */
+.papel{color:var(--tinta);background:
+    radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.35),transparent 55%),
+    radial-gradient(90% 70% at 90% 100%,rgba(120,80,30,.16),transparent 60%),
+    linear-gradient(180deg,var(--pergaminho),var(--pergaminho-2));
+  border-radius:3px 6px 4px 7px;box-shadow:0 10px 24px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.4) inset}
+.papel h3{margin:0;font:400 24px/1.15 var(--fell);color:var(--tinta)}
+.papel .mudo{color:var(--tinta-2)}
+.papel a:not(.btn){color:var(--lacre)}
+.vazio{font:italic 18px var(--fell);color:var(--cinza-luz);padding:18px 4px}
+.papel .vazio{color:var(--tinta-2)}
+
+/* ---------- SALÃO: corredor de portas ---------- */
+.corredor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px;margin:26px 0 8px}
+.porta{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:center;color:#e8d4ae}
+.porta .arco{display:block;height:168px;border-radius:80px 80px 6px 6px;position:relative;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 24px),
+    linear-gradient(180deg,#5b412a,#3d2b1c);
+  border:5px solid #2b1f15;box-shadow:inset 0 0 0 2px #6e5236,0 12px 22px rgba(0,0,0,.5)}
+.porta .arco::after{content:"";position:absolute;right:18%;top:56%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4d58e,#7a5a24)}
+.porta .icone{position:absolute;left:50%;top:30px;width:60px;height:60px;margin-left:-30px;transition:transform .2s;
+  background:linear-gradient(160deg,#fff0c2,#e2b35c 45%,#8d6424);filter:drop-shadow(0 2px 0 #2a1d13) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.porta .nome{display:block;margin-top:10px;font:21px/1.15 var(--fell);color:var(--lanterna-2)}
+.porta .novidade{display:block;font:italic 15px/1.35 var(--fell);color:var(--cinza-luz);min-height:2.6em;padding:2px 4px}
+.porta .novidade.urgente{color:#ffb19f}
+.porta:hover .arco,.porta:focus-visible .arco{box-shadow:inset 0 0 0 2px #a07a4b,0 12px 26px rgba(0,0,0,.5),0 0 26px rgba(240,176,74,.28)}
+.porta:hover .icone{transform:translateY(-2px)}
+.porta .luz{position:absolute;inset:auto 0 0;height:46%;background:radial-gradient(60% 80% at 50% 100%,rgba(240,176,74,.45),transparent 70%);opacity:0;transition:opacity .25s}
+.porta:hover .luz,.porta:focus-visible .luz{opacity:1}
+
+.salao-baixo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:26px;margin-top:30px;align-items:start}
+@media(max-width:900px){.salao-baixo{grid-template-columns:1fr}}
+.subtitulo{font:400 26px var(--fell);color:var(--lanterna-2);margin:0 0 4px}
+.legenda{font:italic 16px var(--fell);color:var(--cinza-luz);margin:0 0 14px}
+
+/* mural de presença: placas de madeira em pinos */
+.mural{padding:20px 16px 12px;border-radius:8px;background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 64px),
+    linear-gradient(180deg,#3a2a1b,#2c2016);
+  border:4px solid #20170f;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.mural-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.mural-filtros button{border:1px solid #5a4330;background:transparent;color:#d9c39b;border-radius:999px;padding:2px 12px;font:15px var(--texto);cursor:pointer}
+.mural-filtros button[aria-pressed="true"]{background:#d9b26a;color:#2a1b0d;border-color:#d9b26a}
+.mural-filtros input{background:#1f1711;border:1px solid #5a4330;border-radius:999px;padding:2px 12px;color:var(--pergaminho);width:190px}
+.placas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px 12px}
+.plaquinha{position:relative;padding-top:14px;text-align:center}
+.plaquinha::before{content:"";position:absolute;top:0;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e2c78f,#6b5532);box-shadow:0 2px 2px rgba(0,0,0,.6)}
+.plaquinha .tabua{display:block;width:100%;border:0;cursor:default;border-radius:6px;padding:9px 8px 8px;color:#2a1b0d;text-align:center;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 6px),linear-gradient(180deg,#d9b57a,#b88e52);
+  box-shadow:0 6px 10px rgba(0,0,0,.5);transform:rotate(var(--giro,0deg))}
+.plaquinha.minha .tabua,.plaquinha.mestre .tabua{cursor:pointer}
+.plaquinha .tabua:hover{filter:brightness(1.05)}
+.plaquinha .quem{display:block;font:19px/1.15 var(--fell);overflow-wrap:anywhere;hyphens:auto}
+.plaquinha .quem.longo{font-size:16px}.plaquinha .quem.muito-longo{font-size:14px;line-height:1.2}
+.plaquinha .tabua{min-width:0;transform-origin:50% -8px}
+.plaquinha .npc{font:italic 13px var(--fell);opacity:.75}
+.plaquinha .onde{display:block;font:italic 14px/1.3 var(--fell);margin-top:3px;color:#4e3820}
+/* fora: placa virada, madeira escura */
+.plaquinha.fora .tabua{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 6px),linear-gradient(180deg,#5b4330,#46331f);color:#e9d3aa}
+.plaquinha.fora .onde{color:#d7bf95}
+.plaquinha.missao .tabua{box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 0 0 2px #6f9b86}
+.plaquinha .voce{display:inline-block;margin-left:4px;font:italic 13px var(--fell);color:var(--lacre)}
+.plaquinha.fora .voce{color:#ffb19f}
+/* duas áreas do mural; as placas se arrastam de uma para a outra */
+.zonas{display:grid;grid-template-columns:1fr;gap:12px}
+/* salão: o mural ocupa a largura toda; recado e conversas vão embaixo, lado a lado */
+.salao-baixo.mural-largo{grid-template-columns:1fr}
+.salao-baixo.mural-largo > aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:26px;align-items:start}
+.salao-baixo.mural-largo > aside > #recado{grid-row:1 / span 4}
+@media(max-width:760px){.salao-baixo.mural-largo > aside{grid-template-columns:1fr}.salao-baixo.mural-largo > aside > #recado{grid-row:auto}}
+.zona{border-radius:8px;padding:10px 10px 16px;border:2px dashed transparent;transition:border-color .2s,background .2s,box-shadow .2s;min-height:120px}
+.zona.escura{background:rgba(0,0,0,.18)}
+.zona .placas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.zona-tit{font:italic 15px var(--fell);color:#d9c39b;text-align:center;margin:0 0 10px;letter-spacing:.04em}
+.zona-tit b{font-style:normal;color:#f0d9a8}
+.zona.alvo{border-color:#d9b26a;background:rgba(217,178,106,.12);box-shadow:inset 0 0 22px rgba(217,178,106,.25)}
+.zona .vazio-zona{grid-column:1/-1;text-align:center;font:italic 14px var(--fell);color:#a8916f;padding:16px 4px;border:1px dashed #5a4330;border-radius:6px}
+.zona[hidden]{display:none}
+.zonas.so-uma{grid-template-columns:1fr}
+.plaquinha.arrastavel .tabua{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.plaquinha:hover .tabua{animation:balanca 1.1s ease-in-out}
+.plaquinha.levantada{opacity:.25}
+.plaquinha.levantada .tabua{animation:none}
+.plaquinha.chegou .tabua{animation:pendura .9s cubic-bezier(.3,1.5,.5,1)}
+.placa-voando{position:fixed;z-index:9000;pointer-events:none;margin:0;transition:transform .12s ease-out}
+.placa-voando .tabua{box-shadow:0 18px 26px rgba(0,0,0,.6)!important;cursor:grabbing;animation:none!important}
+.placa-voando.soltando{transition:left .32s cubic-bezier(.3,1.2,.5,1),top .32s cubic-bezier(.3,1.2,.5,1),transform .32s ease,opacity .32s}
+@keyframes balanca{0%,100%{transform:rotate(var(--giro,0deg))}25%{transform:rotate(calc(var(--giro,0deg) + 3deg))}60%{transform:rotate(calc(var(--giro,0deg) - 2deg))}}
+@keyframes pendura{0%{transform:rotate(calc(var(--giro,0deg) - 12deg)) translateY(-6px)}35%{transform:rotate(calc(var(--giro,0deg) + 8deg))}65%{transform:rotate(calc(var(--giro,0deg) - 4deg))}100%{transform:rotate(var(--giro,0deg))}}
+@media(prefers-reduced-motion:reduce){.plaquinha .tabua{animation:none!important}.placa-voando,.placa-voando.soltando{transition:none}}
+.contagem-presenca{font:italic 17px var(--fell);color:var(--cinza-luz);margin:10px 2px 0}
+
+/* recado do mestre: bilhete pregado */
+.bilhete{padding:20px 22px 18px;position:relative;transform:rotate(-.8deg);margin-bottom:24px}
+.bilhete::before{content:"";position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d55,#7a1d16);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.bilhete p{margin:8px 0 0;white-space:pre-wrap;font:19px/1.5 var(--fell)}
+.boatos{list-style:none;margin:0;padding:0}
+.boatos li{padding:9px 0;border-bottom:1px dashed rgba(217,195,155,.25);font-size:16.5px;color:#dccab0}
+.boatos li small{display:block;font:italic 14px var(--fell);color:var(--cinza-luz)}
+
+/* ---------- QUADRO DE MISSÕES: cortiça ---------- */
+.quadro-cena{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media(max-width:940px){.quadro-cena{grid-template-columns:1fr}}
+.cortica{padding:30px 22px 34px;border-radius:6px;border:12px solid #4a3220;
+  background:
+    radial-gradient(circle at 20% 30%,rgba(0,0,0,.10) 0 1px,transparent 2px) 0 0/9px 9px,
+    radial-gradient(circle at 70% 60%,rgba(255,255,255,.06) 0 1px,transparent 2px) 0 0/7px 7px,
+    linear-gradient(135deg,#b98a57,#a2744a 50%,#b58654);
+  box-shadow:inset 0 0 40px rgba(60,30,10,.45),0 16px 30px rgba(0,0,0,.5)}
+.cartazes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 22px;align-items:start}
+.cartaz{padding:24px 20px 18px;position:relative;transform:rotate(var(--giro,0deg))}
+/* cartaz pequeno no quadro; clicar abre o cartaz inteiro com zoom */
+.cartaz.mini{padding:18px 14px 14px;cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease}
+.cartaz.mini:hover,.cartaz.mini:focus-visible{transform:rotate(0deg) translateY(-4px) scale(1.03);box-shadow:0 14px 24px rgba(0,0,0,.45);outline:none}
+.cartaz.mini .de{font-size:13px}
+.cartaz.mini h3{font-size:20px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cartaz.mini .paga{font-size:16px;margin:6px 0 2px}
+.cartaz.mini .paga b{font-size:19px}
+.cartaz.mini .trecho{font-size:14.5px;margin:6px 0 0;color:var(--tinta-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cartaz.mini .rodape{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:italic 14px var(--fell);color:var(--tinta-2)}
+.cartaz.mini .selo{width:42px;height:42px;font-size:10px;right:10px;top:10px}
+.cartaz.mini .carimbo{position:static;display:inline-block;margin-top:8px;font-size:14px;padding:0 7px}
+.cartaz.mini:has(.carimbo){padding-bottom:14px}
+.cartaz.mini.aberto-origem{visibility:hidden}
+.zoom-fundo{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;overflow:auto;background:rgba(18,10,4,.62);backdrop-filter:blur(2px)}
+.zoom-fundo .cartaz{width:min(580px,94vw);max-height:calc(100vh - 48px);overflow:auto;transform:none;transform-origin:top left;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.zoom-fundo .cartaz .desc{max-height:none}
+.zoom-fechar{position:absolute;top:8px;right:10px;border:0;background:none;font:22px var(--fell);color:var(--tinta-2);cursor:pointer;z-index:2}
+.zoom-fundo .cartaz:has(.selo) .zoom-fechar{right:76px}
+.cartaz::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8e2d0,#7c776a);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.cartaz .de{font:italic 15px var(--fell);color:var(--tinta-2);margin:0 0 2px}
+.cartaz h3{font-size:27px}
+.cartaz .paga{margin:10px 0 4px;font:21px var(--fell);color:#5a2a12}
+.cartaz .paga b{font-weight:400;font-size:26px;color:var(--lacre)}
+.cartaz .linhas{font-size:16px;color:var(--tinta-2);margin:4px 0}
+.cartaz .desc{white-space:pre-wrap;font-size:17px;margin:8px 0;max-height:8.2em;overflow:hidden}
+.cartaz .desc.aberta{max-height:none}
+.cartaz .mais{border:0;background:none;padding:0;color:var(--lacre);font:italic 15px var(--fell);cursor:pointer}
+.cartaz .selo{position:absolute;right:14px;top:14px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  font:12px/1.05 var(--fell);color:#fbe9da;transform:rotate(9deg);
+  background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.25),transparent 40%),var(--cor-selo,#9b2c22);
+  box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(0,0,0,.15)}
+.cartaz .assinaturas{margin-top:10px;border-top:1px solid rgba(43,32,24,.25);padding-top:8px}
+.cartaz .assinaturas span{display:inline-block;margin:0 12px 2px 0;font:italic 19px var(--fell);color:#26407a}
+.cartaz .assinaturas .vaga{color:rgba(43,32,24,.35)}
+.cartaz .carimbo{position:absolute;right:14px;bottom:12px;transform:rotate(-9deg);border:3px solid currentColor;border-radius:6px;padding:1px 10px;
+  font:18px var(--fell-sc);letter-spacing:.06em;color:rgba(46,95,115,.85);pointer-events:none;mix-blend-mode:multiply;white-space:nowrap}
+.cartaz:has(.carimbo){padding-bottom:52px}
+.cartaz .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative}
+.cartaz .segredo{margin-top:10px;padding:8px 10px;border:1px dashed #7a5a8c;border-radius:6px;background:rgba(122,90,140,.10);color:#45305a;font-size:16px;white-space:pre-wrap}
+.cartaz .fim{margin-top:8px;font:italic 17px var(--fell);color:var(--tinta-2);white-space:pre-wrap}
+.bandeja{padding:18px 18px 10px}
+.bandeja h3{font-size:22px}
+.pedido{padding:10px 0;border-top:1px dashed rgba(43,32,24,.3)}
+.pedido strong{font:400 19px var(--fell)}
+.pedido .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+details.gaveta{margin-top:26px}
+details.gaveta summary{cursor:pointer;font:20px var(--fell);color:var(--lanterna-2)}
+details.gaveta .cartazes{margin-top:18px}
+.prazo-vencido{color:var(--lacre)}
+
+/* ---------- ARMAZÉM: prateleiras + livro ---------- */
+.armazem{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:940px){.armazem{grid-template-columns:1fr}}
+.estante{padding:16px 14px 6px;border-radius:6px;border:8px solid #2c2016;background:linear-gradient(180deg,#2a1f16,#221912)}
+.estante-busca{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.estante-busca input{flex:1;min-width:160px;background:#1b140f;border:1px solid #5a4330;border-radius:6px;padding:5px 10px;color:var(--pergaminho)}
+/* uma tábua embaixo de cada fileira: fileira de 112px + vão de 28px = período de 140px */
+.prateleira{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:112px;column-gap:12px;row-gap:28px;padding:0 4px 28px;margin:10px -6px 8px;
+  background:repeating-linear-gradient(180deg,transparent 0 114px,#7a5634 114px 123px,#4e3520 123px 126px,rgba(0,0,0,.35) 126px 130px,transparent 130px 140px)}
+.caixote{position:relative;border:0;cursor:pointer;padding:10px 6px 6px;height:100%;overflow:visible;border-radius:4px;color:#2a1b0d;text-align:center;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 15px),linear-gradient(180deg,#c99d62,#a77b45);
+  box-shadow:inset 0 0 0 2px rgba(60,35,15,.35),0 4px 6px rgba(0,0,0,.4)}
+.caixote:hover,.caixote[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #f0c36d,0 4px 6px rgba(0,0,0,.4),0 0 16px rgba(240,176,74,.3)}
+.caixote .ic{display:block;width:40px;height:40px;margin:0 auto;background:#3d2410;opacity:.82;filter:drop-shadow(0 1px 0 rgba(255,230,180,.35))}
+.caixote .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:15px/1.2 var(--fell);margin-top:4px;word-break:break-word}
+.caixote .qt{position:absolute;top:-8px;right:-6px;min-width:28px;padding:0 6px;border-radius:999px;background:#2a1b0d;color:var(--lanterna-2);font:700 14px/24px var(--texto);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.detalhe-item{padding:16px 18px;margin:-4px 0 16px}
+.detalhe-item .d{white-space:pre-wrap;font-size:16.5px;margin:6px 0 10px}
+.livro{padding:22px 22px 16px;position:relative}
+.livro::before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(90deg,rgba(80,50,20,.35),transparent);border-radius:3px 0 0 3px}
+.livro h3{font-size:25px}
+.razao{list-style:none;margin:10px 0 0;padding:0}
+.razao li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid rgba(43,32,24,.15);font-size:16px;line-height:1.35}
+.razao .sinal{font:22px/1 var(--fell);text-align:center}
+.razao .entrou{color:#2f6b47}.razao .saiu{color:var(--lacre)}
+.razao small{display:block;font:italic 14px var(--fell);color:var(--tinta-2)}
+
+/* ---------- QUARTO ---------- */
+.quarto{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.quarto{grid-template-columns:1fr}}
+.bau{border-radius:12px 12px 8px 8px;padding:0 0 16px;overflow:hidden;border:6px solid #2a1c12;
+  background:linear-gradient(180deg,#5a3d25,#3e2a19);box-shadow:0 16px 30px rgba(0,0,0,.55)}
+.creditos{margin:40px auto 0;text-align:center;font:italic 14px var(--fell);color:#8d7d68}
+.creditos a{color:inherit}
+.bau .tampa{height:54px;background:
+    linear-gradient(90deg,transparent 0 12%,#8a7356 12% 14%,transparent 14% 86%,#8a7356 86% 88%,transparent 88%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 13px),linear-gradient(180deg,#7a5333,#5a3d25);
+  border-bottom:4px solid #2a1c12;display:flex;align-items:center;justify-content:center;font:22px var(--fell);color:var(--lanterna-2)}
+.bau .dentro{padding:18px 16px 0;background:radial-gradient(80% 60% at 50% 0,rgba(240,176,74,.14),transparent 70%)}
+.bau .prateleira{background:none}
+.portas-quartos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.portas-quartos button{border:1px solid #3a2a1c;background:linear-gradient(180deg,#3b2a1b,#2c2016);color:#e6d2ab;border-radius:22px 22px 4px 4px;padding:12px 10px 10px;cursor:pointer;font:17px/1.2 var(--fell);text-align:center}
+.portas-quartos button:hover,.portas-quartos button[aria-current="true"]{border-color:#a07a4b;color:var(--lanterna-2)}
+.portas-quartos small{display:block;font:italic 13px var(--fell);color:var(--cinza-luz)}
+.bolsa{padding:18px 20px}
+.bolsa .moedas-linha{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:8px;font-size:17px}
+
+/* ---------- COFRE ---------- */
+.cofre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.cofre{grid-template-columns:1fr}}
+.caixa-forte{padding:26px 24px 22px;border-radius:10px;text-align:center;border:3px solid #15110d;
+  background:
+    radial-gradient(circle at 12px 12px,#8f8a80 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#8f8a80 0 4px,transparent 5px),
+    radial-gradient(circle at 12px calc(100% - 12px),#8f8a80 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#8f8a80 0 4px,transparent 5px),
+    linear-gradient(180deg,#3d3a36,#25231f);
+  box-shadow:inset 0 0 0 6px #2f2c28,inset 0 0 0 8px #55504a,0 16px 30px rgba(0,0,0,.55)}
+.caixa-forte .rotulo{font:italic 18px var(--fell);color:#c9c0b0}
+.caixa-forte .tibares{font:400 clamp(56px,9vw,96px)/1 var(--fell);color:#f0e7d4;margin:8px 0 2px;text-shadow:0 2px 0 #000,0 0 30px rgba(220,225,230,.18)}
+.caixa-forte .tibares small{font-size:.38em;color:#c9c0b0;margin-left:6px}
+.caixa-forte .outras{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:17px;color:#d8cfbd}
+.caixa-forte .outras b{font:400 22px var(--fell);color:#f3e3bd}
+.caixa-forte .valor{margin-top:10px;font:italic 15px var(--fell);color:#a69d8e}
+.tesoureiro{padding:22px 22px 18px;display:flex;flex-direction:column;gap:2px}
+.tesoureiro h3{font-size:24px}
+.escolha{display:inline-flex;align-self:flex-start;border:1px solid #7b5a32;border-radius:8px;overflow:hidden;margin:10px 0 12px}
+.escolha label{padding:5px 14px;cursor:pointer;font:17px var(--fell);position:relative}
+.escolha input{position:absolute;opacity:0;pointer-events:none}
+.escolha label:has(input:checked){background:#d7a650;color:#2a1b0d}
+.escolha label:has(input:focus-visible){outline:2px solid var(--lacre)}
+.campo{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--tinta-2)}
+.papel input[type=text],.papel input[type=number],.papel input[type=password],.papel select,.papel textarea{
+  border:1px solid #a88a5c;background:#fbf4e4;border-radius:5px;padding:6px 9px;font-size:17px;color:var(--tinta);min-width:0}
+.campo-tibar input{font:400 30px var(--fell)!important;padding:4px 10px!important;width:100%}
+.linha-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+details.outras-moedas summary{cursor:pointer;font:italic 16px var(--fell);color:var(--tinta-2);margin:10px 0 6px}
+.tesoureiro .btn[type=submit]{align-self:flex-start;margin-top:8px}
+
+/* ---------- DESPENSA ---------- */
+.barris{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.barril{text-align:center}
+.barril .corpo{position:relative;height:170px;margin:0 auto;width:132px;border-radius:40px/18px;overflow:hidden;
+  background:
+    linear-gradient(0deg,transparent 0 18%,#2a1f16 18% 21%,transparent 21% 79%,#2a1f16 79% 82%,transparent 82%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.20) 0 2px,transparent 2px 22px),
+    linear-gradient(90deg,#4e3520,#7a5634 45%,#4e3520);
+  box-shadow:0 12px 20px rgba(0,0,0,.5)}
+.barril .nivel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(240,176,74,.55),rgba(240,176,74,.25));border-top:2px solid var(--lanterna-2);transition:height .4s}
+.barril .nivel.pouco{background:linear-gradient(180deg,rgba(217,120,60,.6),rgba(217,120,60,.25));border-top-color:#ffb07a}
+.barril .nivel.acabou{background:none;border-top:0}
+.barril .qt{position:absolute;inset:auto 0 50%;transform:translateY(50%);font:26px var(--fell);color:#fff3da;text-shadow:0 2px 4px #000}
+.barril .qt small{display:block;font:italic 13px var(--fell)}
+.barril h3{font:21px/1.15 var(--fell);color:var(--lanterna-2);margin:10px 0 2px}
+.barril .ate{font:italic 15px var(--fell);color:var(--cinza-luz)}
+.barril .ate.pouco{color:#ffc07a}.barril .ate.acabou{color:#ffa08c}
+.barril .btn{margin-top:8px}
+.conta-rapida{border:1px dashed #a88a5c;border-radius:6px;padding:10px 12px 12px;margin:2px 0 0;background:rgba(255,250,235,.45)}
+.conta-rapida legend{font:italic 17px var(--fell);color:var(--tinta);padding:0 6px}
+.conta-rapida .dias{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:16px}
+.conta-rapida .dias input{width:70px}
+.conta-rapida .dias button{border:1px solid #a88a5c;background:#fbf4e4;border-radius:999px;padding:1px 11px;cursor:pointer;font:15px var(--texto);color:var(--tinta)}
+.conta-rapida .dias button[aria-pressed="true"]{background:#d7a650;border-color:#7b5a32}
+.conta-rapida .conta{margin:8px 0 0;font:18px var(--fell);color:var(--tinta)}
+.bilhete-cozinha{max-width:620px;margin:6px auto 26px;padding:16px 22px;transform:rotate(.6deg)}
+
+/* ---------- CRÔNICAS ---------- */
+.cronica{padding:28px 30px 20px;max-width:820px;margin:0 auto}
+.cronica .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cronica ol{list-style:none;margin:0;padding:0}
+.cronica li{padding:9px 0;border-bottom:1px solid rgba(43,32,24,.14);font-size:17px}
+.cronica li small{display:block;font:italic 14px var(--fell);color:var(--tinta-2)}
+
+/* ---------- entrar / sem guilda ---------- */
+.porta-entrada{max-width:440px;margin:30px auto 0;padding:26px 26px 20px}
+.porta-entrada form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+/* ---------- diálogos ---------- */
+dialog{border:0;padding:0;width:min(620px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(10,7,4,.62)}
+dialog form{padding:22px 24px 18px;display:flex;flex-direction:column;gap:11px;max-height:calc(100vh - 40px);overflow:auto}
+dialog h3{margin:0;font:400 25px var(--fell)}
+dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
+.data-campo{display:flex;gap:4px}
+.data-campo input{width:62px}.data-campo select{flex:1}
+.data-campo input.ano{width:80px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px;max-height:210px;overflow:auto;border:1px solid #c4a978;border-radius:6px;padding:8px;background:#fbf4e4}
+.checks label{display:flex;gap:6px;align-items:center;font-size:16px}
+.secreto{border:1px dashed #7a5a8c;background:rgba(122,90,140,.08);border-radius:6px;padding:8px 10px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);z-index:9999;max-width:min(92vw,540px);
+  padding:11px 18px;border-radius:8px;background:#2a1b0d;color:var(--lanterna-2);border:1px solid #6b4a1b;font:17px var(--fell);
+  box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.erro{background:#5e1a12;color:#ffe2d8;border-color:#a33}
+
+@media(max-width:640px){
+  body{font-size:17px}
+  .placa{padding:14px 22px 12px}
+  .sessao{position:static;justify-content:center;margin-bottom:8px}
+  .corredor{grid-template-columns:repeat(2,1fr)}
+  .porta .arco{height:140px}
+  .cartazes{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 14px}
+}
+</style>
+<meta name="theme-color" content="#14120f">
+<link rel="stylesheet" href="tema-beta.css">
+</head>
+<body>
+
+<header class="fachada">
+  <div class="sessao"><span id="quemSou"></span><a class="btn leve" id="btnFicha" href="index.html" hidden>Minha ficha</a><button class="btn leve" id="btnSair" type="button" hidden>Sair</button></div>
+  <div class="correntes" aria-hidden="true"></div>
+  <div class="placa">
+    <i class="corrente esq" aria-hidden="true"></i><i class="corrente dir" aria-hidden="true"></i>
+    <h1 id="nomeEquipe">A Guilda</h1>
+    <div class="casa" id="nomeCasa"></div>
+  </div>
+  <div><label class="troca" id="troca" hidden>Outra equipe <select id="seletorBase" aria-label="Trocar de equipe"></select></label>
+    <label class="troca" id="modoRod" hidden>Modo <select id="seletorModo" aria-label="Modo de ver a guilda">
+      <option value="jogador">Jogador</option><option value="rodinhas">Mestre de rodinhas</option></select></label></div>
+  <p class="visor-aviso" id="visorAviso" hidden>Modo mestre de rodinhas: você vê a guilda como o Mestre vê, mas só para olhar. Nada é salvo, e o que é escondido dos jogadores (notas do Mestre, baús pessoais) continua escondido.</p>
+  <p class="dia" id="dia"></p>
+  <nav class="rumo" id="rumo" aria-label="Cômodos da guilda" hidden>
+    <button type="button" data-ir="salao" data-som="porta-fechar">Salão</button>
+    <button type="button" data-ir="missoes" data-som="porta">Quadro de missões<span class="sinal" id="sMissoes" hidden></span></button>
+    <button type="button" data-ir="armazem" data-som="porta">Armazém</button>
+    <button type="button" data-ir="quarto" id="rumoQuarto" data-som="porta">Meu quarto</button>
+    <button type="button" data-ir="cofre" data-som="porta">Cofre</button>
+    <button type="button" data-ir="despensa" data-som="porta">Despensa<span class="sinal" id="sDespensa" hidden></span></button>
+    <button type="button" data-ir="cronicas" data-som="livro">Crônicas</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="papel porta-entrada" id="telaEntrar" hidden>
+    <h3>Bata na porta</h3>
+    <p class="mudo" style="margin:4px 0 0">Entre com o mesmo usuário e senha da sua ficha.</p>
+    <form id="formEntrar">
+      <label class="campo">Usuário<input type="text" id="usuario" autocomplete="username" required></label>
+      <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Entrar na guilda</button>
+      <p id="erroEntrar" style="color:var(--lacre);margin:0" hidden></p>
+    </form>
+  </section>
+
+  <section class="papel porta-entrada" id="telaSemBase" hidden>
+    <h3>Nenhuma guilda por aqui</h3>
+    <p class="mudo" id="semBaseTxt"></p>
+    <p id="criarBase" hidden><a class="btn" href="gerenciador_equipes_beta.html">Abrir o Gerenciador de Equipes</a></p>
+  </section>
+
+  <!-- SALÃO -->
+  <section class="lugar" data-lugar="salao" hidden>
+    <div class="corredor" id="corredor"></div>
+    <div class="salao-baixo mural-largo">
+      <div>
+        <h2 class="subtitulo">Mural de presença</h2>
+        <p class="legenda">Placa clara: está em casa. Placa escura: saiu, e o bilhete diz para onde. Arraste a sua placa de um lado para o outro (ou clique nela).</p>
+        <div class="mural">
+          <div class="mural-filtros" id="filtrosMural">
+            <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-f="base" aria-pressed="false">Em casa</button>
+            <button type="button" data-f="fora" aria-pressed="false">Fora</button>
+            <input type="search" id="buscaMembro" placeholder="Procurar alguém" aria-label="Procurar membro">
+          </div>
+          <div class="zonas" id="placas">
+            <div class="zona" data-zona="base"><p class="zona-tit"><b>Em casa</b></p><div class="placas" data-placas="base"></div></div>
+            <div class="zona escura" data-zona="fora"><p class="zona-tit"><b>Fora de casa</b></p><div class="placas" data-placas="fora"></div></div>
+          </div>
+        </div>
+        <p class="contagem-presenca" id="contagemPresenca"></p>
+      </div>
+      <aside>
+        <div class="papel bilhete" id="recado"></div>
+        <h2 class="subtitulo">Conversas no salão</h2>
+        <p class="legenda">O que aconteceu por aqui há pouco.</p>
+        <ul class="boatos" id="boatos"></ul>
+        <button class="btn leve" type="button" data-ir="cronicas">Ler as crônicas inteiras</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- QUADRO DE MISSÕES -->
+  <section class="lugar" data-lugar="missoes" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Quadro de missões</h2><p>Contratos pregados na cortiça. Assine o seu nome para ir junto.</p></div>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn" id="btnNovaMissao" type="button">Pregar um pedido</button><button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button></div>
+    </div>
+    <div class="quadro-cena">
+      <div>
+        <div class="cortica"><div class="cartazes" id="cartazes"></div></div>
+        <details class="gaveta">
+          <summary>Gaveta de contratos encerrados (<span id="cArq">0</span>)</summary>
+          <div class="cartazes" id="arquivo"></div>
+        </details>
+      </div>
+      <aside class="papel bandeja">
+        <h3>Pedidos esperando o selo</h3>
+        <p class="mudo peq" style="margin:4px 0 6px" id="bandejaTxt"></p>
+        <div id="pedidos"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ARMAZÉM -->
+  <section class="lugar" data-lugar="armazem" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Armazém da guilda</h2><p>O que é de todos. Pegue o que precisar; o intendente anota tudo no livro.</p></div>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn madeira" id="btnNovoItem" type="button" hidden>Pôr item novo</button><button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button></div>
+    </div>
+    <div class="armazem">
+      <div>
+        <div class="estante">
+          <div class="estante-busca"><input type="search" id="buscaBau" placeholder="Procurar nas prateleiras" aria-label="Procurar item"></div>
+          <div id="prateleiras"></div>
+        </div>
+        <p class="peq mudo">Para guardar algo, use “Levar para a guilda” no inventário da sua ficha.</p>
+      </div>
+      <aside class="papel livro">
+        <h3>Livro do intendente</h3>
+        <p class="mudo peq" style="margin:2px 0 0">Entradas e saídas do armazém.</p>
+        <ul class="razao" id="razaoArmazem"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- QUARTO -->
+  <section class="lugar" data-lugar="quarto" hidden>
+    <div class="titulo-lugar">
+      <div><h2 id="tituloQuarto">Meu quarto</h2><p id="subQuarto"></p></div>
+      <button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button>
+    </div>
+    <div class="quarto">
+      <div class="bau">
+        <div class="tampa" id="tampaBau">Baú</div>
+        <div class="dentro"><div id="bauQuarto"></div></div>
+      </div>
+      <aside>
+        <div class="papel bolsa" id="bolsaQuarto"></div>
+        <div id="corredorQuartos" style="margin-top:22px" hidden>
+          <h2 class="subtitulo" style="font-size:22px">Corredor dos quartos</h2>
+          <div class="portas-quartos" id="portasQuartos"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- COFRE -->
+  <section class="lugar" data-lugar="cofre" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Cofre</h2><p>O dinheiro da casa. Tudo o que entra e sai passa pelas mãos do tesoureiro.</p></div>
+      <button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button>
+    </div>
+    <div class="cofre">
+      <div>
+        <div class="caixa-forte" id="caixaForte"></div>
+        <div class="papel livro" style="margin-top:22px">
+          <h3>Livro do tesoureiro</h3>
+          <ul class="razao" id="razaoCofre"></ul>
+        </div>
+      </div>
+      <form class="papel tesoureiro" id="formCaixa">
+        <h3>Falar com o tesoureiro</h3>
+        <div class="escolha" role="radiogroup" aria-label="Depositar ou sacar">
+          <label><input type="radio" name="sentido" value="dep" checked> Depositar</label>
+          <label><input type="radio" name="sentido" value="saq"> Sacar</label>
+        </div>
+        <label class="campo"><span id="cxFichaRot">Da bolsa de</span><select id="cxFicha"></select></label>
+        <p class="mudo peq" id="cxBolsa" style="margin:6px 0 10px"></p>
+        <label class="campo campo-tibar">Tibares (T$)<input type="number" min="0" step="1" id="cxT" value="0" inputmode="numeric"></label>
+        <details class="outras-moedas">
+          <summary>Outras moedas (PL, PO, PP, PC)</summary>
+          <div class="linha-campos">
+            <label class="campo">PL<input type="number" min="0" step="1" id="cxPl" value="0"></label>
+            <label class="campo">PO<input type="number" min="0" step="1" id="cxPo" value="0"></label>
+            <label class="campo">PP<input type="number" min="0" step="1" id="cxPp" value="0"></label>
+            <label class="campo">PC<input type="number" min="0" step="1" id="cxPc" value="0"></label>
+          </div>
+        </details>
+        <label class="campo" style="margin-top:10px">Motivo<input type="text" id="cxMotivo" maxlength="300" placeholder="opcional"></label>
+        <p class="mudo peq" id="cxAjuda"></p>
+        <button class="btn" type="submit" id="cxOk">Depositar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- DESPENSA -->
+  <section class="lugar" data-lugar="despensa" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Despensa</h2><p>Barris, sacos e caixas. A conta segue o calendário da Timeline e quem está em casa.</p></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="btnEstocar" type="button">Estocar para todo mundo</button><button class="btn madeira" id="btnNovoMant" type="button">Trazer mantimento</button><button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button></div>
+    </div>
+    <div id="bilheteCozinha"></div>
+    <div class="barris" id="barris"></div>
+  </section>
+
+  <!-- CRÔNICAS -->
+  <section class="lugar" data-lugar="cronicas" hidden>
+    <div class="titulo-lugar">
+      <div><h2>Crônicas da guilda</h2><p>Tudo o que aconteceu na casa, do mais recente ao mais antigo.</p></div>
+      <button class="voltar" type="button" data-ir="salao" data-som="porta-fechar">Voltar ao salão</button>
+    </div>
+    <div class="papel cronica">
+      <div class="filtros"><select id="filtroLog" aria-label="Filtrar crônicas">
+        <option value="">Tudo</option><option value="missao">Missões</option><option value="status">Idas e vindas</option>
+        <option value="bau">Armazém e quartos</option><option value="mantimento">Despensa</option><option value="caixa">Cofre</option><option value="geral">A casa</option>
+      </select></div>
+      <ol id="cronicas"></ol>
+    </div>
+  </section>
+</main>
+
+<!-- diálogos -->
+<dialog id="dlgMissao" class="papel"><form method="dialog" id="formMissao">
+  <h3 id="dlgMissaoTit">Novo pedido</h3>
+  <label class="campo">Título do cartaz<input type="text" id="mTitulo" maxlength="160" required></label>
+  <div class="linha-campos">
+    <label class="campo">Quem contrata<input type="text" id="mContratante" maxlength="200"></label>
+    <label class="campo">Onde<input type="text" id="mLocal" maxlength="200"></label>
+  </div>
+  <div class="linha-campos">
+    <label class="campo">Recompensa<input type="text" id="mRecompensa" maxlength="400" placeholder="300 T$"></label>
+    <label class="campo">Perigo<select id="mRisco"><option value="">não se sabe</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option><option value="mortal">Mortal</option></select></label>
+    <label class="campo">Vagas<input type="number" id="mVagas" min="1" max="60" placeholder="livre"></label>
+  </div>
+  <label class="campo">Prazo<span class="data-campo" id="mPrazo"></span></label>
+  <label class="campo">O que diz o cartaz<textarea id="mDescricao" maxlength="6000" rows="4"></textarea></label>
+  <div id="mSoMestre" hidden>
+    <label class="campo">Situação<select id="mStatus">
+      <option value="proposta">Pedido (sem selo)</option><option value="disponivel">No quadro</option><option value="andamento">Em andamento</option>
+      <option value="concluida">Cumprido</option><option value="falhou">Fracassado</option><option value="recusada">Recusado</option></select></label>
+    <div class="linha-campos" style="margin-top:8px">
+      <label class="campo">Partida<span class="data-campo" id="mPartida"></span></label>
+      <label class="campo">Volta prevista<span class="data-campo" id="mRetorno"></span></label>
+    </div>
+    <div class="campo" style="margin-top:8px">Quem assinou<div class="checks" id="mParticipantes"></div></div>
+    <label class="campo" style="margin-top:8px">Como terminou<textarea id="mResultado" maxlength="4000" rows="2"></textarea></label>
+    <label class="campo secreto" style="margin-top:8px">Notas do Mestre (só Mestres veem)<textarea id="mNotas" maxlength="8000" rows="3"></textarea></label>
+  </div>
+  <p class="mudo peq" id="mAjuda" style="margin:0"></p>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit" id="mOk">Pregar no quadro</button></div>
+</form></dialog>
+
+<dialog id="dlgStatus" class="papel"><form method="dialog" id="formStatus">
+  <h3 id="dlgStatusTit">Onde está</h3>
+  <label class="campo">Situação<select id="sStatus">
+    <option value="base">Em casa</option><option value="fora">Saiu (assunto próprio)</option><option value="viagem">Viajando</option>
+    <option value="ferido">Ferido, se recuperando</option><option value="desaparecido">Desaparecido</option><option value="outro">Outro</option></select></label>
+  <label class="campo">Bilhete<input type="text" id="sNota" maxlength="400" placeholder="para onde foi"></label>
+  <label class="campo">Volta prevista<span class="data-campo" id="sRetorno"></span></label>
+  <p class="mudo peq" id="sAjuda" style="margin:0"></p>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Pendurar a placa</button></div>
+</form></dialog>
+
+<dialog id="dlgBau" class="papel"><form method="dialog" id="formBau">
+  <h3 id="dlgBauTit">Item</h3>
+  <p id="bItemInfo" class="mudo" style="margin:0"></p>
+  <label class="campo">Quantos<input type="number" id="bQtd" min="1" step="1" value="1" required></label>
+  <label class="campo">Para<select id="bDestino"></select></label>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit" id="bOk">Levar</button></div>
+</form></dialog>
+
+<dialog id="dlgNovoItem" class="papel"><form method="dialog" id="formNovoItem">
+  <h3>Pôr item novo</h3>
+  <label class="campo">Nome<input type="text" id="niNome" maxlength="200" required></label>
+  <div class="linha-campos">
+    <label class="campo">Quantos<input type="number" id="niQtd" min="1" value="1" required></label>
+    <label class="campo">Peso (kg, cada)<input type="number" id="niPeso" min="0" step="0.01" value="0"></label>
+  </div>
+  <label class="campo">Onde guardar<select id="niBau"></select></label>
+  <label class="campo">Descrição<textarea id="niDesc" maxlength="3000" rows="3"></textarea></label>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dlgMant" class="papel"><form method="dialog" id="formMant">
+  <h3 id="dlgMantTit">Mantimento</h3>
+  <div class="linha-campos">
+    <label class="campo">O quê<input type="text" id="tNome" maxlength="120" required placeholder="rações de viagem"></label>
+    <label class="campo">Medida<input type="text" id="tUnidade" maxlength="40" placeholder="porções, barris, kg"></label>
+  </div>
+  <div class="linha-campos">
+    <label class="campo">Quanto há agora<input type="number" id="tQtd" min="0" step="any" required></label>
+    <label class="campo">Gasto por pessoa ao dia<input type="number" id="tConsumo" min="0" step="any" value="0"></label>
+    <label class="campo">Quantos comem<input type="number" id="tPessoas" min="0" step="1"></label>
+  </div>
+  <fieldset class="conta-rapida">
+    <legend>Conta rápida para todo mundo</legend>
+    <div class="dias">Deixar estoque para
+      <input type="number" id="tDias" min="1" max="365" step="1" value="7" aria-label="dias">
+      dias
+      <button type="button" data-dias="3">3</button><button type="button" data-dias="7">7</button>
+      <button type="button" data-dias="15">15</button><button type="button" data-dias="30">30</button>
+    </div>
+    <p class="conta" id="tConta"></p>
+    <button class="btn madeira peq" type="button" id="tEncher" style="margin-top:6px">Usar essa quantidade</button>
+  </fieldset>
+  <p class="mudo peq" id="tAjuda" style="margin:0"></p>
+  <label class="campo">Bilhete<input type="text" id="tNota" maxlength="400"></label>
+  <div class="fim"><button class="btn leve" type="button" id="tApagar" hidden style="margin-right:auto;color:var(--lacre)">Tirar da despensa</button><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Anotar a contagem</button></div>
+</form></dialog>
+
+<dialog id="dlgBase" class="papel"><form method="dialog" id="formBase">
+  <h3>A casa</h3>
+  <label class="campo">Nome da casa<input type="text" id="cfNome" maxlength="120" required></label>
+  <label class="campo">Endereço<input type="text" id="cfEndereco" maxlength="300" placeholder="rua e bairro"></label>
+  <label class="campo">Patronos<input type="text" id="cfPatronos" maxlength="600" placeholder="quem banca a casa"></label>
+  <label class="campo">Recado do Mestre (fica pregado no salão)<textarea id="cfAvisos" maxlength="4000" rows="5"></textarea></label>
+  <div class="fim"><button class="btn madeira" type="button" data-fechar>Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+</form></dialog>
+
+<p class="creditos">Desenhos de <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> por Lorc, Delapouite, Willdabeast e Lucasms, licença <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* A Guilda (Base da Equipe) — Projeto Players (Supabase). Tabelas e regras em
+   supabase/migrations/20261128120000_base_equipe.sql (+ 20261128110000_tibares.sql).
+   Usa a mesma sessão das fichas. Equipes: gerenciador_equipes.html. */
+const sb = supabase.createClient("https://drkcfrhjgkztdtneuofr.supabase.co", "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY");
+
+const MES = ["Caravana","Pomo","Keenvia","Sirravia","Vigília","Prussvia","Ceifa","Contenda","Clausura","Pharstyth","Véu","Pyra"];
+const idx = p => p ? p.y * 360 + p.m * 30 + p.d - 1 : null;
+const partes = i => { const y = Math.floor(i / 360), r = i - y * 360; return { y, m: Math.floor(r / 30), d: r % 30 + 1 }; };
+const fd = p => p ? `${p.d} de ${MES[p.m]} de ${p.y}` : "";
+const fdCurta = p => p ? `${p.d} de ${MES[p.m]}` : "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v, p = 0) => { const n = Number(v); return Number.isFinite(n) ? n : p; };
+const fmt = n => num(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const juntar = l => l.length < 2 ? (l[0] || "") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`;
+
+const RISCO = { baixo: ["perigo baixo", "#4f7a4f"], medio: ["perigo médio", "#a8701c"], alto: ["perigo alto", "#9b2c22"], mortal: ["mortal", "#2b1b1b"] };
+const STATUS = { base: "em casa", fora: "saiu", viagem: "viajando", ferido: "ferido", desaparecido: "desaparecido", outro: "fora", missao: "em missão" };
+// desenhos em img/icones (game-icons.net, CC BY 3.0; créditos em img/icones/CREDITOS.md)
+const gi = (nome, cls = "") => `<span class="gi ${cls}" style="--src:url('img/icones/${nome}.svg')" aria-hidden="true"></span>`;
+const ICONE = { arma: "arma", armadura: "armadura", escudo: "escudo", consumivel: "pocao", pocao: "pocao", comida: "comida", municao: "municao",
+  ferramenta: "ferramenta", equipamento: "equipamento", tesouro: "tesouro", joia: "joia", pergaminho: "pergaminho", livro: "livro",
+  vestuario: "vestuario", montaria: "montaria", veiculo: "veiculo", servico: "servico", instrumento: "instrumento", magico: "magico", item_magico: "magico" };
+const icone = it => { for (const c of [it?.categoria, ...(Array.isArray(it?.categorias) ? it.categorias : [])]) if (ICONE[c]) return ICONE[c]; return it?.refeicao ? "comida" : "item"; };
+const GIRO = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; };
+
+const E = {
+  user: null, mestre: false, bases: [], baseId: null, base: null, membros: [], minhas: [],
+  missoes: [], notas: {}, status: [], bau: [], mant: [], log: [], hoje: null,
+  lugar: "salao", quarto: null, filtroMural: "todos", itemAberto: null
+};
+
+/* ---------- avisos e chamadas ---------- */
+function avisar(texto, erro = false) {
+  const t = $("toast");
+  t.textContent = texto; t.className = erro ? "on erro" : "on";
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => (t.className = erro ? "erro" : ""), erro ? 6500 : 3600);
+}
+const erroMsg = e => {
+  const t = (e?.message || String(e)).replace(/^.*?ERROR:\s*/, "");
+  // recusa do banco por permissão: diz em português o que aconteceu
+  if (/row-level security|permission denied/i.test(t)) return "Sua conta não tem permissão para isso nesta guilda (só membros da equipe e o Mestre).";
+  return t;
+};
+// efeito: som tocado quando dá certo (som.js); erro faz uma batida seca
+async function rodar(promessa, ok, efeito) {
+  const { data, error } = await promessa;
+  if (error) { console.warn(error); avisar(erroMsg(error), true); window.Som?.tocar("batida"); return null; }
+  if (ok) avisar(ok);
+  if (efeito) window.Som?.tocar(efeito);
+  return data ?? true;
+}
+async function registrar(tipo, texto) { await sb.from("base_log").insert({ base_id: E.baseId, tipo, texto: texto.slice(0, 600) }); }
+
+/* ---------- datas in-game ---------- */
+function campoData(el, valor, vazio = true) {
+  el.innerHTML = `<input type="number" min="1" max="30" class="dia" aria-label="dia" placeholder="dia">
+    <select class="mes" aria-label="mês">${vazio ? '<option value="">sem data</option>' : ""}${MES.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select>
+    <input type="number" class="ano" aria-label="ano" placeholder="ano">`;
+  const [d, m, y] = [el.querySelector(".dia"), el.querySelector(".mes"), el.querySelector(".ano")];
+  if (valor) { d.value = valor.d; m.value = valor.m; y.value = valor.y; }
+  else if (!vazio && E.hoje) { d.value = E.hoje.d; m.value = E.hoje.m; y.value = E.hoje.y; }
+  el.ler = () => {
+    if (m.value === "" || d.value === "") return null;
+    return { d: Math.min(30, Math.max(1, Math.trunc(num(d.value, 1)))), m: num(m.value), y: Math.trunc(num(y.value, E.hoje?.y ?? 5001)) };
+  };
+}
+
+/* ---------- entrar ---------- */
+async function entrar(usuario, senha) {
+  const nome = String(usuario || "").trim().toLowerCase();
+  const emails = nome.includes("@") ? [nome] : [`${nome}@players.rpg`, `${nome}@mestre.rpg`];
+  for (const email of emails) { const { error } = await sb.auth.signInWithPassword({ email, password: senha }); if (!error) return true; }
+  return false;
+}
+$("formEntrar").onsubmit = async ev => {
+  ev.preventDefault(); $("erroEntrar").hidden = true;
+  if (await entrar($("usuario").value, $("senha").value)) iniciar();
+  else { $("erroEntrar").textContent = "Usuário ou senha não conferem."; $("erroEntrar").hidden = false; }
+};
+$("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+/* ---------- carregar ---------- */
+async function lerHoje() {
+  const { data } = await sb.from("timelines").select("configuracao").eq("slug", "publica").maybeSingle();
+  const h = data?.configuracao?.hoje;
+  E.hoje = h && Number.isFinite(+h.d) ? { d: +h.d, m: +h.m, y: +h.y } : null;
+}
+/* ---------- mestre de rodinhas ----------
+   Quem tem o cargo (combate_rodinhas) escolhe entre ver como jogador e o modo "mestre de
+   rodinhas": a guilda aparece como o Mestre vê, mas nada é gravado (as escritas são recusadas
+   aqui e também pelo banco), e o banco não manda o que é escondido dos jogadores. */
+const MSG_VISOR = "No modo mestre de rodinhas é só olhar: nada foi salvo.";
+function travarEscrita() {
+  const recusa = () => {
+    const r = { data: null, error: { message: MSG_VISOR } };
+    const p = new Proxy(function () {}, {
+      get: (_, k) => k === "then" ? (ok, erro) => Promise.resolve(r).then(ok, erro) : () => p,
+      apply: () => p
+    });
+    return p;
+  };
+  const from = sb.from.bind(sb), rpc = sb.rpc.bind(sb);
+  sb.from = t => {
+    const q = from(t);
+    for (const k of ["insert", "update", "upsert", "delete"]) q[k] = recusa;
+    return q;
+  };
+  const LEITURA = ["eh_mestre", "eh_rodinhas", "minhas_bases"];
+  sb.rpc = (n, a) => LEITURA.includes(n) ? rpc(n, a) : recusa();
+}
+
+async function iniciar() {
+  const { data: { session } } = await sb.auth.getSession();
+  E.user = session?.user || null;
+  await lerHoje();
+  if (!E.user) { $("telaEntrar").hidden = false; $("dia").textContent = E.hoje ? `Hoje é ${fd(E.hoje)}.` : ""; return; }
+  $("telaEntrar").hidden = true; $("btnSair").hidden = false;
+  const [{ data: m }, { data: rod }] = await Promise.all([sb.rpc("eh_mestre"), sb.rpc("eh_rodinhas")]);
+  E.mestre = !!m;
+  E.rodinhas = !!rod && !E.mestre;
+  if (E.rodinhas) {
+    const sm = $("seletorModo");
+    sm.value = localStorage.getItem("la-magie-guilda-modo") === "jogador" ? "jogador" : "rodinhas";
+    $("modoRod").hidden = false;
+    sm.onchange = () => { localStorage.setItem("la-magie-guilda-modo", sm.value); location.reload(); };
+    E.visor = sm.value === "rodinhas";
+    if (E.visor) travarEscrita();
+  }
+  const bases = await rodar(sb.rpc("minhas_bases"));
+  E.bases = Array.isArray(bases) ? bases : [];
+  if (!E.bases.length) return semBase();
+  if (E.visor) { E.mestre = true; $("visorAviso").hidden = false; } // a partir daqui, desenha como o Mestre
+  const pedido = new URLSearchParams(location.search).get("base") || localStorage.getItem("la-magie-base");
+  E.baseId = (E.bases.find(b => b.id === pedido) || E.bases[0]).id;
+  const sel = $("seletorBase");
+  sel.innerHTML = E.bases.map(b => `<option value="${b.id}">${esc(b.equipe_nome)}</option>`).join("");
+  sel.value = E.baseId; $("troca").hidden = E.bases.length < 2;
+  sel.onchange = () => { E.baseId = sel.value; localStorage.setItem("la-magie-base", E.baseId); E.quarto = null; E.itemAberto = null; carregar(); };
+  $("rumo").hidden = false;
+  lerRota();
+  await carregar();
+  setInterval(() => { if (!document.hidden && !document.querySelector("dialog[open]")) carregar(true); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.querySelector("dialog[open]")) carregar(true); });
+}
+function semBase() {
+  $("telaSemBase").hidden = false;
+  $("quemSou").textContent = E.mestre ? "Mestre" : "";
+  $("semBaseTxt").textContent = E.mestre
+    ? "Crie uma equipe no Gerenciador de Equipes: o nome, a casa e quem faz parte. Cada equipe tem a sua guilda."
+    : "Sua ficha ainda não faz parte de nenhuma equipe com casa. Fale com o Mestre.";
+  $("criarBase").hidden = !E.mestre;
+}
+
+let carregando = false;
+async function carregar(silencioso = false) {
+  if (carregando || !E.baseId) return;
+  carregando = true;
+  try {
+    const b = E.baseId;
+    const [base, mis, st, bau, mant, log, notas] = await Promise.all([
+      sb.from("bases").select("*").eq("id", b).single(),
+      sb.from("base_missoes").select("*").eq("base_id", b).order("criado_em"),
+      sb.from("base_status").select("*").eq("base_id", b),
+      sb.from("base_bau").select("*").eq("base_id", b).order("criado_em"),
+      sb.from("base_mantimentos").select("*").eq("base_id", b).order("nome"),
+      sb.from("base_log").select("*").eq("base_id", b).order("quando", { ascending: false }).limit(300),
+      E.mestre ? sb.from("base_missoes_mestre").select("*") : Promise.resolve({ data: [] })
+    ]);
+    const falha = [base, mis, st, bau, mant, log].find(r => r.error);
+    if (falha) throw falha.error;
+    if (!silencioso) await lerHoje();
+    E.base = base.data;
+    E.membros = Array.isArray(E.base.membros) ? E.base.membros : [];
+    E.minhas = E.bases.find(x => x.id === b)?.minhas_fichas || [];
+    E.missoes = mis.data || []; E.status = st.data || []; E.bau = bau.data || [];
+    E.mant = mant.data || []; E.log = log.data || [];
+    E.notas = Object.fromEntries((notas.data || []).map(n => [n.missao_id, n.notas]));
+    desenhar();
+  } catch (e) {
+    console.warn(e);
+    if (!silencioso) avisar("A porta emperrou: " + erroMsg(e), true);
+  } finally { carregando = false; }
+}
+
+/* ---------- andar pela casa ---------- */
+const LUGARES = ["salao", "missoes", "armazem", "quarto", "cofre", "despensa", "cronicas"];
+function lerRota() {
+  const [l, q] = location.hash.slice(1).split("=");
+  E.lugar = LUGARES.includes(l) ? l : "salao";
+  if (q) E.quarto = decodeURIComponent(q);
+}
+function irPara(lugar, quarto) {
+  if (!LUGARES.includes(lugar)) lugar = "salao";
+  if (zoom && lugar !== "missoes") fecharCartaz();
+  const mudou = lugar !== E.lugar || (!!quarto && quarto !== E.quarto);
+  E.lugar = lugar;
+  if (quarto) E.quarto = quarto;
+  E.itemAberto = null;
+  const hash = "#" + lugar + (lugar === "quarto" && E.quarto ? "=" + encodeURIComponent(E.quarto) : "");
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+  if (lugar === "quarto") desenharQuarto();
+  if (lugar === "armazem") desenharArmazem();
+  mostrarLugar(mudou);
+  if (mudou) window.scrollTo({ top: Math.min(window.scrollY, document.querySelector(".fachada").offsetHeight - 40) });
+}
+function mostrarLugar(animar) {
+  document.querySelectorAll("[data-lugar]").forEach(s => {
+    const ativo = s.dataset.lugar === E.lugar && !!E.base;
+    s.hidden = !ativo;
+    if (ativo && animar) { s.classList.remove("lugar"); void s.offsetWidth; s.classList.add("lugar"); }
+  });
+  document.querySelectorAll(".rumo [data-ir]").forEach(b => b.setAttribute("aria-current", b.dataset.ir === E.lugar ? "page" : "false"));
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-ir]");
+  if (a) { ev.preventDefault(); irPara(a.dataset.ir, a.dataset.quarto); }
+});
+window.addEventListener("hashchange", () => { lerRota(); if (E.base) { desenharQuarto(); mostrarLugar(true); } });
+document.querySelectorAll("[data-fechar]").forEach(b => (b.onclick = () => b.closest("dialog").close()));
+
+/* ---------- quem é quem ---------- */
+const chave = m => `${m.tipo}:${m.id}`;
+const ehMeu = m => m.tipo === "jogador" && E.minhas.includes(m.id);
+const meusMembros = () => E.membros.filter(ehMeu);
+const membroDe = k => E.membros.find(m => chave(m) === k);
+function estadoMembro(m) {
+  const k = chave(m);
+  const emMissao = E.missoes.find(x => x.status === "andamento" && (x.participantes || []).some(p => chave(p) === k));
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  const inscrito = E.missoes.filter(x => x.status === "disponivel" && (x.participantes || []).some(p => chave(p) === k));
+  if (emMissao) return { tipo: "missao", missao: emMissao, retorno: emMissao.retorno_previsto, nota: "", inscrito };
+  if (st && st.status !== "base") return { tipo: st.status, retorno: st.retorno, nota: st.nota, inscrito };
+  return { tipo: "base", nota: st?.nota || "", inscrito };
+}
+const emCasa = () => E.membros.filter(m => estadoMembro(m).tipo === "base").length;
+
+/* ---------- despensa: previsão ---------- */
+function previsao(t) {
+  const consumoDia = num(t.consumo_pessoa_dia) * num(t.pessoas);
+  const h = idx(E.hoje), c = idx(t.contado_em);
+  if (!(consumoDia > 0) || h == null || c == null) return { semConsumo: true, agora: num(t.quantidade), frac: num(t.quantidade) > 0 ? 1 : 0 };
+  const fim = c + Math.floor(num(t.quantidade) / consumoDia);
+  const agora = Math.max(0, num(t.quantidade) - consumoDia * Math.max(0, h - c));
+  const restam = fim - h;
+  return { consumoDia, fim, restam, agora, estado: restam < 0 ? "acabou" : restam <= 3 ? "pouco" : "ok", frac: Math.max(0, Math.min(1, agora / Math.max(num(t.quantidade), 1e-9))) };
+}
+const ruins = () => E.mant.map(t => ({ t, p: previsao(t) })).filter(x => !x.p.semConsumo && x.p.estado !== "ok");
+
+/* ---------- desenhar ---------- */
+function desenhar() {
+  const b = E.base; if (!b) return;
+  $("telaSemBase").hidden = true;
+  $("nomeEquipe").textContent = b.equipe_nome;
+  $("nomeCasa").textContent = [b.nome, b.endereco].filter(Boolean).join(", ");
+  document.title = `${b.equipe_nome} — La Magie`;
+  const eu = meusMembros().map(m => m.nome);
+  $("quemSou").textContent = E.visor ? "Mestre de rodinhas (só olhar)" : E.mestre ? "Mestre" : juntar(eu);
+  $("btnFicha").hidden = E.mestre || !meusMembros().length; // jogador com ficha na equipe volta direto para ela
+  $("rumoQuarto").textContent = E.mestre ? "Quartos" : "Meu quarto";
+  const casa = emCasa(), total = E.membros.length;
+  const quem = E.mestre ? "Mestre" : (eu[0] || "viajante");
+  $("dia").innerHTML = `${E.hoje ? `Hoje é <strong>${esc(fd(E.hoje))}</strong>. ` : ""}Bem-vindo de volta, ${esc(quem)}. ${casa === total ? "A casa está cheia" : `${plural(casa, "membro está", "membros estão")} em casa, de ${total}`}${b.patronos ? `, sob a proteção de ${esc(b.patronos)}` : ""}.`;
+  $("btnNovoItem").hidden = !E.mestre;
+  $("btnNovaMissao").textContent = E.mestre ? "Pregar um contrato" : "Pregar um pedido";
+  $("btnNovaMissao").hidden = !E.mestre && !meusMembros().length; // quem não é da equipe não prega pedido
+  const propostas = E.missoes.filter(m => m.status === "proposta").length, novas = E.missoes.filter(m => m.status === "disponivel").length;
+  const sm = E.mestre ? propostas : novas;
+  $("sMissoes").hidden = !sm; $("sMissoes").textContent = sm;
+  const r = ruins().length; $("sDespensa").hidden = !r; $("sDespensa").textContent = r;
+  desenharCorredor(); desenharMural(); desenharRecado(); desenharBoatos();
+  desenharQuadro(); desenharArmazem(); desenharQuarto(); desenharCofre(); desenharDespensa(); desenharCronicas();
+  mostrarLugar(false);
+}
+
+/* ---------- SALÃO ---------- */
+function quando(iso) {
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 90) return "agora há pouco";
+  if (s < 3600) return `há ${Math.round(s / 60)} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+}
+function desenharCorredor() {
+  const disp = E.missoes.filter(m => m.status === "disponivel").length, and = E.missoes.filter(m => m.status === "andamento").length;
+  const prop = E.missoes.filter(m => m.status === "proposta").length;
+  const soma = l => l.reduce((s, i) => s + i.quantidade, 0);
+  const comum = E.bau.filter(i => !i.dono_id);
+  const meu = E.bau.filter(i => i.dono_tipo === "jogador" && E.minhas.includes(i.dono_id));
+  const rs = ruins(), acabou = rs.filter(x => x.p.estado === "acabou");
+  const b = E.base;
+  const missoesTxt = disp ? `${plural(disp, "contrato", "contratos")} no quadro${and ? `, ${and} em andamento` : ""}` : and ? `${plural(and, "grupo", "grupos")} em missão` : "nenhum contrato novo";
+  const portas = [
+    ["missoes", "missoes", "Quadro de missões", E.mestre && prop ? `${missoesTxt}; ${plural(prop, "pedido espera", "pedidos esperam")} o selo` : missoesTxt, false],
+    ["armazem", "armazem", "Armazém", comum.length ? `${plural(soma(comum), "coisa", "coisas")} nas prateleiras` : "prateleiras vazias", false],
+    ["quarto", "quarto", E.mestre ? "Quartos" : "Meu quarto", E.mestre ? `${plural(E.membros.length, "porta", "portas")} no corredor` : meu.length ? `${plural(soma(meu), "coisa", "coisas")} no seu baú` : "seu baú está vazio", false],
+    ["cofre", "cofre", "Cofre", `${fmt(b.caixa_t)} T$ guardados`, false],
+    ["despensa", "despensa", "Despensa", acabou.length ? `acabou: ${juntar(acabou.map(x => x.t.nome.toLowerCase()))}` : rs.length ? `${rs[0].t.nome.toLowerCase()} quase no fim` : E.mant.length ? "despensa abastecida" : "nada estocado", rs.length > 0],
+    ["cronicas", "cronicas", "Crônicas", E.log[0] ? `última nota ${quando(E.log[0].quando)}` : "livro em branco", false]
+  ];
+  $("corredor").innerHTML = portas.map(([l, ic, nome, nov, urgente]) => `<button class="porta" type="button" data-ir="${l}" data-som="${l === "cronicas" ? "livro" : "porta"}">
+    <span class="arco">${gi(ic, "icone")}<span class="luz"></span></span>
+    <span class="nome">${esc(nome)}</span><span class="novidade ${urgente ? "urgente" : ""}">${esc(nov)}</span></button>`).join("");
+}
+function desenharMural() {
+  const f = E.filtroMural, busca = $("buscaMembro").value.trim().toLowerCase();
+  const ordem = { base: 0, missao: 1, viagem: 2, fora: 3, ferido: 4, desaparecido: 5, outro: 6 };
+  const lista = E.membros.map(m => ({ m, s: estadoMembro(m) }))
+    .filter(({ s }) => f === "todos" || (f === "base" ? s.tipo === "base" : s.tipo !== "base"))
+    .filter(({ m }) => !busca || (m.nome || "").toLowerCase().includes(busca))
+    .sort((a, b) => (ehMeu(b.m) - ehMeu(a.m)) || (ordem[a.s.tipo] - ordem[b.s.tipo]) || (a.m.nome || "").localeCompare(b.m.nome || "", "pt-BR"));
+  const placa = ({ m, s }) => {
+    const pode = E.mestre || ehMeu(m);
+    let onde = STATUS[s.tipo];
+    if (s.tipo === "missao") onde = `em missão: ${s.missao.titulo}`;
+    else if (s.nota) onde = s.tipo === "base" ? s.nota : `${STATUS[s.tipo]}: ${s.nota}`;
+    if (s.retorno) onde += `, volta lá por ${fdCurta(s.retorno)}`;
+    if (s.tipo === "base" && !s.nota && s.inscrito.length) onde = `assinou “${s.inscrito[0].titulo}”`;
+    const cls = ["plaquinha", s.tipo !== "base" && "fora", s.tipo === "missao" && "missao", ehMeu(m) && "minha", E.mestre && "mestre", pode && "arrastavel", E.chegou === chave(m) && "chegou"].filter(Boolean).join(" ");
+    const tag = pode ? "button" : "div";
+    const nome = m.nome || m.id, tam = nome.length > 26 ? " muito-longo" : nome.length > 16 ? " longo" : "";
+    return `<div class="${cls}" style="--giro:${GIRO(m.id)}deg" data-chave="${esc(chave(m))}"><${tag} class="tabua" ${pode ? `type="button" data-som="nenhum" data-membro="${esc(chave(m))}" title="Mudar a placa de ${esc(nome)} (clique ou arraste)"` : `title="${esc(nome)}"`}>
+      <span class="quem${tam}">${esc(nome)}${ehMeu(m) ? '<span class="voce">você</span>' : ""}${m.tipo === "npc" ? ' <span class="npc">(NPC)</span>' : ""}</span>
+      <span class="onde">${esc(onde)}</span></${tag}></div>`;
+  };
+  E.chegou = null;
+  const casa = lista.filter(x => x.s.tipo === "base"), longe = lista.filter(x => x.s.tipo !== "base");
+  const vazio = t => `<p class="vazio-zona">${busca ? "Ninguém com esse nome aqui." : t}</p>`;
+  document.querySelector('[data-placas="base"]').innerHTML = casa.map(placa).join("") || vazio("Ninguém em casa. Arraste uma placa para cá.");
+  document.querySelector('[data-placas="fora"]').innerHTML = longe.map(placa).join("") || vazio("Todos em casa. Arraste uma placa para cá quando alguém sair.");
+  document.querySelector('[data-zona="base"]').hidden = f === "fora";
+  document.querySelector('[data-zona="fora"]').hidden = f === "base";
+  $("placas").classList.toggle("so-uma", f !== "todos");
+  const fora = E.membros.length - emCasa();
+  $("contagemPresenca").textContent = `${plural(emCasa(), "placa clara", "placas claras")} e ${plural(fora, "escura", "escuras")} no mural.`;
+}
+$("filtrosMural").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-f]"); if (!b) return;
+  E.filtroMural = b.dataset.f;
+  $("filtrosMural").querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  desenharMural();
+});
+$("buscaMembro").oninput = desenharMural;
+function desenharRecado() {
+  const b = E.base;
+  $("recado").innerHTML = `<h3>Recado do Mestre da casa</h3>${b.avisos ? `<p>${esc(b.avisos)}</p>` : `<p class="mudo">Nenhum recado pregado.</p>`}
+    ${E.mestre ? `<p style="margin-top:12px;font:inherit"><button class="btn madeira peq" type="button" id="btnEditarBase">Escrever o recado</button> <a class="btn leve" href="gerenciador_equipes_beta.html?equipe=${esc(b.id)}">Quem faz parte</a></p>` : ""}`;
+  $("btnEditarBase")?.addEventListener("click", abrirBase);
+}
+const textoLog = l => l.texto.startsWith(l.quem) ? l.texto : `${l.quem}: ${l.texto}`;
+function desenharBoatos() {
+  $("boatos").innerHTML = E.log.slice(0, 7).map(l => `<li>${esc(textoLog(l))}<small>${quando(l.quando)}</small></li>`).join("") || `<li class="mudo">O salão está quieto.</li>`;
+}
+
+let membroEditando = null;
+$("placas").addEventListener("click", ev => {
+  if (arrasto.acabou) { arrasto.acabou = false; return; }
+  const b = ev.target.closest("[data-membro]"); if (!b) return;
+  const m = membroDe(b.dataset.membro); if (!m) return;
+  membroEditando = m;
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  const s = estadoMembro(m);
+  $("dlgStatusTit").textContent = ehMeu(m) && !E.mestre ? "Onde você está?" : `Onde está ${m.nome || m.id}?`;
+  $("sStatus").value = membroEditando.statusPedido || st?.status || "base"; $("sNota").value = st?.nota || "";
+  campoData($("sRetorno"), st?.retorno);
+  $("sAjuda").textContent = s.tipo === "missao" ? `Está em “${s.missao.titulo}”. Enquanto a missão estiver em andamento, a placa mostra a missão.` : "";
+  $("dlgStatus").showModal();
+});
+/* ---------- arrastar placas entre "Em casa" e "Fora de casa" ----------
+   Mouse: arrasta na hora. Toque: segura um instante e arrasta (senão rola a página).
+   Soltar em "Em casa" pendura a placa clara direto. Soltar em "Fora" abre o
+   bilhete já com "Saiu" marcado, para dizer para onde foi. */
+const arrasto = { el: null, voando: null, membro: null, de: null, x0: 0, y0: 0, dx: 0, dy: 0, ultX: 0, ativo: false, acabou: false, timer: 0, tipo: "" };
+function zonaEm(x, y) {
+  const z = document.elementsFromPoint(x, y).find(e => e.matches?.("[data-zona]"));
+  return z && !z.hidden ? z : null;
+}
+function comecarArrasto() {
+  const a = arrasto, r = a.el.getBoundingClientRect();
+  a.ativo = true; a.dx = a.x0 - r.left; a.dy = a.y0 - r.top;
+  const v = a.el.cloneNode(true);
+  v.classList.add("placa-voando"); v.classList.remove("levantada", "chegou");
+  v.style.width = r.width + "px"; v.style.left = r.left + "px"; v.style.top = r.top + "px";
+  document.body.append(v); a.voando = v;
+  a.el.classList.add("levantada");
+  window.Som?.tocar("couro", 0.3);
+  if (navigator.vibrate && a.tipo === "touch") navigator.vibrate(15);
+}
+function moverArrasto(x, y) {
+  const a = arrasto, v = a.voando;
+  const vel = Math.max(-18, Math.min(18, (x - a.ultX) * 1.4)); a.ultX = x;
+  v.style.left = x - a.dx + "px"; v.style.top = y - a.dy + "px";
+  v.style.transform = `rotate(${vel}deg) scale(1.06)`;
+  const z = zonaEm(x, y);
+  document.querySelectorAll("[data-zona]").forEach(e => e.classList.toggle("alvo", e === z && e.dataset.zona !== a.de));
+}
+function limparArrasto() {
+  const a = arrasto; clearTimeout(a.timer);
+  document.querySelectorAll("[data-zona].alvo").forEach(e => e.classList.remove("alvo"));
+  removeEventListener("pointermove", aoMover); removeEventListener("pointerup", aoSoltar); removeEventListener("pointercancel", aoCancelar);
+  a.el = null; a.ativo = false;
+}
+// a placa voa até onde vai ficar (ou volta) e some
+function pousar(destino, depois) {
+  const v = arrasto.voando; arrasto.voando = null;
+  if (!v) return depois?.();
+  const r = destino?.getBoundingClientRect();
+  if (semMovimento() || !r) { v.remove(); return depois?.(); }
+  v.classList.add("soltando");
+  v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.transform = "rotate(0deg) scale(1)";
+  setTimeout(() => { v.remove(); depois?.(); }, 330);
+}
+function aoMover(ev) {
+  const a = arrasto;
+  if (!a.ativo) {
+    const longe = Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) > 6;
+    if (a.tipo === "touch") { if (longe) limparArrasto(); return; }   // rolou a página antes de segurar
+    if (!longe) return;
+    comecarArrasto();
+  }
+  ev.preventDefault();
+  moverArrasto(ev.clientX, ev.clientY);
+}
+async function aoSoltar(ev) {
+  const a = arrasto;
+  if (!a.ativo) return limparArrasto();
+  a.acabou = true; setTimeout(() => (a.acabou = false), 400);
+  const el = a.el, m = a.membro, de = a.de, z = zonaEm(ev.clientX, ev.clientY);
+  limparArrasto();
+  if (!z || z.dataset.zona === de) { pousar(el, () => el.classList.remove("levantada")); return; }
+  const lista = z.querySelector(".placas");
+  if (z.dataset.zona === "base") {
+    // move já na tela; o banco confirma em seguida
+    lista.querySelector(".vazio-zona")?.remove();
+    lista.prepend(el); el.classList.remove("fora", "missao");
+    pousar(el, () => { el.classList.remove("levantada"); el.classList.add("chegou"); });
+    const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: "base", nota: "", retorno: null, atualizado_em: new Date().toISOString() };
+    if (await rodar(sb.from("base_status").upsert(linha), `${m.nome || m.id} está em casa.`)) {
+      window.Som?.tocar("batida", 0.3);
+      await registrar("status", `${m.nome || m.id} está em casa`);
+      if (estadoMembro(m).tipo === "missao") avisar("Ainda está numa missão em andamento: a placa segue mostrando a missão até ela acabar.");
+      E.chegou = chave(m);
+    }
+    carregar(true);
+  } else {
+    pousar(el, () => el.classList.remove("levantada"));
+    membroEditando = { ...m, statusPedido: "fora" };
+    abrirPlacaPara(m, "fora");
+  }
+}
+function aoCancelar() { const el = arrasto.el; limparArrasto(); if (el) pousar(el, () => el.classList.remove("levantada")); }
+function abrirPlacaPara(m, status) {
+  const b = document.querySelector(`#placas [data-membro="${CSS.escape(chave(m))}"]`);
+  if (!b) return;
+  membroEditando = m;
+  const st = E.status.find(s => s.membro_tipo === m.tipo && s.membro_id === m.id);
+  $("dlgStatusTit").textContent = ehMeu(m) && !E.mestre ? "Para onde você foi?" : `Para onde ${m.nome || m.id} foi?`;
+  $("sStatus").value = status; $("sNota").value = st?.status !== "base" ? st?.nota || "" : "";
+  campoData($("sRetorno"), st?.status !== "base" ? st?.retorno : null);
+  $("sAjuda").textContent = "";
+  $("dlgStatus").showModal();
+  setTimeout(() => $("sNota").focus(), 50);
+}
+$("placas").addEventListener("pointerdown", ev => {
+  if (ev.button !== 0) return;
+  const b = ev.target.closest("[data-membro]"); if (!b) return;
+  const m = membroDe(b.dataset.membro); if (!m) return;
+  const a = arrasto;
+  a.el = b.closest(".plaquinha"); a.membro = m; a.de = b.closest("[data-zona]")?.dataset.zona;
+  a.x0 = a.ultX = ev.clientX; a.y0 = ev.clientY; a.tipo = ev.pointerType; a.ativo = false;
+  addEventListener("pointermove", aoMover, { passive: false });
+  addEventListener("pointerup", aoSoltar); addEventListener("pointercancel", aoCancelar);
+  if (ev.pointerType === "touch") a.timer = setTimeout(() => { if (a.el && !a.ativo) { comecarArrasto(); moverArrasto(a.x0, a.y0); } }, 260);
+});
+// toque segurando: não deixa a página rolar nem abrir o menu de contexto enquanto arrasta
+addEventListener("touchmove", ev => { if (arrasto.ativo) ev.preventDefault(); }, { passive: false });
+$("placas").addEventListener("contextmenu", ev => { if (arrasto.el) ev.preventDefault(); });
+
+$("formStatus").onsubmit = async ev => {
+  ev.preventDefault();
+  const m = membroEditando; if (!m) return;
+  const linha = { base_id: E.baseId, membro_tipo: m.tipo, membro_id: m.id, status: $("sStatus").value, nota: $("sNota").value.trim(), retorno: $("sRetorno").ler(), atualizado_em: new Date().toISOString() };
+  if (await rodar(sb.from("base_status").upsert(linha), "Placa pendurada.")) {
+    window.Som?.tocar("batida", 0.3);
+    await registrar("status", linha.status === "base" ? `${m.nome || m.id} está em casa${linha.nota ? ` (${linha.nota})` : ""}` : `${m.nome || m.id} ${STATUS[linha.status]}${linha.nota ? `: ${linha.nota}` : ""}${linha.retorno ? `, volta lá por ${fd(linha.retorno)}` : ""}`);
+    $("dlgStatus").close(); carregar(true);
+  }
+};
+
+/* ---------- QUADRO DE MISSÕES ---------- */
+// cheio = cartaz inteiro (no zoom); sem cheio = cartaz pequeno do quadro
+function cartaz(m, cheio = false) {
+  const parts = m.participantes || [];
+  const risco = RISCO[m.risco];
+  const vencido = m.prazo && E.hoje && idx(m.prazo) < idx(E.hoje) && ["disponivel", "andamento"].includes(m.status);
+  const linhas = [m.local && `Em ${esc(m.local)}.`, m.prazo && `<span class="${vencido ? "prazo-vencido" : ""}">${vencido ? "O prazo venceu em" : "Até"} ${esc(fd(m.prazo))}.</span>`,
+    m.status === "andamento" && m.partida && `Partiram em ${esc(fdCurta(m.partida))}${m.retorno_previsto ? `, voltam lá por ${esc(fdCurta(m.retorno_previsto))}` : ""}.`].filter(Boolean).join(" ");
+  const vagasLivres = m.vagas ? Math.max(0, m.vagas - parts.length) : 0;
+  const ass = parts.map(p => `<span>${esc(p.nome || p.id)}</span>`).join("") + (["disponivel", "andamento"].includes(m.status) ? Array.from({ length: Math.min(vagasLivres, 6) }, () => `<span class="vaga" aria-hidden="true">________</span>`).join("") : "");
+  const meus = meusMembros();
+  const livres = meus.filter(f => !parts.some(p => chave(p) === chave(f))), dentro = meus.filter(f => parts.some(p => chave(p) === chave(f)));
+  const varios = meus.length > 1, cheia = m.vagas && parts.length >= m.vagas;
+  const ac = [];
+  if (["disponivel", "andamento"].includes(m.status)) {
+    livres.forEach(f => ac.push(`<button class="btn peq" data-ac="entrar" data-f="${esc(f.id)}" type="button" ${cheia ? "disabled" : ""}>Assinar${varios ? ` como ${esc(f.nome)}` : ""}</button>`));
+    dentro.forEach(f => ac.push(`<button class="btn madeira peq" data-ac="sair" data-f="${esc(f.id)}" type="button">Riscar${varios ? ` ${esc(f.nome)}` : " meu nome"}</button>`));
+  }
+  if (E.mestre) {
+    if (m.status === "disponivel") ac.push(`<button class="btn patina peq" data-ac="st" data-v="andamento" type="button">O grupo partiu</button>`);
+    if (m.status === "andamento") ac.push(`<button class="btn patina peq" data-ac="st" data-v="concluida" type="button">Cumprida</button>`, `<button class="btn madeira peq" data-ac="st" data-v="falhou" type="button">Fracassou</button>`);
+    if (["concluida", "falhou", "recusada"].includes(m.status)) ac.push(`<button class="btn madeira peq" data-ac="st" data-v="disponivel" type="button">Pregar de novo</button>`);
+    ac.push(`<button class="btn leve" data-ac="editar" type="button">Editar</button>`, `<button class="btn leve" data-ac="apagar" type="button">Arrancar</button>`);
+  }
+  const carimbo = { andamento: "Em andamento", concluida: "Cumprido", falhou: "Fracassado", recusada: "Recusado" }[m.status];
+  const corCarimbo = { falhou: "rgba(155,44,34,.8)", recusada: "rgba(155,44,34,.8)", concluida: "rgba(47,107,71,.85)" }[m.status];
+  if (!cheio) {
+    const vagas = m.vagas ? `${parts.length}/${m.vagas} ${m.vagas === 1 ? "vaga" : "vagas"}` : parts.length ? plural(parts.length, "nome assinado", "nomes assinados") : "";
+    const prazoTxt = m.prazo ? `${vencido ? "venceu" : "até"} ${fdCurta(m.prazo)}` : "";
+    return `<article class="papel cartaz mini" data-m="${m.id}" style="--giro:${GIRO(m.id)}deg" tabindex="0" role="button" aria-label="Abrir o cartaz ${esc(m.titulo)}">
+      ${risco ? `<span class="selo" style="--cor-selo:${risco[1]}">${risco[0]}</span>` : ""}
+      <p class="de">${m.contratante ? `Contrato de ${esc(m.contratante)}` : "Contrato"}</p>
+      <h3 style="padding-right:${risco ? 40 : 0}px">${esc(m.titulo)}</h3>
+      ${m.recompensa ? `<p class="paga">Paga <b>${esc(m.recompensa)}</b></p>` : ""}
+      ${m.descricao ? `<p class="trecho">${esc(m.descricao)}</p>` : ""}
+      ${vagas || prazoTxt ? `<div class="rodape"><span>${esc(vagas)}</span><span class="${vencido ? "prazo-vencido" : ""}">${esc(prazoTxt)}</span></div>` : ""}
+      ${carimbo ? `<span class="carimbo" ${corCarimbo ? `style="color:${corCarimbo}"` : ""}>${carimbo}</span>` : ""}
+    </article>`;
+  }
+  return `<article class="papel cartaz" data-m="${m.id}" style="--giro:0deg" role="dialog" aria-label="${esc(m.titulo)}">
+    <button class="zoom-fechar" type="button" data-ac="fechar" aria-label="Fechar o cartaz">✕</button>
+    ${risco ? `<span class="selo" style="--cor-selo:${risco[1]}">${risco[0]}</span>` : ""}
+    <p class="de">${m.contratante ? `Contrato de ${esc(m.contratante)}` : "Contrato"}</p>
+    <h3 style="padding-right:${risco ? 56 : 0}px">${esc(m.titulo)}</h3>
+    ${m.recompensa ? `<p class="paga">Paga <b>${esc(m.recompensa)}</b></p>` : ""}
+    ${linhas ? `<p class="linhas">${linhas}</p>` : ""}
+    ${m.descricao ? `<div class="desc">${esc(m.descricao)}</div>` : ""}
+    ${ass ? `<div class="assinaturas">${ass}</div>` : ""}
+    ${m.resultado ? `<p class="fim">${esc(m.resultado)}</p>` : ""}
+    ${E.mestre && E.notas[m.id] ? `<div class="segredo">Só o Mestre vê: ${esc(E.notas[m.id])}</div>` : ""}
+    ${carimbo ? `<span class="carimbo" ${corCarimbo ? `style="color:${corCarimbo}"` : ""}>${carimbo}</span>` : ""}
+    ${ac.length ? `<div class="acoes">${ac.join("")}</div>` : ""}
+  </article>`;
+}
+function desenharQuadro() {
+  const prazo = (a, b) => (idx(a.prazo) ?? 1e12) - (idx(b.prazo) ?? 1e12);
+  const quadro = [...E.missoes.filter(m => m.status === "disponivel").sort(prazo), ...E.missoes.filter(m => m.status === "andamento")];
+  $("cartazes").innerHTML = quadro.length ? quadro.map(m => cartaz(m)).join("") : `<p class="vazio" style="color:#3b2414">A cortiça está vazia. ${E.mestre ? "Pregue o primeiro contrato." : "Pregue um pedido e o Mestre decide se vale o selo."}</p>`;
+  const arq = E.missoes.filter(m => ["concluida", "falhou", "recusada"].includes(m.status)).reverse();
+  $("arquivo").innerHTML = arq.map(m => cartaz(m)).join("") || `<p class="vazio">A gaveta está vazia.</p>`;
+  $("cArq").textContent = arq.length;
+  if (zoom) atualizarZoom();
+  const pedidos = E.missoes.filter(m => m.status === "proposta");
+  $("bandejaTxt").textContent = E.mestre ? "Ideias dos membros. Com o seu selo, vão para o quadro." : "Sua ideia de trabalho fica aqui até o Mestre pôr o selo.";
+  $("pedidos").innerHTML = pedidos.length ? pedidos.map(m => {
+    const meu = m.criado_por === E.user?.id;
+    const ac = E.mestre ? `<button class="btn lacre peq" data-ac="st" data-v="disponivel" type="button">Pôr o selo</button><button class="btn madeira peq" data-ac="st" data-v="recusada" type="button">Recusar</button><button class="btn leve" data-ac="editar" type="button">Editar</button>`
+      : meu ? `<button class="btn leve" data-ac="editar" type="button">Editar</button><button class="btn leve" data-ac="apagar" type="button">Retirar</button>` : "";
+    return `<div class="pedido" data-m="${m.id}"><strong>${esc(m.titulo)}</strong><div class="mudo peq">pedido de ${esc(m.proposta_por || "alguém")}${m.recompensa ? `, paga ${esc(m.recompensa)}` : ""}</div>
+      ${m.descricao ? `<div class="peq" style="white-space:pre-wrap;margin-top:4px">${esc(m.descricao.slice(0, 240))}</div>` : ""}${ac ? `<div class="acoes">${ac}</div>` : ""}</div>`;
+  }).join("") : `<p class="vazio">Nenhum pedido na bandeja.</p>`;
+}
+/* zoom do cartaz: cresce do lugar dele no quadro até o centro, e volta ao fechar */
+let zoom = null; // { id, fundo, origem }
+const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function abrirCartaz(id, origem) {
+  const m = E.missoes.find(x => x.id === id); if (!m || zoom) return;
+  const fundo = document.createElement("div");
+  fundo.className = "zoom-fundo";
+  fundo.innerHTML = cartaz(m, true);
+  fundo.addEventListener("click", cliqueMissoes);
+  document.body.append(fundo);
+  zoom = { id, fundo, origem };
+  window.Som?.tocar("papel");
+  const papel = fundo.firstElementChild;
+  origem.classList.add("aberto-origem");
+  papel.focus?.();
+  if (semMovimento()) return;
+  const de = origem.getBoundingClientRect(), para = papel.getBoundingClientRect();
+  const giro = parseFloat(origem.style.getPropertyValue("--giro")) || 0;
+  papel.animate([
+    { transform: `translate(${de.left - para.left}px,${de.top - para.top}px) scale(${de.width / para.width},${de.height / para.height}) rotate(${giro}deg)`, opacity: .85 },
+    { transform: "none", opacity: 1 }
+  ], { duration: 420, easing: "cubic-bezier(.2,.9,.25,1.05)" });
+  fundo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+}
+function fecharCartaz() {
+  if (!zoom) return;
+  const { fundo, origem } = zoom;
+  zoom = null;
+  const papel = fundo.firstElementChild;
+  const atual = origem.isConnected ? origem : document.querySelector(`.cartaz.mini[data-m="${papel.dataset.m}"]`);
+  const fim = () => { fundo.remove(); atual?.classList.remove("aberto-origem"); atual?.focus?.({ preventScroll: true }); };
+  if (semMovimento() || !atual) return fim();
+  const de = papel.getBoundingClientRect(), para = atual.getBoundingClientRect();
+  const giro = parseFloat(atual.style.getPropertyValue("--giro")) || 0;
+  papel.animate([
+    { transform: "none" },
+    { transform: `translate(${para.left - de.left}px,${para.top - de.top}px) scale(${para.width / de.width},${para.height / de.height}) rotate(${giro}deg)` }
+  ], { duration: 300, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+  fundo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = fim;
+}
+// depois de salvar algo, o cartaz aberto mostra o estado novo (ou fecha se sumiu)
+function atualizarZoom() {
+  const m = E.missoes.find(x => x.id === zoom.id);
+  if (!m) return fecharCartaz();
+  const novo = document.querySelector(`.cartaz.mini[data-m="${m.id}"]`);
+  if (novo) { novo.classList.add("aberto-origem"); zoom.origem = novo; }
+  const papel = zoom.fundo.firstElementChild, rolagem = papel.scrollTop;
+  zoom.fundo.innerHTML = cartaz(m, true);
+  zoom.fundo.firstElementChild.scrollTop = rolagem;
+}
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && zoom && !document.querySelector("dialog[open]")) { ev.preventDefault(); fecharCartaz(); return; }
+  const c = ev.target.closest?.(".cartaz.mini");
+  if (c && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); abrirCartaz(c.dataset.m, c); }
+});
+
+document.querySelector('[data-lugar="missoes"]').addEventListener("click", cliqueMissoes);
+async function cliqueMissoes(ev) {
+  if (ev.currentTarget.classList?.contains("zoom-fundo")) ev.stopPropagation();
+  if (ev.target.classList?.contains("zoom-fundo")) return fecharCartaz();
+  const b = ev.target.closest("[data-ac]");
+  if (!b) { const c = ev.target.closest(".cartaz.mini"); if (c) abrirCartaz(c.dataset.m, c); return; }
+  if (b.dataset.ac === "fechar") return fecharCartaz();
+  const m = E.missoes.find(x => x.id === b.closest("[data-m]")?.dataset.m); if (!m) return;
+  const ac = b.dataset.ac;
+  if (ac === "mais") { const d = b.previousElementSibling; d.classList.toggle("aberta"); b.textContent = d.classList.contains("aberta") ? "dobrar o cartaz" : "ler o cartaz inteiro"; return; }
+  if (ac === "editar") return abrirMissao(m);
+  if (ac === "entrar" || ac === "sair") {
+    b.disabled = true;
+    const ok = await rodar(sb.rpc("base_missao_participar", { p_missao: m.id, p_ficha: b.dataset.f, p_entrar: ac === "entrar" }), ac === "entrar" ? "Nome assinado no contrato." : "Nome riscado do contrato.", "papel");
+    if (ok) carregar(true); else b.disabled = false;
+    return;
+  }
+  if (ac === "apagar") {
+    if (!confirm(`Arrancar o cartaz “${m.titulo}”? Ele some de vez.`)) return;
+    if (await rodar(sb.from("base_missoes").delete().eq("id", m.id), "Cartaz arrancado.", "papel")) { await registrar("missao", `O cartaz “${m.titulo}” foi arrancado do quadro`); carregar(true); }
+    return;
+  }
+  if (ac === "st") {
+    const novo = b.dataset.v, muda = { status: novo };
+    if (novo === "andamento" && !m.partida && E.hoje) muda.partida = E.hoje;
+    if (novo === "andamento" && !(m.participantes || []).length && !confirm("Ninguém assinou este contrato. Marcar que o grupo partiu mesmo assim?")) return;
+    if (novo === "concluida" || novo === "falhou") {
+      const r = prompt(novo === "concluida" ? "Como terminou? (opcional)" : "O que deu errado? (opcional)", m.resultado || "");
+      if (r === null) return;
+      muda.resultado = r.trim();
+    }
+    const txt = { disponivel: m.status === "proposta" ? "ganhou o selo e foi para o quadro" : "foi pregado de novo", recusada: "foi recusado", andamento: "começou: o grupo partiu", concluida: "foi cumprido", falhou: "fracassou" }[novo];
+    if (await rodar(sb.from("base_missoes").update(muda).eq("id", m.id), `O contrato ${txt}.`, novo === "disponivel" && m.status === "proposta" ? "selo" : "papel")) { await registrar("missao", `O contrato “${m.titulo}” ${txt}`); carregar(true); }
+  }
+}
+let missaoEditando = null;
+function abrirMissao(m = null) {
+  missaoEditando = m;
+  $("dlgMissaoTit").textContent = m ? "Reescrever o cartaz" : E.mestre ? "Novo contrato" : "Novo pedido";
+  $("mOk").textContent = m ? "Salvar o cartaz" : E.mestre ? "Pregar no quadro" : "Deixar na bandeja";
+  $("mTitulo").value = m?.titulo || ""; $("mContratante").value = m?.contratante || ""; $("mLocal").value = m?.local || "";
+  $("mRecompensa").value = m?.recompensa || ""; $("mRisco").value = m?.risco || ""; $("mVagas").value = m?.vagas || "";
+  $("mDescricao").value = m?.descricao || "";
+  campoData($("mPrazo"), m?.prazo);
+  $("mSoMestre").hidden = !E.mestre;
+  $("mAjuda").textContent = E.mestre ? "" : "O pedido fica na bandeja até o Mestre pôr o selo.";
+  if (E.mestre) {
+    $("mStatus").value = m?.status || "disponivel";
+    campoData($("mPartida"), m?.partida); campoData($("mRetorno"), m?.retorno_previsto);
+    const dentro = new Set((m?.participantes || []).map(chave));
+    $("mParticipantes").innerHTML = E.membros.map(x => `<label><input type="checkbox" value="${esc(chave(x))}" ${dentro.has(chave(x)) ? "checked" : ""}> ${esc(x.nome || x.id)}${x.tipo === "npc" ? " (NPC)" : ""}</label>`).join("") || "Equipe sem membros.";
+    $("mResultado").value = m?.resultado || "";
+    $("mNotas").value = (m && E.notas[m.id]) || "";
+  }
+  $("dlgMissao").showModal(); $("mTitulo").focus();
+}
+$("btnNovaMissao").onclick = () => abrirMissao();
+$("formMissao").onsubmit = async ev => {
+  ev.preventDefault();
+  const linha = {
+    titulo: $("mTitulo").value.trim(), contratante: $("mContratante").value.trim(), local: $("mLocal").value.trim(),
+    recompensa: $("mRecompensa").value.trim(), risco: $("mRisco").value, vagas: $("mVagas").value ? Math.trunc(num($("mVagas").value)) : null,
+    descricao: $("mDescricao").value.trim(), prazo: $("mPrazo").ler()
+  };
+  if (!linha.titulo) return;
+  if (E.mestre) {
+    linha.status = $("mStatus").value; linha.partida = $("mPartida").ler(); linha.retorno_previsto = $("mRetorno").ler();
+    linha.resultado = $("mResultado").value.trim();
+    const marcados = new Set([...$("mParticipantes").querySelectorAll("input:checked")].map(i => i.value));
+    linha.participantes = E.membros.filter(x => marcados.has(chave(x))).map(x => ({ tipo: x.tipo, id: x.id, nome: x.nome || x.id }));
+  }
+  const m = missaoEditando;
+  const res = m ? await rodar(sb.from("base_missoes").update(linha).eq("id", m.id).select().single(), "Cartaz reescrito.", "papel")
+    : await rodar(sb.from("base_missoes").insert({ ...linha, base_id: E.baseId }).select().single(), E.mestre ? "Contrato pregado no quadro." : "Pedido deixado na bandeja do Mestre.", "papel");
+  if (!res) return;
+  if (E.mestre) {
+    const notas = $("mNotas").value.trim();
+    if (notas || E.notas[res.id]) await rodar(sb.from("base_missoes_mestre").upsert({ missao_id: res.id, notas, atualizado_em: new Date().toISOString() }));
+  }
+  if (!m) await registrar("missao", E.mestre ? `Contrato novo no quadro: “${res.titulo}”` : `Pedido novo na bandeja: “${res.titulo}”`);
+  $("dlgMissao").close(); carregar(true);
+};
+
+/* ---------- ARMAZÉM e QUARTO: itens ---------- */
+function caixotes(lista, vazio, busca = "") {
+  const f = (busca ? lista.filter(i => `${i.item?.nome} ${i.item?.descricao || ""}`.toLowerCase().includes(busca)) : lista)
+    .slice().sort((a, b) => String(a.item?.nome).localeCompare(String(b.item?.nome), "pt-BR"));
+  if (!f.length) return `<p class="vazio">${busca ? "Nada com esse nome nas prateleiras." : vazio}</p>`;
+  const aberto = f.find(x => x.id === E.itemAberto);
+  return `<div class="prateleira">${f.map(x => `<button class="caixote" type="button" data-som="${x.dono_id ? "trinco" : "pano"}" data-b="${x.id}" aria-expanded="${E.itemAberto === x.id}" title="${esc(x.item?.nome)}">
+      <span class="qt">${x.quantidade}</span>${gi(icone(x.item), "ic")}<span class="nm">${esc(x.item?.nome)}</span></button>`).join("")}</div>`
+    + (aberto ? detalheItem(aberto) : "");
+}
+function detalheItem(x) {
+  const it = x.item || {}, comum = !x.dono_id;
+  const podeTirar = E.mestre || comum || ehMeu({ tipo: x.dono_tipo, id: x.dono_id });
+  return `<div class="papel detalhe-item" data-b="${x.id}">
+    <h3>${esc(it.nome)} <span class="mudo" style="font-size:18px">(${x.quantidade})</span></h3>
+    ${it.descricao ? `<div class="d">${esc(String(it.descricao).slice(0, 600))}</div>` : ""}
+    <p class="mudo peq" style="margin:0 0 10px">Guardado por ${esc(x.depositado_por || "alguém")}.</p>
+    ${podeTirar ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn peq" data-ac="retirar" type="button">Levar para a ficha</button>
+      <button class="btn madeira peq" data-ac="mover" type="button">${comum ? "Levar para o quarto" : "Levar para o armazém"}</button>
+      ${E.mestre ? '<button class="btn leve" data-ac="apagar" type="button">Jogar fora</button>' : ""}</div>` : ""}
+  </div>`;
+}
+function desenharArmazem() {
+  $("prateleiras").innerHTML = caixotes(E.bau.filter(i => !i.dono_id), "As prateleiras estão vazias. Guarde algo pela sua ficha, em “Levar para a guilda”.", $("buscaBau").value.trim().toLowerCase());
+  const linhas = E.log.filter(l => l.tipo === "bau" && /armazém/.test(l.texto)).slice(0, 40);
+  $("razaoArmazem").innerHTML = linhas.map(l => {
+    const entrou = /guardou/.test(l.texto);
+    return `<li><span class="sinal ${entrou ? "entrou" : "saiu"}" aria-label="${entrou ? "entrada" : "saída"}">${entrou ? "+" : "−"}</span><span>${esc(textoLog(l))}<small>${quando(l.quando)}</small></span></li>`;
+  }).join("") || `<li class="mudo" style="display:block">Nenhuma anotação ainda.</li>`;
+}
+$("buscaBau").oninput = desenharArmazem;
+
+function quartoAtual() {
+  const q = E.quarto && membroDe(E.quarto);
+  if (q && (E.mestre || ehMeu(q))) return q;
+  return meusMembros()[0] || (E.mestre ? E.membros[0] : null);
+}
+function desenharQuarto() {
+  if (!E.base) return;
+  const m = quartoAtual();
+  $("corredorQuartos").hidden = !(E.mestre || meusMembros().length > 1);
+  const portas = E.mestre ? E.membros : meusMembros();
+  $("portasQuartos").innerHTML = portas.map(x => {
+    const n = E.bau.filter(i => i.dono_tipo === x.tipo && i.dono_id === x.id).reduce((s, i) => s + i.quantidade, 0);
+    const info = E.visor && !ehMeu(x) ? "baú trancado" : n ? plural(n, "coisa no baú", "coisas no baú") : "baú vazio";
+    return `<button type="button" data-ir="quarto" data-som="porta" data-quarto="${esc(chave(x))}" aria-current="${!!m && chave(m) === chave(x)}">${esc(x.nome || x.id)}<small>${info}</small></button>`;
+  }).join("");
+  if (!m) {
+    $("tituloQuarto").textContent = "Quarto"; $("subQuarto").textContent = "Sua ficha não tem quarto nesta guilda.";
+    $("tampaBau").textContent = "Baú"; $("bauQuarto").innerHTML = ""; $("bolsaQuarto").innerHTML = ""; return;
+  }
+  const meu = ehMeu(m);
+  $("tituloQuarto").textContent = meu && !E.mestre ? "Meu quarto" : `Quarto de ${m.nome || m.id}`;
+  $("subQuarto").textContent = meu && !E.mestre ? "Só você e o Mestre têm a chave do baú." : "O Mestre tem a chave de todos os quartos.";
+  $("tampaBau").textContent = `Baú de ${m.nome || m.id}`;
+  const trancado = E.visor && !meu;
+  $("bauQuarto").innerHTML = trancado
+    ? `<p class="vazio">🔒 O baú fica trancado no modo mestre de rodinhas: só o dono e o Mestre veem o que tem dentro.</p>`
+    : caixotes(E.bau.filter(i => i.dono_tipo === m.tipo && i.dono_id === m.id), "O baú está vazio. Guarde algo pela ficha, em “Levar para a guilda”, escolhendo o baú do quarto.");
+  const s = estadoMembro(m);
+  const situacao = s.tipo === "base" ? "Está em casa." : s.tipo === "missao" ? `Em missão: ${s.missao.titulo}.` : `${STATUS[s.tipo][0].toUpperCase()}${STATUS[s.tipo].slice(1)}${s.nota ? `: ${s.nota}` : ""}.`;
+  $("bolsaQuarto").innerHTML = `<h3>A bolsa de ${esc(m.nome || m.id)}</h3>
+    <p class="mudo" style="margin:4px 0 0">${esc(situacao)}</p>
+    <div class="moedas-linha" id="bolsaMoedas">${trancado ? "A bolsa fica com o dono." : m.tipo === "jogador" ? "Abrindo a bolsa…" : "A bolsa do NPC fica na ficha dele."}</div>
+    ${m.tipo === "jogador" ? `<p style="margin:12px 0 0"><button class="btn peq" type="button" data-ir="cofre">Ir ao cofre</button>${meu && !E.mestre ? ` <a class="btn leve" href="index.html">Abrir a ficha</a>` : ""}</p>` : ""}
+    ${m.tipo === "jogador" && !trancado ? `<h3 style="margin-top:18px">Na mochila</h3><div id="mochila" class="mochila mudo">Abrindo a mochila…</div>` : ""}`;
+  if (m.tipo === "jogador" && !trancado) lerBolsa(m.id).then(b => {
+    const el = $("bolsaMoedas"); if (el && b) el.innerHTML = bolsaHtml(b);
+    const mo = $("mochila"); if (mo) mo.innerHTML = mochilaHtml(b?.inventario, meu && !E.mestre);
+  });
+}
+async function lerBolsa(id) {
+  const { data } = await sb.from("fichas").select("dinheiro_t,dinheiro_pl,dinheiro_po,dinheiro_pp,dinheiro_pc,inventario:conteudo_dinamico->inventario").eq("id", id).maybeSingle();
+  return data;
+}
+const bolsaHtml = b => [`<span><b style="font:400 26px var(--fell)">${fmt(b.dinheiro_t ?? 0)}</b> T$</span>`,
+  ...[["pl", "PL"], ["po", "PO"], ["pp", "PP"], ["pc", "PC"]].filter(([k]) => b["dinheiro_" + k]).map(([k, s]) => `<span>${fmt(b["dinheiro_" + k])} ${s}</span>`)].join(" &nbsp; ");
+
+// inventário da ficha, só para ver (mexer nele é na ficha)
+function mochilaHtml(inv, meu) {
+  const itens = (Array.isArray(inv) ? inv : []).filter(i => i && (i.nome || i.name));
+  if (!itens.length) return `<p class="vazio">A mochila está vazia.</p>`;
+  const peso = itens.reduce((t, i) => t + (Number(i.peso) || 0) * (Number(i.quantidade ?? 1) || 0), 0);
+  return `<ul class="mochila-lista">${itens.map(i => `<li><span>${esc(i.nome || i.name)}</span><b>${fmt(Number(i.quantidade ?? 1) || 0)}×</b></li>`).join("")}</ul>
+    <p class="peq mudo" style="margin:6px 0 0">${plural(itens.length, "item", "itens")}${peso ? `, ${fmt(Math.round(peso * 100) / 100)} kg` : ""}.${meu ? " Para guardar algo no baú, use 📦 no item, lá na ficha." : ""}</p>`;
+}
+
+let bauAcao = null;
+function cliqueCaixote(ev) {
+  const c = ev.target.closest(".caixote");
+  if (c) { E.itemAberto = E.itemAberto === c.dataset.b ? null : c.dataset.b; desenharArmazem(); desenharQuarto(); return; }
+  const b = ev.target.closest("[data-ac]"); if (!b) return;
+  const i = E.bau.find(x => x.id === b.closest("[data-b]")?.dataset.b); if (!i) return;
+  if (b.dataset.ac === "apagar") {
+    if (!confirm(`Jogar fora ${i.quantidade}× ${i.item?.nome}? O item some e não vai para nenhuma ficha.`)) return;
+    rodar(sb.from("base_bau").delete().eq("id", i.id), "Jogado fora.").then(async ok => { if (ok) { await registrar("bau", `O Mestre jogou fora ${i.quantidade}× ${i.item?.nome} ${i.dono_id ? `do baú do quarto de ${i.dono_nome}` : "do armazém"}`); E.itemAberto = null; carregar(true); } });
+    return;
+  }
+  bauAcao = { tipo: b.dataset.ac, i };
+  $("bQtd").max = i.quantidade; $("bQtd").value = i.quantidade;
+  $("bItemInfo").textContent = `${i.item?.nome}: há ${i.quantidade}.`;
+  if (b.dataset.ac === "retirar") {
+    const d = E.mestre ? E.membros : meusMembros();
+    if (!d.length) return avisar("Sua ficha não faz parte desta equipe.", true);
+    $("dlgBauTit").textContent = "Levar para a ficha";
+    $("bDestino").innerHTML = d.map(m => `<option value="${esc(chave(m))}">Inventário de ${esc(m.nome || m.id)}${m.tipo === "npc" ? " (NPC)" : ""}</option>`).join("");
+    const q = quartoAtual(); if (i.dono_id && q) $("bDestino").value = chave(q);
+  } else {
+    $("dlgBauTit").textContent = i.dono_id ? "Levar para o armazém" : "Levar para o quarto";
+    const opcoes = [{ v: "", t: "Armazém da guilda" }, ...(E.mestre ? E.membros : meusMembros()).map(m => ({ v: chave(m), t: `Baú do quarto de ${m.nome || m.id}` }))]
+      .filter(d => d.v !== (i.dono_id ? `${i.dono_tipo}:${i.dono_id}` : ""));
+    $("bDestino").innerHTML = opcoes.map(d => `<option value="${esc(d.v)}">${esc(d.t)}</option>`).join("");
+  }
+  $("dlgBau").showModal();
+}
+$("prateleiras").addEventListener("click", cliqueCaixote);
+$("bauQuarto").addEventListener("click", cliqueCaixote);
+$("formBau").onsubmit = async ev => {
+  ev.preventDefault();
+  const { tipo, i } = bauAcao || {}; if (!i) return;
+  const q = Math.trunc(num($("bQtd").value)), v = $("bDestino").value;
+  const [dt, ...resto] = v.split(":"); const did = resto.join(":");
+  const ok = tipo === "retirar"
+    ? await rodar(sb.rpc("base_bau_retirar", { p_bau: i.id, p_quantidade: q, p_destino_tipo: dt, p_destino_id: did }), dt === "npc" ? "Separado. Chega quando a ficha do NPC abrir." : "Chega na ficha em alguns segundos.", "couro")
+    : await rodar(sb.rpc("base_bau_mover", { p_bau: i.id, p_quantidade: q, p_dono_tipo: v ? dt : null, p_dono_id: v ? did : null }), "Levado.", "trinco");
+  if (ok) { E.itemAberto = null; $("dlgBau").close(); carregar(true); }
+};
+$("btnNovoItem").onclick = () => {
+  $("niNome").value = ""; $("niQtd").value = 1; $("niPeso").value = 0; $("niDesc").value = "";
+  $("niBau").innerHTML = `<option value="">Armazém da guilda</option>` + E.membros.map(m => `<option value="${esc(chave(m))}">Baú do quarto de ${esc(m.nome || m.id)}</option>`).join("");
+  $("dlgNovoItem").showModal();
+};
+$("formNovoItem").onsubmit = async ev => {
+  ev.preventDefault();
+  const v = $("niBau").value; const [dt, ...resto] = v.split(":");
+  const item = { nome: $("niNome").value.trim(), descricao: $("niDesc").value.trim(), peso: num($("niPeso").value), categoria: "outro", estado: "normal", effects: [], resources: [], schemaVersion: 4 };
+  if (!item.nome) return;
+  if (await rodar(sb.rpc("base_bau_guardar", { p_base: E.baseId, p_item: item, p_quantidade: Math.max(1, Math.trunc(num($("niQtd").value, 1))), p_dono_tipo: v ? dt : null, p_dono_id: v ? resto.join(":") : null, p_origem_ficha: null }), "Guardado.", "couro")) {
+    $("dlgNovoItem").close(); carregar(true);
+  }
+};
+
+/* ---------- COFRE ---------- */
+function desenharCofre() {
+  const b = E.base;
+  const outras = [["pl", "PL", "platina"], ["po", "PO", "ouro"], ["pp", "PP", "prata"], ["pc", "PC", "cobre"]];
+  const valorT = b.caixa_t + b.caixa_pc / 10 + b.caixa_pp + b.caixa_po * 10 + b.caixa_pl * 100;
+  $("caixaForte").innerHTML = `<div class="rotulo">Guardado no cofre</div>
+    <div class="tibares">${fmt(b.caixa_t)}<small>T$</small></div>
+    <div class="outras">${outras.map(([k, s, n]) => `<span title="${n}"><b>${fmt(b["caixa_" + k])}</b> ${s}</span>`).join("")}</div>
+    <div class="valor">Tudo somado vale ${fmt(valorT)} T$.</div>`;
+  const linhas = E.log.filter(l => l.tipo === "caixa").slice(0, 30);
+  $("razaoCofre").innerHTML = linhas.map(l => {
+    const entrou = /depositou|entrou/.test(l.texto);
+    return `<li><span class="sinal ${entrou ? "entrou" : "saiu"}" aria-label="${entrou ? "entrada" : "saída"}">${entrou ? "+" : "−"}</span><span>${esc(textoLog(l))}<small>${quando(l.quando)}</small></span></li>`;
+  }).join("") || `<li class="mudo" style="display:block">Nenhuma moeda entrou ou saiu ainda.</li>`;
+  if (!document.activeElement?.closest?.("#formCaixa")) opcoesCaixa();
+}
+const cxSentido = () => document.querySelector('input[name="sentido"]:checked').value;
+function opcoesCaixa() {
+  const dep = cxSentido() === "dep";
+  const lista = (E.mestre ? E.membros : meusMembros()).filter(m => !dep || m.tipo === "jogador");
+  const atual = $("cxFicha").value;
+  $("cxFicha").innerHTML = lista.map(m => `<option value="${esc(chave(m))}">${esc(m.nome || m.id)}${m.tipo === "npc" ? " (NPC)" : ""}</option>`).join("")
+    + (E.mestre ? `<option value="ajuste">ninguém: ajuste do Mestre</option>` : "");
+  if ([...$("cxFicha").options].some(o => o.value === atual)) $("cxFicha").value = atual;
+  $("cxFichaRot").textContent = dep ? "Da bolsa de" : "Para a bolsa de";
+  $("cxOk").textContent = dep ? "Depositar" : "Sacar";
+  $("cxOk").disabled = !$("cxFicha").options.length;
+  mostrarBolsaCofre();
+}
+async function mostrarBolsaCofre() {
+  const v = $("cxFicha").value, dep = cxSentido() === "dep";
+  const npcs = E.membros.some(m => m.tipo === "npc");
+  $("cxAjuda").textContent = v === "ajuste" ? "Entra ou sai do cofre sem passar por nenhuma bolsa: patronos, aluguel, multas."
+    : v.startsWith("npc:") ? "As moedas chegam na ficha do NPC quando ela estiver aberta."
+    : dep ? (E.mestre && npcs ? "Sai da bolsa da ficha na hora. Para NPC, use o botão Cofre da guilda na ficha dele." : "Sai da bolsa da ficha na hora.")
+    : "Entra na bolsa da ficha na hora.";
+  $("cxBolsa").textContent = "";
+  if (!v.startsWith("jogador:")) return;
+  const b = await lerBolsa(v.slice(8));
+  if (b && $("cxFicha").value === v) $("cxBolsa").innerHTML = `Na bolsa: ${bolsaHtml(b)}`;
+}
+document.querySelectorAll('input[name="sentido"]').forEach(r => (r.onchange = opcoesCaixa));
+$("cxFicha").onchange = mostrarBolsaCofre;
+$("formCaixa").onsubmit = async ev => {
+  ev.preventDefault();
+  const dep = cxSentido() === "dep";
+  const q = id => Math.max(0, Math.trunc(num($(id).value)));
+  const m = { p_t: q("cxT"), p_pc: q("cxPc"), p_pp: q("cxPp"), p_po: q("cxPo"), p_pl: q("cxPl") };
+  if (!(m.p_t + m.p_pc + m.p_pp + m.p_po + m.p_pl > 0)) return avisar("Diga quantas moedas.", true);
+  const v = $("cxFicha").value, motivo = $("cxMotivo").value.trim();
+  const [tipo, ...resto] = v.split(":"); const id = resto.join(":");
+  let chamada;
+  if (v === "ajuste") {
+    const s = dep ? 1 : -1;
+    chamada = sb.rpc("base_caixa_ajuste", { p_base: E.baseId, p_t: s * m.p_t, p_pc: s * m.p_pc, p_pp: s * m.p_pp, p_po: s * m.p_po, p_pl: s * m.p_pl, p_motivo: motivo });
+  } else if (dep) chamada = sb.rpc("base_caixa_depositar", { p_base: E.baseId, p_ficha: id, ...m, p_motivo: motivo });
+  else chamada = sb.rpc("base_caixa_retirar", { p_base: E.baseId, p_destino_tipo: tipo, p_destino_id: id, ...m, p_motivo: motivo });
+  if (await rodar(chamada, dep ? "Depositado no cofre." : "Sacado do cofre.", "moedas")) {
+    ["cxT", "cxPc", "cxPp", "cxPo", "cxPl"].forEach(i => ($(i).value = 0)); $("cxMotivo").value = "";
+    carregar(true);
+  }
+};
+
+/* ---------- DESPENSA ---------- */
+function desenharDespensa() {
+  const rs = ruins();
+  $("bilheteCozinha").innerHTML = rs.length ? `<div class="papel bilhete bilhete-cozinha"><h3>Bilhete da cozinha</h3><p>${esc(rs.map(({ t, p }) =>
+    p.estado === "acabou" ? `${t.nome} acabou em ${fdCurta(partes(p.fim + 1))}.` : `${t.nome} dá só até ${fdCurta(partes(p.fim))}${p.restam ? `, mais ${plural(p.restam, "dia", "dias")}` : ", hoje é o último dia"}.`).join("\n"))}${E.mestre ? "\n\nDê baixa ou reponha antes da próxima sessão." : ""}</p></div>` : "";
+  $("barris").innerHTML = E.mant.length ? E.mant.map(t => {
+    const p = previsao(t), un = t.unidade || "";
+    const est = p.semConsumo ? "" : p.estado === "acabou" ? "acabou" : p.estado === "pouco" ? "pouco" : "";
+    const ate = p.semConsumo ? "não está sendo gasto" : p.estado === "acabou" ? `acabou em ${fdCurta(partes(p.fim + 1))}` : `dá até ${fdCurta(partes(p.fim))}`;
+    return `<div class="barril"><div class="corpo"><div class="nivel ${est}" style="height:${Math.round(p.frac * 100)}%"></div>
+      <div class="qt">${fmt(Math.round(p.agora * 10) / 10)}<small>${esc(un || "restam")}</small></div></div>
+      <h3>${esc(t.nome)}</h3><div class="ate ${est}">${ate}</div>
+      ${t.nota ? `<div class="ate">${esc(t.nota)}</div>` : ""}
+      <button class="btn madeira peq" type="button" data-t="${t.id}">Contar ou repor</button></div>`;
+  }).join("") : `<p class="vazio">A despensa está vazia. Traga rações, água, forragem para os cavalos…</p>`;
+}
+let mantEditando = null;
+// conta rápida: pessoas × gasto por pessoa ao dia × dias
+function contaRapida() {
+  const pessoas = Math.max(0, Math.trunc(num($("tPessoas").value))), gasto = Math.max(0, num($("tConsumo").value));
+  const dias = Math.max(1, Math.trunc(num($("tDias").value, 7)));
+  const total = Math.round(pessoas * gasto * dias * 100) / 100;
+  const un = $("tUnidade").value.trim();
+  $("tConta").textContent = gasto > 0
+    ? `${plural(pessoas, "pessoa", "pessoas")} × ${fmt(gasto)} por dia × ${plural(dias, "dia", "dias")} = ${fmt(total)}${un ? " " + un : ""}`
+    : "Diga quanto cada pessoa gasta por dia para fazer a conta.";
+  $("tEncher").disabled = !(gasto > 0 && pessoas > 0);
+  document.querySelectorAll(".conta-rapida [data-dias]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.dias === dias)));
+  return total;
+}
+["tPessoas", "tConsumo", "tDias", "tUnidade"].forEach(id => $(id).addEventListener("input", contaRapida));
+document.querySelectorAll(".conta-rapida [data-dias]").forEach(b => (b.onclick = () => { $("tDias").value = b.dataset.dias; $("tQtd").value = contaRapida(); }));
+$("tEncher").onclick = () => { $("tQtd").value = contaRapida(); };
+
+function abrirMant(t = null, rapido = false) {
+  mantEditando = t;
+  const p = t ? previsao(t) : null;
+  $("dlgMantTit").textContent = t ? `Contar: ${t.nome}` : "Trazer mantimento";
+  $("tNome").value = t?.nome || ""; $("tUnidade").value = t?.unidade || "";
+  $("tQtd").value = t ? Math.round(p.agora * 100) / 100 : "";
+  $("tConsumo").value = t?.consumo_pessoa_dia ?? 0;
+  $("tPessoas").value = emCasa();
+  $("tNota").value = t?.nota || "";
+  $("tAjuda").textContent = `Hoje é ${E.hoje ? fd(E.hoje) : "dia desconhecido"}. ${plural(emCasa(), "membro está", "membros estão")} em casa agora; some criados, hóspedes ou cavalos se for o caso.` + (t ? ` A quantidade já desconta o gasto estimado desde ${fdCurta(t.contado_em)}.` : "");
+  $("tApagar").hidden = !t;
+  $("tDias").value = 7;
+  if (rapido) {
+    $("dlgMantTit").textContent = "Estocar para todo mundo";
+    if (!t) { $("tNome").value = "Rações de viagem"; $("tUnidade").value = "porções"; }
+    if (!(num($("tConsumo").value) > 0)) $("tConsumo").value = 1;
+  }
+  const total = contaRapida();
+  if (rapido) {
+    $("tQtd").value = total;
+    $("tAjuda").textContent = `Hoje é ${E.hoje ? fd(E.hoje) : "dia desconhecido"}. A conta usa quem está em casa agora; some criados, hóspedes ou cavalos se for o caso. Ao anotar, o estoque passa a ser essa quantidade.`;
+  }
+  $("dlgMant").showModal();
+}
+$("btnNovoMant").onclick = () => abrirMant();
+$("btnEstocar").onclick = () => abrirMant(E.mant.find(t => /^ra[cç][oõ]es/i.test(t.nome)) || null, true);
+$("barris").addEventListener("click", ev => { const b = ev.target.closest("[data-t]"); if (b) abrirMant(E.mant.find(x => x.id === b.dataset.t)); });
+$("formMant").onsubmit = async ev => {
+  ev.preventDefault();
+  const t = mantEditando;
+  const linha = {
+    nome: $("tNome").value.trim(), unidade: $("tUnidade").value.trim(), quantidade: Math.max(0, num($("tQtd").value)),
+    consumo_pessoa_dia: Math.max(0, num($("tConsumo").value)), pessoas: $("tPessoas").value === "" ? null : Math.max(0, Math.trunc(num($("tPessoas").value))),
+    contado_em: E.hoje, nota: $("tNota").value.trim(), atualizado_em: new Date().toISOString()
+  };
+  if (!linha.nome) return;
+  const antes = t ? Math.round(previsao(t).agora * 10) / 10 : 0;
+  const ok = t ? await rodar(sb.from("base_mantimentos").update(linha).eq("id", t.id), "Contagem anotada.", "pano")
+    : await rodar(sb.from("base_mantimentos").insert({ ...linha, base_id: E.baseId }), "Guardado na despensa.", "pano");
+  if (!ok) return;
+  const un = linha.unidade ? " " + linha.unidade : "";
+  await registrar("mantimento", t ? `${linha.nome}: contagem de ${fmt(antes)} para ${fmt(linha.quantidade)}${un}` : `Chegou na despensa: ${fmt(linha.quantidade)}${un} de ${linha.nome.toLowerCase()}`);
+  $("dlgMant").close(); carregar(true);
+};
+$("tApagar").onclick = async () => {
+  const t = mantEditando; if (!t || !confirm(`Tirar “${t.nome}” da despensa?`)) return;
+  if (await rodar(sb.from("base_mantimentos").delete().eq("id", t.id), "Tirado da despensa.")) { await registrar("mantimento", `${t.nome} saiu da despensa`); $("dlgMant").close(); carregar(true); }
+};
+
+/* ---------- CRÔNICAS ---------- */
+function desenharCronicas() {
+  const f = $("filtroLog").value;
+  $("cronicas").innerHTML = E.log.filter(l => !f || l.tipo === f).map(l => {
+    const d = new Date(l.quando);
+    return `<li>${esc(textoLog(l))}<small>${d.toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</small></li>`;
+  }).join("") || `<li class="mudo">Nada escrito ainda.</li>`;
+}
+$("filtroLog").onchange = desenharCronicas;
+
+/* ---------- a casa ---------- */
+function abrirBase() {
+  const b = E.base;
+  $("cfNome").value = b.nome; $("cfEndereco").value = b.endereco; $("cfPatronos").value = b.patronos; $("cfAvisos").value = b.avisos;
+  $("dlgBase").showModal();
+}
+$("formBase").onsubmit = async ev => {
+  ev.preventDefault();
+  const linha = { nome: $("cfNome").value.trim(), endereco: $("cfEndereco").value.trim(), patronos: $("cfPatronos").value.trim(), avisos: $("cfAvisos").value, atualizado_em: new Date().toISOString() };
+  if (!linha.nome) return;
+  if (await rodar(sb.from("bases").update(linha).eq("id", E.baseId), "Salvo.")) { $("dlgBase").close(); carregar(true); }
+};
+
+iniciar();
+</script>
+<script src="portal-link.js"></script>
+<script src="som.js"></script>
+<link rel="stylesheet" href="paginas-beta.css">
+<script src="tema-beta.js"></script>
+</body>
+</html>

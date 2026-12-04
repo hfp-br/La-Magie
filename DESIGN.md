@@ -173,6 +173,8 @@ The tokens live in `tema-beta.css` as `--lm-*` custom properties. Pages opt in w
 Page adapters, one per page family:
 - `folha-beta.css` serves the parchment-sheet pages (Combate, Lista). The hall, title and top buttons join the world, and the `.sheet` keeps its parchment and dark ink. Inside the sheet, text must set `color:var(--ink)` explicitly, because the hall's light text would otherwise bleed in.
 - `timeline-beta.css` re-themes only the header and the timeline bar. The ruler keeps each timeline's saved Aparência (colour and mode), just as the character sheet keeps each player's hue.
+- `paginas-beta.css` covers the second group: Guilda, Mapa, Códice, Facções, Reputação, Câmbio and the Mestre tools (Monstruário, Monstro, NPCs, and the managers for Condições, Equipes and Maestria). Each page marks `<html data-lm="name">`, and its rules are scoped to that page. The hall is dark, while panels and sheets stay parchment with explicit dark ink.
+- Exceptions: `cozinha_beta.html` (Rek'No's desert kitchen) keeps its own identity and only gains the dock. `npcsync_beta.html` (the NPC sheet) keeps its per-NPC theme, just as the player sheet does.
 - `diario-beta.css` aligns the Diário, which already sat in this world, to the shared buttons, tokens and 12 px floor. The book keeps IM Fell and Alegreya for reading.
 
 ## Overview
