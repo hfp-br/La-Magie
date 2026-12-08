@@ -476,9 +476,9 @@ sb.auth.onAuthStateChange(()=>{checkSession()});
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn primary loja-comprar";
-    b.textContent = eco?.indisponivel ? "🔒 Não vendido aqui" : "🪙 Comprar";
+    b.textContent = eco?.indisponivel ? (eco.esgotado ? "🔒 Esgotado aqui" : "🔒 Não vendido aqui") : "🪙 Comprar";
     b.disabled = !tem || !!eco?.indisponivel;
-    b.title = eco?.indisponivel ? `Não é vendido em ${eco.perfil.nome}` : tem ? "Comprar com o dinheiro da ficha e mandar para o inventário" : "Item sem preço";
+    b.title = eco?.indisponivel ? Economia.textoBloqueio(eco) : tem ? "Comprar com o dinheiro da ficha e mandar para o inventário" : "Item sem preço";
     b.addEventListener("click", () => Loja.comprar([{ item, qtd: 1 }]));
     acoes.prepend(b);
   }
@@ -1141,6 +1141,9 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
 .precos-bar[hidden]{display:none}
 body.so-editor .so-mestre{display:none!important}
 .economia-bar .economia-editar{margin-left:auto;border-style:dashed}
+.economia-bar .economia-so{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;color:var(--muted);cursor:pointer}
+.economia-bar .economia-so{white-space:nowrap;flex:0 0 auto;width:auto!important;display:inline-flex!important;grid-template-columns:none!important}
+.economia-bar .economia-so input{accent-color:var(--accent);width:auto!important;height:auto!important;min-height:0!important;margin:0;padding:0}
 .economia-bar .economia-nota{flex-basis:100%;margin:2px 0 0;font-style:italic}
 .comp-item-row.comp-indisponivel{opacity:.55}
 .comp-item-row.comp-indisponivel .comp-row-preco{color:var(--muted);font-weight:600}
@@ -1171,7 +1174,7 @@ body.so-editor .so-mestre{display:none!important}
   function precoTexto(item) {
     const e = Eco() ? Eco().preco(item) : { valor: item?.preco?.valor, moeda: item?.preco?.moeda || "", base: item?.preco || {}, mudou: false, indisponivel: false, detalhe: "" };
     const pais = e.perfil?.nome || "";
-    if (e.indisponivel) return { texto: `🔒 Não vendido em ${pais}`, titulo: `Indisponível em ${pais}`, indisponivel: true };
+    if (e.indisponivel) return { texto: `🔒 ${Eco().textoBloqueio(e)}`, titulo: e.esgotado ? `Esgotado em ${pais}` : `Indisponível em ${pais}`, indisponivel: true };
     if (e.valor === undefined || e.valor === null || e.valor === "") return { texto: "—", titulo: "" };
     const original = `${typeof e.valor === "number" ? fmt(e.valor) : e.valor} ${e.moeda || ""}`.trim();
     const livro = `${e.base.valor} ${e.base.moeda || ""}`.trim();
@@ -1251,9 +1254,25 @@ body.so-editor .so-mestre{display:none!important}
     const html = `<span>Economia</span>` +
       [["", "Padrão (livro)"], ...perfis.map(p => [p.id, p.nome])].map(([v, t]) =>
         `<button type="button" data-economia="${escHtml(v)}" aria-pressed="${(at?.id || "") === v}">${escHtml(t)}</button>`).join("") +
+      (at ? `<label class="economia-so"><input type="checkbox" data-economia-so ${soVende() ? "checked" : ""}> Só o que vende aqui</label>` : "") +
       (admin ? `<button type="button" class="economia-editar" data-economia-editar title="Criar e ajustar as economias dos países">⚖️ Editar economias</button>` : "") +
       (at?.dados.nota ? `<small class="economia-nota">${escHtml(at.dados.nota)}</small>` : "");
     if (bar.innerHTML !== html) bar.innerHTML = html;
+  }
+
+  // "Só o que vende aqui": esconde da lista o que o país escolhido não vende ou está esgotado
+  const CHAVE_SO = "laMagie.economiaSoVende";
+  function soVende() { try { return localStorage.getItem(CHAVE_SO) !== "0"; } catch { return true; } }
+  function instalarFiltro() {
+    if (typeof window.filtered !== "function" || window.filtered.__economia) return;
+    const original = window.filtered;
+    const f = function (...args) {
+      const base = original.apply(this, args);
+      if (!Eco()?.ativo() || !soVende()) return base;
+      return base.filter(i => !Eco().preco(i).indisponivel);
+    };
+    f.__economia = true;
+    window.filtered = f;
   }
 
   function colocarBarra() {
@@ -1263,6 +1282,11 @@ body.so-editor .so-mestre{display:none!important}
     eco.id = "economiaBar";
     eco.className = "precos-bar economia-bar";
     eco.hidden = true;
+    eco.addEventListener("change", e => {
+      if (!e.target.matches("[data-economia-so]")) return;
+      try { localStorage.setItem(CHAVE_SO, e.target.checked ? "1" : "0"); } catch {}
+      if (typeof render === "function") render();
+    });
     eco.addEventListener("click", e => {
       if (e.target.closest("[data-economia-editar]")) { window.EconomiaEditor?.abrir(); return; }
       const b = e.target.closest("[data-economia]");
@@ -1283,7 +1307,8 @@ body.so-editor .so-mestre{display:none!important}
     toolbar.after(eco, bar);
     desenharEconomia();
     desenharBarra();
-    Eco()?.aoMudar(() => { desenharEconomia(); desenharBarra(); aplicar(); });
+    Eco()?.aoMudar(() => { desenharEconomia(); desenharBarra(); if (typeof render === "function") render(); aplicar(); });
+    instalarFiltro();
     // entrar/sair do modo edição mostra ou esconde o botão do Mestre
     new MutationObserver(desenharEconomia).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
