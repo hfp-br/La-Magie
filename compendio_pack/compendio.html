@@ -282,17 +282,23 @@ async function loadItems(){
   refreshFilters();
   render();
 }
+// papel no Compêndio: "mestre", "editor" (só o Compêndio) ou null.
+// Sem a função papel_compendio (migration ainda não aplicada), usa compendio_admins.
+async function papelCompendio(userId){
+  const r=await sb.rpc("papel_compendio");
+  if(!r.error)return r.data||null;
+  const {data,error}=await sb.from("compendio_admins").select("can_edit").eq("user_id",userId).maybeSingle();
+  if(error)throw error;
+  return data?.can_edit===true?"mestre":null;
+}
+function setPapel(papel){document.body.classList.toggle("so-editor",papel==="editor");setAdmin(!!papel)}
 async function checkSession(){
   try{
     const {data,error}=await sb.auth.getSession();
     if(error||!data.session){setAdmin(false);return}
-    const {data:permission,error:permissionError}=await sb
-      .from("compendio_admins")
-      .select("can_edit")
-      .eq("user_id",data.session.user.id)
-      .maybeSingle();
-    if(permissionError){console.error(permissionError);setAdmin(false);return}
-    setAdmin(permission?.can_edit===true);
+    let papel=null;
+    try{papel=await papelCompendio(data.session.user.id)}catch(permissionError){console.error(permissionError);setPapel(null);return}
+    setPapel(papel);
   }catch(e){console.error(e);setAdmin(false)}
 }
 function refreshFilters(){const cats=[...new Set(items.map(i=>i.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));const srcs=[...new Set(items.map(i=>i.fonte).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));const c=$("category").value,s=$("source").value;$("category").innerHTML='<option value="">Todas</option>'+cats.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");$("source").innerHTML='<option value="">Todas</option>'+srcs.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(cats.includes(c))$("category").value=c;if(srcs.includes(s))$("source").value=s}
@@ -415,14 +421,10 @@ async function doLogin(u,p){
   const email=username.includes("@")?username:`${username}@mestre.rpg`;
   const {data,error}=await sb.auth.signInWithPassword({email,password:p});
   if(error)throw new Error("Usuário ou senha inválidos.");
-  const {data:permission,error:permissionError}=await sb
-    .from("compendio_admins")
-    .select("can_edit")
-    .eq("user_id",data.user.id)
-    .maybeSingle();
-  if(permissionError){await sb.auth.signOut();throw new Error("Não foi possível verificar a permissão.")}
-  if(!permission?.can_edit){await sb.auth.signOut();throw new Error("Esta conta não possui permissão para editar o compêndio.")}
-  setAdmin(true);
+  let papel=null;
+  try{papel=await papelCompendio(data.user.id)}catch{await sb.auth.signOut();throw new Error("Não foi possível verificar a permissão.")}
+  if(!papel){await sb.auth.signOut();throw new Error("Esta conta não possui permissão para editar o compêndio.")}
+  setPapel(papel);
 }
 async function logout(){
   await sb.auth.signOut();
@@ -447,7 +449,7 @@ sb.auth.onAuthStateChange(()=>{checkSession()});
   // registro das compras dos jogadores: só aparece no modo edição (Mestres)
   const reg = document.createElement("button");
   reg.type = "button";
-  reg.className = "btn admin-only";
+  reg.className = "btn admin-only so-mestre";
   reg.textContent = "📜 Compras";
   reg.title = "O que cada jogador comprou na loja";
   reg.addEventListener("click", () => Loja.abrirRegistro());
@@ -1137,6 +1139,7 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
 .precos-bar button[aria-pressed="true"]{background:var(--accent);color:#fbf3df;border-color:transparent}
 .precos-bar small{margin-left:auto;font-size:10px;color:var(--muted)}
 .precos-bar[hidden]{display:none}
+body.so-editor .so-mestre{display:none!important}
 .economia-bar .economia-editar{margin-left:auto;border-style:dashed}
 .economia-bar .economia-nota{flex-basis:100%;margin:2px 0 0;font-style:italic}
 .comp-item-row.comp-indisponivel{opacity:.55}
