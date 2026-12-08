@@ -432,6 +432,7 @@ $("search").oninput=render;$("category").onchange=render;$("source").onchange=re
 sb.auth.onAuthStateChange(()=>{checkSession()});
 (async()=>{setAdmin(false);await Promise.all([loadItems(),checkSession()])})();
 </script>
+<script src="economias.js"></script>
 <script src="loja.js"></script>
 <script src="rotulos.js"></script>
 <script id="loja-compendio-js">
@@ -468,17 +469,19 @@ sb.auth.onAuthStateChange(()=>{checkSession()});
     const id = (document.querySelector("#compV5Preview .comp-preview-origin")?.textContent || "").replace(/^\s*ID:\s*/, "").trim();
     const item = id && items.find(i => String(i.id) === id);
     if (!item) return;
-    const tem = Loja.custoPc(item.preco) !== null;
+    const eco = window.Economia ? Economia.preco(item) : null;
+    const tem = Loja.custoPc(eco || item.preco) !== null;
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn primary loja-comprar";
-    b.textContent = "🪙 Comprar";
-    b.disabled = !tem;
-    b.title = tem ? "Comprar com o dinheiro da ficha e mandar para o inventário" : "Item sem preço";
+    b.textContent = eco?.indisponivel ? "🔒 Não vendido aqui" : "🪙 Comprar";
+    b.disabled = !tem || !!eco?.indisponivel;
+    b.title = eco?.indisponivel ? `Não é vendido em ${eco.perfil.nome}` : tem ? "Comprar com o dinheiro da ficha e mandar para o inventário" : "Item sem preço";
     b.addEventListener("click", () => Loja.comprar([{ item, qtd: 1 }]));
     acoes.prepend(b);
   }
   new MutationObserver(colocarBotao).observe(document.body, { childList: true, subtree: true });
+  window.Economia?.aoMudar(() => { document.querySelector("#compV5Preview .loja-comprar")?.remove(); colocarBotao(); });
 })();
 </script>
 <script src="../portal-link.js"></script>
@@ -1051,6 +1054,8 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
         itemId: id,
         nome: item.nome || "Item",
         categoria: item.categoria || "",
+        categorias: Array.isArray(item.categorias) ? item.categorias : [],
+        tags: Array.isArray(item.tags) ? item.tags : [],
         subtipo: item.subtipo || "",
         preco: temPreco ? `${p.valor} ${p.moeda || ""}`.trim() : "",
         precoValor: temPreco ? p.valor : null,
@@ -1131,6 +1136,11 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
 .precos-bar button:hover{background:rgba(255,255,255,.85);transform:translateY(-1px)}
 .precos-bar button[aria-pressed="true"]{background:var(--accent);color:#fbf3df;border-color:transparent}
 .precos-bar small{margin-left:auto;font-size:10px;color:var(--muted)}
+.precos-bar[hidden]{display:none}
+.economia-bar .economia-editar{margin-left:auto;border-style:dashed}
+.economia-bar .economia-nota{flex-basis:100%;margin:2px 0 0;font-style:italic}
+.comp-item-row.comp-indisponivel{opacity:.55}
+.comp-item-row.comp-indisponivel .comp-row-preco{color:var(--muted);font-weight:600}
 .comp-row-preco{color:var(--gold);font-weight:700}
 .comp-preco-trocado{animation:precoTroca .35s ease}
 @keyframes precoTroca{from{opacity:.25;transform:translateY(2px)}to{opacity:1;transform:none}}
@@ -1151,20 +1161,26 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
   const fmt = n => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 6 }).format(n);
   let moeda = "";
   try { moeda = localStorage.getItem(CHAVE) || ""; } catch {}
-  if (moeda && !EM_TIBARES[moeda]) moeda = "";
+  const Eco = () => window.Economia || null;
+  const taxaDe = s => (Eco() ? Eco().taxa(s) : (EM_TIBARES[s] ?? TIBARES_EXTRAS[s]));
 
+  // preço na economia escolhida (país) e, se pedido, convertido para outra moeda
   function precoTexto(item) {
-    const p = item?.preco || {};
-    if (p.valor === undefined || p.valor === null || p.valor === "") return { texto: "—", titulo: "" };
-    const original = `${p.valor} ${p.moeda || ""}`.trim();
-    const valor = Number(String(p.valor).replace(",", "."));
-    const sigla = String(p.moeda || "").trim().toUpperCase();
-    const taxa = EM_TIBARES[sigla] ?? TIBARES_EXTRAS[sigla];
-    if (!moeda) return { texto: original, titulo: "" };
+    const e = Eco() ? Eco().preco(item) : { valor: item?.preco?.valor, moeda: item?.preco?.moeda || "", base: item?.preco || {}, mudou: false, indisponivel: false, detalhe: "" };
+    const pais = e.perfil?.nome || "";
+    if (e.indisponivel) return { texto: `🔒 Não vendido em ${pais}`, titulo: `Indisponível em ${pais}`, indisponivel: true };
+    if (e.valor === undefined || e.valor === null || e.valor === "") return { texto: "—", titulo: "" };
+    const original = `${typeof e.valor === "number" ? fmt(e.valor) : e.valor} ${e.moeda || ""}`.trim();
+    const livro = `${e.base.valor} ${e.base.moeda || ""}`.trim();
+    const origemTxt = e.mudou ? `${e.detalhe} (${pais})` : "";
+    const valor = Number(String(e.valor).replace(",", "."));
+    const sigla = String(e.moeda || "").trim().toUpperCase();
+    const taxa = taxaDe(sigla);
+    if (!moeda || moeda === sigla) return { texto: original, titulo: origemTxt || (pais ? `Preço do livro em ${pais}` : "") };
     if (!Number.isFinite(valor) || !taxa) return { texto: original, titulo: "Moeda sem conversão no Câmbio" };
-    const convertido = (valor * taxa) / EM_TIBARES[moeda];
-    const nota = TIBARES_EXTRAS[sigla] && !EM_TIBARES[sigla] ? ` (1 ${sigla} = ${fmt(taxa)} T$)` : "";
-    return { texto: `${fmt(convertido)} ${moeda}`, titulo: `Original: ${original}${nota}` };
+    const convertido = (valor * taxa) / taxaDe(moeda);
+    const nota = !EM_TIBARES[sigla] ? ` (1 ${sigla} = ${fmt(taxa)} T$)` : "";
+    return { texto: `${fmt(convertido)} ${moeda}`, titulo: `${e.mudou ? `Em ${pais}: ${original}. ${e.detalhe}` : `Original: ${livro}`}${nota}` };
   }
 
   function definir(el, texto, titulo) {
@@ -1199,20 +1215,60 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
       if (!item || !meta) return;
       let span = meta.querySelector(".comp-row-preco");
       if (!span) { span = document.createElement("span"); span.className = "comp-row-preco"; meta.appendChild(span); }
-      const { texto, titulo } = precoTexto(item);
+      const { texto, titulo, indisponivel } = precoTexto(item);
       if (span.textContent !== `• ${texto}`) { span.textContent = `• ${texto}`; span.title = titulo; }
+      linha.classList.toggle("comp-indisponivel", !!indisponivel);
     });
+  }
+
+  // moedas que a barra oferece: as do sistema + a moeda própria do país escolhido
+  function opcoesMoeda() {
+    const propria = Eco()?.ativo()?.dados.moeda;
+    return propria && !ORDEM.includes(propria.sigla) ? [...ORDEM, propria.sigla] : ORDEM;
+  }
+  const escHtml = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+  function desenharBarra() {
+    const bar = document.getElementById("precosBar");
+    if (!bar) return;
+    if (moeda && !opcoesMoeda().includes(moeda)) moeda = "";
+    const p = Eco()?.ativo()?.dados.moeda;
+    bar.innerHTML = `<span>Preços em</span>` +
+      [["", "Original"], ...opcoesMoeda().map(m => [m, m])].map(([v, t]) => `<button type="button" data-moeda="${escHtml(v)}" aria-pressed="${v === moeda}">${escHtml(t)}</button>`).join("") +
+      `<small>Conversão do Câmbio · 1 TO = 1 PO = 10 T$${p ? ` · 1 ${escHtml(p.sigla)} = ${fmt(p.em_tibares)} T$` : ""}</small>`;
+  }
+
+  function desenharEconomia() {
+    const bar = document.getElementById("economiaBar");
+    const E = Eco();
+    if (!bar || !E) return;
+    const perfis = E.perfis(), at = E.ativo();
+    const admin = typeof isAdmin !== "undefined" && isAdmin;
+    bar.hidden = !perfis.length && !admin;
+    const html = `<span>Economia</span>` +
+      [["", "Padrão (livro)"], ...perfis.map(p => [p.id, p.nome])].map(([v, t]) =>
+        `<button type="button" data-economia="${escHtml(v)}" aria-pressed="${(at?.id || "") === v}">${escHtml(t)}</button>`).join("") +
+      (admin ? `<button type="button" class="economia-editar" data-economia-editar title="Criar e ajustar as economias dos países">⚖️ Editar economias</button>` : "") +
+      (at?.dados.nota ? `<small class="economia-nota">${escHtml(at.dados.nota)}</small>` : "");
+    if (bar.innerHTML !== html) bar.innerHTML = html;
   }
 
   function colocarBarra() {
     const toolbar = document.querySelector(".toolbar");
     if (!toolbar || document.getElementById("precosBar")) return;
+    const eco = document.createElement("div");
+    eco.id = "economiaBar";
+    eco.className = "precos-bar economia-bar";
+    eco.hidden = true;
+    eco.addEventListener("click", e => {
+      if (e.target.closest("[data-economia-editar]")) { window.EconomiaEditor?.abrir(); return; }
+      const b = e.target.closest("[data-economia]");
+      if (!b || !Eco()) return;
+      Eco().escolher(b.dataset.economia);
+    });
     const bar = document.createElement("div");
     bar.id = "precosBar";
     bar.className = "precos-bar";
-    bar.innerHTML = `<span>Preços em</span>` +
-      [["", "Original"], ...ORDEM.map(m => [m, m])].map(([v, t]) => `<button type="button" data-moeda="${v}" aria-pressed="${v === moeda}">${t}</button>`).join("") +
-      `<small>Conversão do Câmbio · 1 TO = 1 PO = 10 T$</small>`;
     bar.addEventListener("click", e => {
       const b = e.target.closest("[data-moeda]");
       if (!b) return;
@@ -1221,7 +1277,12 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
       bar.querySelectorAll("[data-moeda]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.moeda === moeda)));
       aplicar();
     });
-    toolbar.after(bar);
+    toolbar.after(eco, bar);
+    desenharEconomia();
+    desenharBarra();
+    Eco()?.aoMudar(() => { desenharEconomia(); desenharBarra(); aplicar(); });
+    // entrar/sair do modo edição mostra ou esconde o botão do Mestre
+    new MutationObserver(desenharEconomia).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
 
   let agendado = false;
@@ -1356,8 +1417,11 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
   const sel = () => document.getElementById("ordenarPor");
   const txt = (a, b) => String(a || "").localeCompare(String(b || ""), "pt-BR", { sensitivity: "base", numeric: true });
   const tibares = i => {
-    const v = Number(String(i?.preco?.valor ?? "").replace(",", "."));
-    const t = TAXA[String(i?.preco?.moeda || "").trim().toUpperCase()];
+    const e = window.Economia ? Economia.preco(i) : (i?.preco || {});
+    if (e.indisponivel) return null; // não vendido no país: vai para o fim
+    const v = Number(String(e.valor ?? "").replace(",", "."));
+    const sig = String(e.moeda || "").trim().toUpperCase();
+    const t = window.Economia ? Economia.taxa(sig) : TAXA[sig];
     return Number.isFinite(v) && v > 0 && t ? v * t : null; // sem preço vai para o fim
   };
   const peso = i => { const v = Number(String(i?.peso ?? "").replace(",", ".")); return Number.isFinite(v) && v > 0 ? v : null; };
@@ -1406,5 +1470,6 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
 })();
 </script>
 <link rel="stylesheet" href="compendio-mundo.css">
+<script src="economias-editor.js"></script>
 <script src="compendio-mundo.js"></script>
 <script src="../tema-mundo.js"></script>

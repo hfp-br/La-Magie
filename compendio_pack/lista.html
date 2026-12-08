@@ -80,6 +80,9 @@ button,input{font:inherit;color:inherit}
   transition:background .18s,color .18s,transform .2s var(--spring)}
 .conv button:hover{transform:translateY(-1px)}
 .conv button[aria-pressed=true]{background:var(--accent);color:#fbf3df;border-color:rgba(60,40,20,.5)}
+.conv .eco-sel{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.conv .eco-sel select{font:inherit;font-size:12px;color:var(--ink);background:rgba(255,255,255,.42);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+li.indisponivel .price{color:var(--muted);font-weight:600}
 .price.trocou{animation:precoTroca .45s var(--spring)}
 @keyframes precoTroca{0%{opacity:.2;transform:translateY(4px)}100%{opacity:1;transform:none}}
 .top-dir{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -259,6 +262,7 @@ button,input{font:inherit;color:inherit}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="economias.js"></script>
 <script>
 const LISTA_KEY = "laMagie.listaCompras.v1";
 const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -292,19 +296,42 @@ let moedaConv = "";
 try { moedaConv = localStorage.getItem(CHAVE_CONV) || ""; } catch {}
 if (moedaConv && !MOEDAS_CONV.includes(moedaConv)) moedaConv = "";
 const fmtValor = n => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(n);
-const taxaDe = m => EM_TIBARES[String(m || "").trim().toUpperCase()];
+const taxaDe = m => EM_TIBARES[String(m || "").trim().toUpperCase()] ?? window.Economia?.taxa(m);
+
+/* Preço na economia escolhida (país). Usa o item atual do Compêndio quando já
+   carregou (categorias e tags valem para as regras do país); senão, o que a
+   lista guardou. Sem país escolhido, é o preço guardado na lista. */
+function efetivo(item) {
+  const sem = { valor: item.precoValor, moeda: item.precoMoeda, txt: item.preco || "", indisponivel: false, pais: "" };
+  const E = window.Economia, p = E?.ativo();
+  if (!p || !item.itemId) return sem;
+  let cat = null;
+  try { cat = catalogoCache?.get(String(item.itemId)); } catch {} // catalogoCache é declarado mais abaixo
+  const base = cat || { id: item.itemId, categoria: item.categoria, categorias: item.categorias, tags: item.tags,
+    preco: { valor: item.precoValor, moeda: item.precoMoeda } };
+  const r = E.preco(base, p);
+  const tem = r.valor !== undefined && r.valor !== null && r.valor !== "";
+  return { valor: r.valor, moeda: r.moeda, txt: tem ? `${numeroPreco(r.valor) !== null ? fmtValor(numeroPreco(r.valor)) : r.valor} ${r.moeda || ""}`.trim() : "",
+           indisponivel: r.indisponivel, pais: p.nome };
+}
+
 // texto do preço de uma linha (total da linha quando qtd > 1)
 function precoLinha(item) {
-  const n = numeroPreco(item.precoValor);
-  if (!item.preco) return "";
-  if (!moedaConv || n === null || !taxaDe(item.precoMoeda)) return item.preco;
+  const e = efetivo(item);
+  if (e.indisponivel) return `🔒 não vendido em ${e.pais}`;
+  const n = numeroPreco(e.valor);
+  if (!e.txt) return "";
+  if (!moedaConv || n === null || !taxaDe(e.moeda)) return e.txt;
   const qtd = Number(item.qtd || 1);
-  const un = n * taxaDe(item.precoMoeda) / EM_TIBARES[moedaConv];
+  const un = n * taxaDe(e.moeda) / EM_TIBARES[moedaConv];
   return qtd > 1 ? `${fmtValor(un * qtd)} ${moedaConv} (${fmtValor(un)} cada)` : `${fmtValor(un)} ${moedaConv}`;
 }
 function desenharConv() {
+  const E = window.Economia, perfis = E ? E.perfis() : [], at = E?.ativo();
   $("conv").innerHTML = `<span>Ver preços em</span>` + [["", "Original"], ...MOEDAS_CONV.map(m => [m, m])]
-    .map(([v, t]) => `<button type="button" data-conv="${v}" aria-pressed="${v === moedaConv}">${t}</button>`).join("");
+    .map(([v, t]) => `<button type="button" data-conv="${v}" aria-pressed="${v === moedaConv}">${t}</button>`).join("") +
+    (perfis.length ? `<label class="eco-sel">Economia <select id="ecoSel">${[["", "Padrão (livro)"], ...perfis.map(p => [p.id, p.nome])]
+      .map(([v, t]) => `<option value="${esc(v)}" ${(at?.id || "") === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : "");
 }
 
 /* ---------- FLIP: as outras linhas deslizam quando a ordem muda ---------- */
@@ -408,7 +435,8 @@ function atualizarLinha(li, item, pulsar = false) {
   const meta = [item.categoria, item.subtipo].filter(Boolean).join(" • ") || (item.avulso ? "Item avulso" : "");
   const precoTxt = precoLinha(item);
   const precoAntes = li.querySelector(".meta .price")?.textContent;
-  li.querySelector(".meta").innerHTML = esc(meta) + (precoTxt ? `${meta ? " · " : ""}<span class="price" title="${moedaConv && precoTxt !== item.preco ? `Original: ${esc(item.preco)}` : ""}">${esc(precoTxt)}</span>` : "");
+  li.querySelector(".meta").innerHTML = esc(meta) + (precoTxt ? `${meta ? " · " : ""}<span class="price" title="${precoTxt !== item.preco && item.preco ? `Livro: ${esc(item.preco)}` : ""}">${esc(precoTxt)}</span>` : "");
+  li.classList.toggle("indisponivel", efetivo(item).indisponivel);
   if (precoAntes !== undefined && precoAntes !== precoTxt && !reduzMovimento) li.querySelector(".meta .price")?.classList.add("trocou");
   const n = li.querySelector(".qty .n");
   n.textContent = Number(item.qtd || 1);
@@ -472,9 +500,11 @@ function atualizarResumo() {
   // total por moeda dos itens ainda não marcados
   let totais = {};
   lista.filter(i => !i.done).forEach(i => {
-    const n = numeroPreco(i.precoValor);
+    const e = efetivo(i);
+    if (e.indisponivel) return; // não vendido no país escolhido
+    const n = numeroPreco(e.valor);
     if (n === null || n === 0) return;
-    const moeda = i.precoMoeda || "";
+    const moeda = e.moeda || "";
     totais[moeda] = (totais[moeda] || 0) + n * Number(i.qtd || 1);
   });
   // com o conversor ligado, junta tudo o que tem taxa numa moeda só
@@ -639,6 +669,9 @@ $("conv").addEventListener("click", e => {
   lista.forEach(it => { const li = linhas.get(it.uid); if (li) atualizarLinha(li, it); });
   atualizarResumo();
 });
+$("conv").addEventListener("change", e => {
+  if (e.target.id === "ecoSel" && window.Economia) Economia.escolher(e.target.value);
+});
 desenharConv();
 
 /* ---------- comprar o que falta (Loja: dinheiro da ficha) ---------- */
@@ -669,6 +702,13 @@ $("totals").addEventListener("click", async e => {
 });
 
 render();
+if (window.Economia) {
+  Economia.aoMudar(async () => {
+    if (Economia.ativo() && lista.some(i => i.itemId)) await catalogo();
+    desenharConv();
+    render();
+  });
+}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="loja.js"></script>

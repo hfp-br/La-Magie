@@ -34,7 +34,8 @@
   /* ---------- dinheiro ---------- */
   function custoPc(preco) {
     const v = Number(String(preco?.valor ?? "").replace(",", "."));
-    const taxa = EM_TIBARES[String(preco?.moeda || "").trim().toUpperCase()];
+    const sig = String(preco?.moeda || "").trim().toUpperCase();
+    const taxa = EM_TIBARES[sig] ?? window.Economia?.taxa(sig); // moeda própria de um país
     if (!Number.isFinite(v) || v < 0 || !taxa) return null;
     return Math.ceil(v * taxa * 10 - 1e-9);
   }
@@ -292,7 +293,13 @@
     if (!estado.sessao) { abrirLogin(() => comprar(linhasEntrada, opcoes)); return; }
     if (MOEDAS_EXIBIR.includes(opcoes.moeda)) moedaVer = opcoes.moeda;
     if (!fichaAtual()) { alert("Esta conta não tem ficha de personagem."); return; }
-    const linhas = linhasEntrada.map(l => ({ item: l.item, qtd: Math.max(1, l.qtd | 0), unit: custoPc(l.item?.preco) }));
+    // preço do país escolhido (Economia); item "não vendido aqui" não entra na compra
+    const linhas = linhasEntrada.map(l => {
+      const eco = window.Economia ? Economia.preco(l.item) : null;
+      const preco = eco ? { valor: eco.valor, moeda: eco.moeda } : l.item?.preco;
+      return { item: l.item, qtd: Math.max(1, l.qtd | 0), preco, bloqueado: !!eco?.indisponivel, pais: eco?.perfil?.nome || "",
+               unit: eco?.indisponivel ? null : custoPc(preco) };
+    });
     const caixa = janela(linhas.length === 1 ? "Comprar" : `Comprar ${linhas.length} itens`, "", `<button class="loja-btn" type="button" data-cancelar>Cancelar</button><button class="loja-btn pri" type="button" data-pagar>Comprar</button>`);
     const corpo = caixa.querySelector(".loja-corpo");
     const desenhar = () => {
@@ -303,7 +310,7 @@
       corpo.innerHTML = `
         ${estado.fichas.length > 1 ? `<label class="loja-ficha">Para <select data-ficha>${estado.fichas.map(x => `<option value="${esc(x.id)}" ${x.id === f.id ? "selected" : ""}>${esc(x.nome_personagem)}</option>`).join("")}</select></label>` : `<div class="loja-ficha">Para ${esc(f.nome_personagem)}</div>`}
         ${linhas.map((l, i) => `<div class="loja-linha${l.unit === null ? " sem" : ""}">
-          <div><span class="nome">${esc(l.item.nome)}</span><small>${l.unit === null ? "sem preço: não entra na compra" : `${esc(String(l.item.preco.valor))} ${esc(l.item.preco.moeda || "")} cada`}</small></div>
+          <div><span class="nome">${esc(l.item.nome)}</span><small>${l.bloqueado ? `não vendido em ${esc(l.pais)}: não entra na compra` : l.unit === null ? "sem preço: não entra na compra" : `${esc(fmt(Number(l.preco.valor)))} ${esc(l.preco.moeda || "")} cada${l.pais ? ` (${esc(l.pais)})` : ""}`}</small></div>
           <span class="loja-qtd"><button type="button" data-q="${i}" data-d="-1" aria-label="Menos">−</button><span>${l.qtd}</span><button type="button" data-q="${i}" data-d="1" aria-label="Mais">+</button></span>
           <span class="loja-preco">${l.unit === null ? "—" : `${fmt(converterPc(l.unit * l.qtd, moedaVer))} ${moedaVer}`}</span></div>`).join("")}
         <div class="loja-moedabar"><span>Ver em</span>${MOEDAS_EXIBIR.map(m => `<button type="button" data-moeda="${m}" aria-pressed="${m === moedaVer}">${m}</button>`).join("")}</div>
