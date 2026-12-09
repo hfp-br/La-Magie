@@ -1,0 +1,1093 @@
+{
+  "versao": 2,
+  "itens": [
+    {
+      "id": "catalogo-agulhas-de-zarabatana-50",
+      "nome": "Agulhas de zarabatana (50)",
+      "categoria": "municao",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "D&D 5e 2024, sem preço em T$",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Pacote de munição para arma compatível.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "municao"
+      ]
+    },
+    {
+      "id": "catalogo-barbeiro-bigode-encerado",
+      "nome": "Barbeiro (bigode encerado)",
+      "categoria": "servico",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Heróis de Arton",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Um barbeiro especializado, além de extrair dentes e realizar pequenas cirurgias, pode aparar e moldar com cera a barba e (principalmente) o bigode de um cliente. Um bigode de respeito impõe esse respeito a todos. A primeira criatura inteligente (Int –3 ou maior) que usar um efeito que exija um teste de Vontade contra você em uma cena deve fazer ela própria um teste de Vontade (CD Car). Se falhar, perde sua ação. O efeito do bigode só funciona uma vez por cena. Um bigode encerado dura 1 dia.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "servico"
+      ]
+    },
+    {
+      "id": "catalogo-elo-de-ferro",
+      "nome": "Elo de Ferro",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-escama-companheira",
+      "nome": "Escama Companheira",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": null,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-essencia-de-mana-aguada",
+      "nome": "Essência de mana aguada",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-essencia-de-mana-concentrada",
+      "nome": "Essência de mana concentrada",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 90,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-favo-de-mel",
+      "nome": "Favo de mel",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-fitilho-consagrado",
+      "nome": "Fitilho consagrado",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-flor-de-orlyn",
+      "nome": "Flor de orlyn",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-frasco-de-amonia",
+      "nome": "Frasco de Amônia",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 15,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-frasco-de-luz",
+      "nome": "Frasco de luz",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-frasco-de-vidro",
+      "nome": "Frasco de vidro",
+      "categoria": "item geral",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "D&D 5e 2024, sem preço em T$",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Pequeno recipiente de vidro ou cerâmica usado para guardar substâncias, poções ou reagentes.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ]
+    },
+    {
+      "id": "catalogo-granada-redentora",
+      "nome": "Granada redentora",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 200,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-ingresso-de-opera",
+      "nome": "Ingresso de ópera",
+      "categoria": "servico",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 20,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Heróis de Arton",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Disponíveis em grandes cidades onde a cultura seja valorizada e apreciada, as óperas têm um impacto profundo naqueles que possuem uma compreensão artística apurada. Se você for treinado em Atuação ou Conhecimento e assistir a uma ópera, seu total de PM aumenta em +1d4 até o fim da aventura.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "servico"
+      ]
+    },
+    {
+      "id": "catalogo-jarro-de-barro-4-litros",
+      "nome": "Jarro de barro (4 litros)",
+      "categoria": "item geral",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.2,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "D&D 5e 2024, sem preço em T$",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Recipiente grande, próprio para armazenar ou servir até quatro litros de líquido.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ]
+    },
+    {
+      "id": "catalogo-lantejoula",
+      "nome": "Lantejoula",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-livro-em-branco",
+      "nome": "Livro em branco",
+      "categoria": "item geral",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 10,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "D&D 5e 2024, sem preço em T$",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Volume encadernado com páginas para consulta, estudo ou registro de informações.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ]
+    },
+    {
+      "id": "catalogo-lucidilico",
+      "nome": "Lucidílico",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 10,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-magia-de-1o-circulo",
+      "nome": "Magia de 1º círculo",
+      "categoria": "servico",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 2,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "servico"
+      ]
+    },
+    {
+      "id": "catalogo-magia-de-2o-circulo",
+      "nome": "Magia de 2º círculo",
+      "categoria": "servico",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 15,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "servico"
+      ]
+    },
+    {
+      "id": "catalogo-magia-de-3o-circulo",
+      "nome": "Magia de 3º círculo",
+      "categoria": "servico",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 50,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "servico"
+      ]
+    },
+    {
+      "id": "catalogo-morte-branca",
+      "nome": "Morte Branca",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": null,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-pederneira-caixa-de-fogo-20-usos",
+      "nome": "Pederneira / Caixa de fogo (20 usos)",
+      "categoria": "item geral",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ]
+    },
+    {
+      "id": "catalogo-pedra-de-sombras",
+      "nome": "Pedra de sombras",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-pena-de-anjo",
+      "nome": "Pena de anjo",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-pena-de-thyatis-flor",
+      "nome": "Pena de Thyatis (flor)",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 30,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-pote-de-barro",
+      "nome": "Pote de barro",
+      "categoria": "item geral",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.1,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "D&D 5e 2024, sem preço em T$",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Vasilha pequena de cerâmica ou outro material, própria para guardar e servir alimentos ou materiais.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ]
+    },
+    {
+      "id": "catalogo-racao-diaria",
+      "nome": "Ração diária",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.7,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-saliva-acida",
+      "nome": "Saliva Ácida",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": null,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-santa-granada-de-mao",
+      "nome": "Santa granada de mão",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 160,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-tinta-de-acquarella",
+      "nome": "Tinta de acquarella",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": null,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-vela-eclesiastica",
+      "nome": "Vela eclesiástica",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 60,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    },
+    {
+      "id": "catalogo-venda-para-os-olhos",
+      "nome": "Venda para os olhos",
+      "categoria": "item geral",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": 0.3,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "Faixa de tecido que cobre os olhos, vendida por unidade. Não é atadura nem curativo médico.",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ]
+    },
+    {
+      "id": "catalogo-vitoria-liquida",
+      "nome": "Vitória Líquida",
+      "categoria": "consumivel",
+      "subtipo": "",
+      "peso": 0,
+      "preco": {
+        "valor": null,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [],
+      "descricao": "",
+      "schemaVersion": 4,
+      "updatedAt": "2026-12-08T23:30:00.000Z",
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ]
+    }
+  ]
+}

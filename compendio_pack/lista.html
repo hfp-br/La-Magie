@@ -312,13 +312,13 @@ function efetivo(item) {
   const r = E.preco(base, p);
   const tem = r.valor !== undefined && r.valor !== null && r.valor !== "";
   return { valor: r.valor, moeda: r.moeda, txt: tem ? `${numeroPreco(r.valor) !== null ? fmtValor(numeroPreco(r.valor)) : r.valor} ${r.moeda || ""}`.trim() : "",
-           indisponivel: r.indisponivel, pais: p.nome };
+           indisponivel: r.indisponivel, esgotado: r.esgotado, pais: p.nome };
 }
 
 // texto do preço de uma linha (total da linha quando qtd > 1)
 function precoLinha(item) {
   const e = efetivo(item);
-  if (e.indisponivel) return `🔒 não vendido em ${e.pais}`;
+  if (e.indisponivel) return `🔒 ${e.esgotado ? "esgotado" : "não vendido"} em ${e.pais}`;
   const n = numeroPreco(e.valor);
   if (!e.txt) return "";
   if (!moedaConv || n === null || !taxaDe(e.moeda)) return e.txt;

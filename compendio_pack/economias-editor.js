@@ -66,7 +66,7 @@
   let dlg = null, atualId = null, rascunho = null;
 
   function vazio() {
-    return { id: "", nome: "Novo país", ordem: 0, dados: { nota: "", multiplicador: 1, moeda: null, categorias: {}, tags: {}, indisponivel_categorias: [], indisponivel_tags: [], itens: {} } };
+    return { id: "", nome: "Novo país", ordem: 0, dados: { nota: "", somente_listados: false, multiplicador: 1, moeda: null, categorias: {}, tags: {}, indisponivel_categorias: [], indisponivel_tags: [], itens: {} } };
   }
   const copia = p => JSON.parse(JSON.stringify(p));
 
@@ -104,9 +104,9 @@
       const o = itens[id], it = mapa.get(id);
       return `<div class="eco-regra item" data-tipo="item" data-id="${esc(id)}">
         <span class="nome" title="${esc(id)}">${esc(it?.nome || id)}${it?.preco?.valor != null ? ` <small style="color:var(--lm-apagado,var(--muted))">(livro: ${esc(it.preco.valor)} ${esc(it.preco.moeda || "")})</small>` : ""}</span>
-        <input type="number" min="0" step="0.01" value="${o.valor ?? ""}" placeholder="preço" data-campo="valor" ${o.indisponivel ? "disabled" : ""}>
-        <select data-campo="moeda" ${o.indisponivel ? "disabled" : ""}>${moedasOpcoes(o.moeda || it?.preco?.moeda || "T$")}</select>
-        <label class="chk"><input type="checkbox" data-campo="bloq" ${o.indisponivel ? "checked" : ""}> não vendido</label>
+        <input type="number" min="0" step="0.01" value="${o.valor ?? ""}" placeholder="${rascunho.dados.somente_listados ? "regra geral" : "preço"}" data-campo="valor" ${o.indisponivel || o.esgotado ? "disabled" : ""}>
+        <select data-campo="moeda" ${o.indisponivel || o.esgotado ? "disabled" : ""}>${moedasOpcoes(o.moeda || it?.preco?.moeda || "T$")}</select>
+        <select data-campo="estado" aria-label="Situação">${[["venda", "à venda"], ["esgotado", "esgotado"], ["bloq", "não vendido"]].map(([v, t]) => `<option value="${v}" ${(o.esgotado ? "esgotado" : o.indisponivel ? "bloq" : "venda") === v ? "selected" : ""}>${t}</option>`).join("")}</select>
         <button type="button" class="eco-x" data-remover title="Tirar a regra">✕</button></div>`;
     }).join("");
   }
@@ -140,6 +140,7 @@
           <label>Multiplicador geral<input name="mult" type="number" min="0" step="0.05" value="${d.multiplicador}"></label>
         </div>
         <p class="eco-dica" data-exemplo>${exemplo()}</p>
+        <label class="chk" style="display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--lm-texto,var(--ink))"><input type="checkbox" name="soListados" ${d.somente_listados ? "checked" : ""}> Só vende os itens da lista “Itens com regra própria” (o resto aparece como não vendido)</label>
         <label style="margin-top:8px">Nota para os jogadores (aparece embaixo da barra)<input name="nota" maxlength="240" value="${esc(d.nota)}" placeholder="Ex.: armas de aço são caras; o porto barateia o peixe"></label>
       </fieldset>
       <fieldset><legend>Moeda</legend>
@@ -159,8 +160,8 @@
         <div class="eco-regras" data-lista="tag">${htmlRegras("tag", regrasDe(d.tags, d.indisponivel_tags))}</div>
         <div class="eco-add"><input list="ecoTags" data-novo="tag" placeholder="Digite uma tag (ex.: importado)"><datalist id="ecoTags">${tags.map(t => `<option value="${esc(t)}">`).join("")}</datalist><button type="button" class="btn" data-adicionar="tag">Adicionar</button></div>
       </fieldset>
-      <fieldset><legend>Itens com regra própria</legend>
-        <p class="eco-dica" style="margin-top:0">Preço fixo vale no lugar de todos os multiplicadores.</p>
+      <fieldset><legend>Itens com regra própria${Object.keys(d.itens).length ? ` (${Object.keys(d.itens).length})` : ""}</legend>
+        <p class="eco-dica" style="margin-top:0">Preço fixo vale no lugar de todos os multiplicadores. Sem preço, o item segue as regras gerais.</p>
         <div class="eco-regras" data-lista="item">${htmlItens(d.itens)}</div>
         <div class="eco-add"><input list="ecoItens" data-novo="item" placeholder="Nome do item"><datalist id="ecoItens">${todos().map(i => `<option value="${esc(i.nome)}">${esc(i.fonte || "")}</option>`).join("")}</datalist><button type="button" class="btn" data-adicionar="item">Adicionar</button></div>
       </fieldset>`;
@@ -174,6 +175,7 @@
     const d = rascunho.dados;
     rascunho.nome = f.nome.value.trim();
     d.nota = f.nota.value.trim();
+    d.somente_listados = f.soListados.checked;
     d.multiplicador = Math.max(0, num(f.mult.value) ?? 1);
     d.moeda = f.temMoeda.checked ? { sigla: f.msigla.value.trim().toUpperCase(), nome: f.mnome.value.trim(), em_tibares: num(f.mtaxa.value) } : null;
     for (const [tipo, mapa, bloq] of [["cat", "categorias", "indisponivel_categorias"], ["tag", "tags", "indisponivel_tags"]]) {
@@ -189,7 +191,9 @@
     const itens = {};
     dlg.querySelectorAll('.eco-regra[data-tipo="item"]').forEach(el => {
       const id = el.dataset.id;
-      if (el.querySelector('[data-campo="bloq"]').checked) { itens[id] = { indisponivel: true }; return; }
+      const estado = el.querySelector('[data-campo="estado"]').value;
+      if (estado === "bloq") { itens[id] = { indisponivel: true }; return; }
+      if (estado === "esgotado") { itens[id] = { esgotado: true }; return; }
       const v = num(el.querySelector('[data-campo="valor"]').value);
       itens[id] = v === null ? {} : { valor: v, moeda: el.querySelector('[data-campo="moeda"]').value };
     });
@@ -203,10 +207,10 @@
     return {
       id: atualId || "", nome: rascunho.nome, ordem: rascunho.ordem || 0,
       dados: {
-        nota: d.nota, multiplicador: d.multiplicador, moeda: d.moeda,
+        nota: d.nota, somente_listados: d.somente_listados, multiplicador: d.multiplicador, moeda: d.moeda,
         categorias: enxuga(d.categorias, d.indisponivel_categorias), indisponivel_categorias: d.indisponivel_categorias,
         tags: enxuga(d.tags, d.indisponivel_tags), indisponivel_tags: d.indisponivel_tags,
-        itens: Object.fromEntries(Object.entries(d.itens).filter(([, o]) => o.indisponivel || o.valor !== undefined))
+        itens: Object.fromEntries(Object.entries(d.itens).filter(([, o]) => d.somente_listados || o.indisponivel || o.esgotado || o.valor !== undefined))
       }
     };
   }
@@ -278,6 +282,9 @@
     dlg.addEventListener("input", e => {
       const t = e.target;
       if (t.name === "temMoeda") { dlg.querySelector("[data-moeda]").hidden = !t.checked; }
+      if (t.dataset.campo === "estado") {
+        t.closest(".eco-regra").querySelectorAll('[data-campo="valor"],[data-campo="moeda"]').forEach(x => { x.disabled = t.value !== "venda"; });
+      }
       if (t.dataset.campo === "bloq") {
         t.closest(".eco-regra").querySelectorAll('[data-campo="mult"],[data-campo="valor"],[data-campo="moeda"]').forEach(x => { x.disabled = t.checked; });
       }
@@ -336,7 +343,7 @@
       <div class="eco-item-l">
         <label>Preço fixo <input type="number" min="0" step="0.01" data-v value="${o.valor ?? ""}" placeholder="—"></label>
         <select data-m>${moedasOpcoes(o.moeda || p.dados.moeda?.sigla || item.preco?.moeda || "T$")}</select>
-        <label><input type="checkbox" data-b ${o.indisponivel ? "checked" : ""} style="width:auto"> Não vendido aqui</label>
+        <select data-e style="width:auto">${[["venda", "À venda"], ["esgotado", "Esgotado"], ["bloq", "Não vendido aqui"]].map(([v, t]) => `<option value="${v}" ${((o.esgotado ? "esgotado" : o.indisponivel ? "bloq" : "venda") === v) ? "selected" : ""}>${t}</option>`).join("")}</select>
         <button type="button" class="btn primary" data-s>Salvar</button>
         <button type="button" class="btn" data-l ${p.dados.itens[id] ? "" : "disabled"}>Voltar à regra geral</button>
         <small data-msg></small>
@@ -347,11 +354,12 @@
     const salvarItem = async limpar => {
       const novo = copia(p);
       if (limpar) delete novo.dados.itens[id];
-      else if (div.querySelector("[data-b]").checked) novo.dados.itens[id] = { indisponivel: true };
+      else if (div.querySelector("[data-e]").value === "bloq") novo.dados.itens[id] = { indisponivel: true };
+      else if (div.querySelector("[data-e]").value === "esgotado") novo.dados.itens[id] = { esgotado: true };
       else {
         const v = num(div.querySelector("[data-v]").value);
-        if (v === null) { div.querySelector("[data-msg]").textContent = "Digite um preço ou marque “Não vendido aqui”."; return; }
-        novo.dados.itens[id] = { valor: v, moeda: div.querySelector("[data-m]").value };
+        if (v === null && !p.dados.somente_listados) { div.querySelector("[data-msg]").textContent = "Digite um preço ou escolha “Esgotado” ou “Não vendido aqui”."; return; }
+        novo.dados.itens[id] = v === null ? {} : { valor: v, moeda: div.querySelector("[data-m]").value };
       }
       try { await E.salvar(novo, cliente()); }
       catch (err) { console.error(err); div.querySelector("[data-msg]").textContent = "Não deu para salvar."; }

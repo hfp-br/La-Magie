@@ -47,6 +47,7 @@
       atualizado_em: linha.atualizado_em || null,
       dados: {
         nota: String(d.nota || ""),
+        somente_listados: d.somente_listados === true,
         multiplicador: mult !== null && mult >= 0 ? mult : 1,
         moeda,
         categorias: mapa(d.categorias),
@@ -109,10 +110,13 @@
   const fmt = n => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(n);
 
   /* Preço do item no país. Devolve:
-     { valor, moeda, indisponivel, motivo, base: {valor, moeda}, mudou, detalhe, perfil } */
+     { valor, moeda, indisponivel, esgotado, motivo, base: {valor, moeda}, mudou, detalhe, perfil }
+     Regras do item (dados.itens[id]): { valor, moeda } preço fixo; { esgotado: true };
+     { indisponivel: true }; {} = listado, segue as regras gerais.
+     Com somente_listados, item que não está em dados.itens não é vendido. */
   function preco(item, perfil = ativo()) {
     const base = item?.preco && typeof item.preco === "object" ? item.preco : {};
-    const r = { valor: base.valor, moeda: base.moeda || "", indisponivel: false, motivo: "", base: { valor: base.valor, moeda: base.moeda || "" }, mudou: false, detalhe: "", perfil: perfil || null };
+    const r = { valor: base.valor, moeda: base.moeda || "", indisponivel: false, esgotado: false, motivo: "", base: { valor: base.valor, moeda: base.moeda || "" }, mudou: false, detalhe: "", perfil: perfil || null };
     if (!perfil) return r;
     const d = perfil.dados;
     const cats = categoriasDe(item), tags = tagsDe(item);
@@ -120,7 +124,9 @@
 
     // regra do item vale mais que a da categoria/tag: preço fixo libera a venda
     const fixo = ov && !ov.indisponivel && num(ov.valor) !== null;
-    if (ov?.indisponivel) r.motivo = "item";
+    if (ov?.esgotado) { r.motivo = "esgotado"; r.esgotado = true; }
+    else if (ov?.indisponivel) r.motivo = "item";
+    else if (!ov && d.somente_listados) r.motivo = "fora da lista";
     else if (fixo) r.motivo = "";
     else if (d.indisponivel_categorias.some(c => cats.has(c))) r.motivo = `categoria ${d.indisponivel_categorias.find(c => cats.has(c))}`;
     else if (d.indisponivel_tags.some(t => tags.has(t))) r.motivo = `tag ${d.indisponivel_tags.find(t => tags.has(t))}`;
@@ -183,6 +189,9 @@
     if (escolhido === id) escolher(""); else avisar();
   }
 
-  window.Economia = { carregar, perfis, porId, ativo, escolher, aoMudar, preco, taxa, salvar, apagar, canon, EM_TIBARES };
+  // texto curto para o jogador: "Esgotado em X" ou "Não vendido em X"
+  const textoBloqueio = e => `${e.esgotado ? "Esgotado" : "Não vendido"} em ${e.perfil?.nome || ""}`.trim();
+
+  window.Economia = { textoBloqueio, carregar, perfis, porId, ativo, escolher, aoMudar, preco, taxa, salvar, apagar, canon, EM_TIBARES };
   carregar();
 })();
