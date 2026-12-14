@@ -267,6 +267,8 @@ textarea.f{min-height:105px}
 .sync-state.ok::before{background:#66855c}
 .sync-state.busy::before{background:#b58b45}
 .sync-state.err::before{background:#a34b40}
+.sync-mestre{font-size:.78em;padding:4px 10px;white-space:nowrap}
+.sync-mestre.ok{color:#66855c}.sync-mestre.busy{color:#b58b45}.sync-mestre.err{color:#a34b40}
 .login-dialog{width:min(390px,92vw)}
 .login-dialog h2{margin:0 0 14px}
 .login-help{margin:-4px 0 14px;color:var(--mut);font-size:.82em;line-height:1.45}
@@ -459,6 +461,7 @@ body > header{animation:encFadeDown .45s var(--enc-ease) backwards}
   <div class="account-area">
     <span id="syncState" class="sync-state">Carregando…</span>
     <span id="accountLabel" class="account-label">Timeline pública</span>
+    <button class="b sync-mestre" id="syncMestre" type="button">Entrar para o mestre ver</button>
   </div>
 </div>
 <div id="sc"><div id="tr"><div id="ly"></div><div class="axis"></div><div class="gh" id="gh">+</div></div></div>
@@ -491,8 +494,20 @@ body > header{animation:encFadeDown .45s var(--enc-ease) backwards}
   </div>
 </dialog>
 <input id="timelineImportFile" type="file" accept="application/json,.json" hidden>
+<dialog id="tsLogin" class="login-dialog">
+  <h2>Enviar ao mestre</h2>
+  <p class="login-help">Entre com a mesma conta da ficha. Sua timeline continua salva neste navegador; o mestre recebe uma cópia, só para leitura, a cada mudança.</p>
+  <label>Usuário<input id="tsUser" class="f" autocomplete="username"></label>
+  <label>Senha<input id="tsSenha" class="f" type="password" autocomplete="current-password"></label>
+  <div id="tsErro" class="login-error"></div>
+  <div class="row">
+    <button class="b" id="tsCancelar" type="button">Cancelar</button>
+    <button class="b pri" id="tsEntrar" type="button">Entrar</button>
+  </div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lua.js"></script>
+<script src="timeline-sync.js"></script>
 <script>
 const $=s=>document.querySelector(s),sc=$('#sc'),tr=$('#tr'),ly=$('#ly'),gh=$('#gh'),tip=$('#tip'),dlg=$('#dlg'),root=document.documentElement;
 const MES=[['Caravana','Primavera'],['Pomo','Primavera'],['Keenvia','Primavera'],['Sirravia','Verão'],['Vigília','Verão'],['Prussvia','Verão'],['Ceifa','Outono'],['Contenda','Outono'],['Clausura','Outono'],['Pharstyth','Inverno'],['Véu','Inverno'],['Pyra','Inverno']];
@@ -750,6 +765,7 @@ async function saveEv(op,v){
   if(op)await putLocalEvent(v);
   else await deleteLocalEvent(v);
   setSync("Salvo neste navegador","ok");
+  window.TimelineSync?.mudou();
 }
 
 function saveCfg(){
@@ -762,6 +778,7 @@ function saveCfg(){
       await saveLocalConfig(clean);
       currentTimeline.configuracao=clean;
       setSync("Salvo neste navegador","ok");
+      window.TimelineSync?.mudou();
     }catch(error){
       console.error(error);
       setSync("Falha ao salvar","err");
@@ -827,7 +844,9 @@ function renderTimelineTabs(){
 
   const label=$('#accountLabel');
   if(currentTimeline?.slug==="local"){
-    label.textContent="Dados salvos somente neste navegador";
+    label.textContent="Dados salvos neste navegador";
+  }else if(currentTimeline?.remota){
+    label.textContent="Timeline de jogador · somente leitura";
   }else{
     label.textContent="Timeline pública · somente leitura";
   }
@@ -866,6 +885,8 @@ async function switchTimeline(slug){
   if(t.slug==="local"){
     ev=await loadLocalEvents();
     setSync("Salvo neste navegador","ok");
+  }else if(t.remota){
+    ev=(t.eventos||[]).map(e=>({...e,tags:cleanTags(e.tags||[])}));
   }else{
     const {data,error}=await sb
       .from("timeline_eventos")
@@ -1437,6 +1458,7 @@ async function importTimelineFile(file){
 
   await switchTimeline("local");
   setSync("Backup importado","ok");
+  window.TimelineSync?.mudou();
 }
 
 async function storageInfo(){
@@ -1980,6 +2002,11 @@ $('#q').addEventListener('keydown',e=>{
     console.error(error);
     setSync("Falha ao conectar","err");
     $('#st').textContent="Não foi possível carregar a timeline pública. A timeline local continua no navegador.";
+  }
+  try{
+    await window.TimelineSync?.iniciar();
+  }catch(error){
+    console.error("timeline-sync:",error);
   }
 })();
 </script>
