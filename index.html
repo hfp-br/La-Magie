@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="tema-mundo.css">
 <script src="acoes-ficha.js"></script>
 <script src="acoes-turno.js"></script>
+<script src="fichas-mestre.js"></script>
 <style>
 /* ==========================================================
    IMAGENS OPCIONAIS
@@ -5478,7 +5479,11 @@ if (logoutButton) {
 }
 
     if (control) {
-        control.style.display = isOwner ? "" : "none";
+        // o Mestre, vendo a ficha de um jogador, usa Voltar, Exportar e Sair
+        control.style.display =
+            isOwner || (currentUser && window.FichasMestre?.ativo)
+                ? ""
+                : "none";
     }
 
     if (toggle) {
@@ -5544,15 +5549,34 @@ async function fazerLogin() {
     }
 
 
-    const emailInterno =
-        `${username}@players.rpg`;
+    // jogador primeiro; se não entrar, tenta a conta de Mestre
+    const emails =
+        username.includes("@")
+            ? [username]
+            : [
+                `${username}@players.rpg`,
+                `${username}@mestre.rpg`
+            ];
 
 
-    const { data, error } =
-        await sb.auth.signInWithPassword({
-            email: emailInterno,
-            password
-        });
+    let data = null;
+    let error = null;
+
+
+    for (const email of emails) {
+
+        ({ data, error } =
+            await sb.auth.signInWithPassword({
+                email,
+                password
+            }));
+
+
+        if (!error) {
+            break;
+        }
+
+    }
 
 
     if (error) {
@@ -5650,6 +5674,12 @@ async function fazerLogout() {
             error
         );
 
+        return;
+    }
+
+
+    if (window.FichasMestre?.ativo) {
+        window.FichasMestre.voltarAoLogin();
         return;
     }
 
@@ -9035,14 +9065,31 @@ if (!currentUser) {
     return false;
 }
 
+    // Mestre abrindo a ficha de um jogador (index.html?ficha=<id>)
+    const fichaDoJogador =
+        await window.FichasMestre
+            ?.fichaPedida(sb);
+
     const { data, error } = await sb
         .from("fichas")
         .select("*")
         .eq(
-            "owner_id",
-            currentUser.id
+            fichaDoJogador ? "id" : "owner_id",
+            fichaDoJogador || currentUser.id
         )
         .single();
+
+if (
+    error?.code === "PGRST116" &&
+    await window.FichasMestre?.ehMestre(sb)
+) {
+
+    // conta de Mestre não tem ficha própria: escolhe uma
+    await window.FichasMestre
+        .abrirSeletor(sb);
+
+    return false;
+}
 
 if (error) {
 
@@ -21839,6 +21886,7 @@ setInterval(atualizarLinkCozinha, 1500);
 <script src="refeicoes-ficha.js"></script>
 <script src="base-ficha.js"></script>
 <script src="salvar-status.js"></script>
+<script src="exportar-ficha.js"></script>
 <script src="portal-link.js"></script>
 <script src="som.js"></script>
 <script src="tema-mundo.js"></script>
