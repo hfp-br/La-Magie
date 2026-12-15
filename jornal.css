@@ -23,7 +23,8 @@
 /* matérias */
 .folha .peca{position:relative}
 .folha .corpo,.folha .procurado,.folha .anuncio,.folha .boato{overflow-wrap:break-word}
-.folha .corpo p{text-align:justify;hyphens:auto}
+.folha .corpo p{text-align:justify;hyphens:auto;orphans:3;widows:2}
+.folha .corpo>p:first-of-type{orphans:4}
 .folha .corpo p+p{text-indent:1.3em}
 .folha .linha-fina{font-style:italic;color:var(--tinta-2)}
 .folha .corpo .assina{text-align:right;text-indent:0;font-style:italic;margin-top:6px}
@@ -41,16 +42,23 @@
 .folha .destaques{display:grid;grid-template-columns:1fr 1fr;gap:20px 26px;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid}
 .folha .destaque:nth-child(even){border-left:1px solid #241a1166;padding-left:26px;margin-left:-13px}
 .folha .destaque:last-child:nth-child(odd){grid-column:1/-1}
-.folha .destaque:last-child:nth-child(odd) .corpo{columns:2 240px;column-gap:26px}
+/* destaque sozinho na linha: título de um lado, texto do outro */
+.folha .destaque:last-child:nth-child(odd){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:26px}
+.folha .destaque:last-child:nth-child(odd)>*{grid-column:1;align-self:start}
+.folha .destaque:last-child:nth-child(odd)>.corpo{grid-column:2;grid-row:1/span 3}
+.folha .destaque>.retrato img{object-fit:contain}
+.folha .destaque>.vinheta,.folha .manchete>.vinheta{margin-bottom:14px}
 .folha .destaque h2{font-size:clamp(25px,3.6cqw,36px);margin-bottom:6px}
 .folha .destaque .linha-fina{margin-bottom:10px}
 .folha .destaque>.fig img{max-height:300px;object-fit:cover}
 
 /* colunas corridas */
 .folha .colunas{column-gap:26px;column-rule:1px solid #241a1166}
-.folha .colunas.n2{columns:2 240px}.folha .colunas.n3{columns:3 220px}
+.folha .colunas.n1{max-width:640px;margin-inline:auto}.folha .colunas.n2{columns:2 240px}.folha .colunas.n3{columns:3 220px}
 .folha .colunas>*{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #241a1166}
 .folha .colunas>:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.folha .noticia.curta{break-inside:avoid}
+.folha .colunas>.procurado .fig img{max-width:260px;margin-inline:auto}
 .folha .noticia h2{break-after:avoid;margin-bottom:5px}
 .folha .noticia .linha-fina{margin-bottom:7px;line-height:1.25;break-after:avoid}
 .folha .boatos{break-inside:avoid}
@@ -89,6 +97,7 @@
 @container (max-width:640px){
   .folha .destaques,.folha .anuncios.n2,.folha .anuncios.n3{grid-template-columns:1fr}
   .folha .destaque:nth-child(even){border-left:0;padding-left:0;margin-left:0;border-top:1px solid #241a1166;padding-top:18px}
+  .folha .destaque:last-child:nth-child(odd){display:block}
   .folha .tira{grid-template-columns:1fr 1fr}
   .folha .tira span:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}
   .folha .corpo p{text-align:left}

@@ -205,7 +205,7 @@ async function rota() {
 function ler(ed, peca) {
   E.aberta = ed; mostrar("telaLer");
   document.title = `${ed.jornal}, nº ${ed.numero} — La Magie`;
-  $("folhaLer").innerHTML = J.folha(ed, { recortar: true });
+  J.imprimir($("folhaLer"), ed, { recortar: true });
   $("btnEditar").hidden = !conta.mestre;
   const k = E.lista.findIndex(x => x.id === ed.id);
   $("btnAnterior").disabled = k < 0 || k >= E.lista.length - 1; $("btnSeguinte").disabled = k <= 0;
@@ -340,7 +340,7 @@ async function aplicarImagem(p) {
 
 let tPrevia, tCopia;
 function mudou() { E.sujo = true; estado(); clearTimeout(tPrevia); tPrevia = setTimeout(previa, 180); clearTimeout(tCopia); tCopia = setTimeout(guardarCopia, 1200); }
-const previa = () => { if (E.ed) $("previa").innerHTML = J.folha({ ...E.ed, jornal: E.ed.jornal || "Nome do jornal" }); };
+const previa = () => { if (E.ed) J.imprimir($("previa"), { ...E.ed, jornal: E.ed.jornal || "Nome do jornal" }); };
 const guardarCopia = () => { if (E.sujo && E.ed) try { localStorage.setItem(CHAVE(E.ed.id), JSON.stringify({ ed: E.ed })); } catch {} };
 const limparCopia = () => { clearTimeout(tCopia); localStorage.removeItem(CHAVE(E.ed.id)); };
 function estado(t) {

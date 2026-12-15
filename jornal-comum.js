@@ -34,8 +34,8 @@
     const c = normalizar(ed.conteudo), de = t => c.pecas.filter(p => p.tipo === t);
     const tesoura = p => (recortar ? `<button class="recortar" type="button" data-recortar="${p.id}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="2.4"/><circle cx="5" cy="15" r="2.4"/><path d="M7 6.5 18 15M7 13.5 18 5"/></svg>Recortar</button>` : "");
     const materia = p => {
-      const dentro = p.tipo === "noticia" || p.retrato || !p.img;
-      return `<article class="peca ${p.tipo}" data-peca="${p.id}">${p.titulo ? `<h2>${linha(p.titulo)}</h2>` : ""}${p.linha ? `<p class="linha-fina">${linha(p.linha)}</p>` : ""}
+      const dentro = p.tipo === "noticia" || (p.tipo === "manchete" && p.retrato), curta = p.tipo === "noticia" && !p.img && p.texto.length < 420;
+      return `<article class="peca ${p.tipo}${curta ? " curta" : ""}" data-peca="${p.id}">${p.titulo ? `<h2>${linha(p.titulo)}</h2>` : ""}${p.linha ? `<p class="linha-fina">${linha(p.linha)}</p>` : ""}
         ${dentro ? "" : figura(p)}<div class="corpo">${dentro ? figura(p) : ""}${paragrafos(p.texto)}${p.assina ? `<p class="assina">${linha(p.assina)}</p>` : ""}</div>${tesoura(p)}</article>`;
     };
     const procurado = p => `<article class="peca procurado" data-peca="${p.id}"><p class="grito">Procura-se</p>${figura(p)}${p.titulo ? `<h2>${linha(p.titulo)}</h2>` : ""}${p.linha ? `<p class="linha-fina">${linha(p.linha)}</p>` : ""}
@@ -53,10 +53,27 @@
       </header>
       ${de("manchete").map(materia).join("")}
       ${destaques.length ? `<div class="destaques">${destaques.map(materia).join("")}</div>` : ""}
-      ${colunas.length ? `<div class="colunas n${Math.min(3, colunas.length)}">${colunas.join("")}</div>` : ""}
+      ${colunas.length ? `<div class="colunas n3">${colunas.join("")}</div>` : ""}
       ${anuncios.length ? `<div class="anuncios n${Math.min(3, anuncios.length)}">${anuncios.map(anuncio).join("")}</div>` : ""}
       ${c.pecas.length ? "" : `<p class="em-branco">A prensa espera a primeira notícia.</p>`}
     </div></div>`;
+  }
+
+  // usa quantas colunas o texto enche: nenhuma fica vazia à direita
+  const larguras = new WeakMap();
+  function colunar(raiz) {
+    const c = raiz.querySelector(".colunas"); if (!c) return;
+    for (let n = 3; n > 0; n--) {
+      c.className = `colunas n${n}`;
+      const r = c.getBoundingClientRect(), fim = Math.max(...[...c.children].flatMap(e => [...e.getClientRects()].map(x => x.right)));
+      if (r.right - fim < 30) break;
+    }
+  }
+  const vigia = new ResizeObserver(l => l.forEach(({ target: t, contentRect: r }) => { if (larguras.get(t) !== r.width) { larguras.set(t, r.width); colunar(t); } }));
+  function imprimir(raiz, ed, opcoes) {
+    raiz.innerHTML = folha(ed, opcoes); colunar(raiz); vigia.observe(raiz);
+    document.fonts.ready.then(() => colunar(raiz));
+    raiz.querySelectorAll("img").forEach(i => i.decode().then(() => colunar(raiz), () => {}));
   }
 
   // o que a banca mostra sem abrir a edição inteira
@@ -114,5 +131,5 @@
     throw new Error("A imagem ficou grande demais.");
   }
 
-  window.Jornal = { ESTILOS, TIPOS, normalizar, folha, resumo, prepararImagem, imagemOk, ICONES };
+  window.Jornal = { ESTILOS, TIPOS, normalizar, folha, imprimir, resumo, prepararImagem, imagemOk, ICONES };
 })();
