@@ -1,8 +1,9 @@
-/* Exportar a ficha do jogador (index.html): JSON (backup) ou PDF.
+/* Exportar a ficha — jogador (index.html) e NPC (npcsync.html): JSON (backup) ou PDF.
 
    Só lê: nada é gravado na ficha nem no banco.
-   - JSON: a linha da ficha no banco + o que está na tela agora, no mesmo
-     formato dos outros backups do site ({formato, versao, exportadoEm, ...}).
+   - JSON do jogador: a linha da ficha no banco + o que está na tela agora.
+   - JSON do NPC: todas as formas e imagens, no formato de "Exportar tudo" da
+     biblioteca, então "Importar backup" aceita o arquivo.
    - PDF: abre a ficha diagramada para papel numa aba nova e chama a impressão
      do navegador ("Salvar como PDF"). Assim o retrato entra mesmo quando está
      num site que bloqueia download por script (Pinterest, por exemplo) e o
@@ -11,6 +12,7 @@
   const controle = document.querySelector(".edit-mode-control");
   if (!controle) return;
 
+  const ehNpc = typeof NPC_ID !== "undefined";
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const el = id => document.getElementById(id);
   const texto = id => (el(id)?.textContent || "").trim();
@@ -26,11 +28,20 @@
   const nomeArquivo = () => {
     const nome = nomeFicha().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "personagem";
-    return `la-magie-ficha-${nome}-${hoje()}`;
+    return `la-magie-${ehNpc ? "npc" : "ficha"}-${nome}-${hoje()}`;
   };
 
   /* ---------- JSON ---------- */
-  async function exportarJson() {
+  function dadosNpc() {
+    if (!npcAtual) throw new Error("O NPC ainda não carregou.");
+    const npc = structuredClone(npcAtual);
+    npc.ficha = capturarFichaAtual();   // inclui o que acabou de ser digitado
+    const forma = lista(npc.formas).find(f => f.id === npc.formaAtivaId);
+    if (forma) forma.ficha = npc.ficha;
+    return { formato: "la-magie-npcs", versao: 1, exportadoEm: new Date().toISOString(), pastas: [], npcs: [npc] };
+  }
+
+  async function dadosJogador() {
     const { data, error } = await sb.from("fichas").select("*").eq("id", FICHA_ID).single();
     if (error) throw error;
     const { owner_id, ...ficha } = data;   // o id da conta não vai no arquivo
@@ -47,7 +58,11 @@
       .filter(linha => linha.querySelector(".skill-prof")?.checked).map(linha => linha.dataset.name);
     ficha.conteudo_dinamico = { ...ficha.conteudo_dinamico, ...conteudo };
 
-    const dados = { formato: "la-magie-ficha", versao: 1, exportadoEm: new Date().toISOString(), ficha };
+    return { formato: "la-magie-ficha", versao: 1, exportadoEm: new Date().toISOString(), ficha };
+  }
+
+  async function exportarJson() {
+    const dados = ehNpc ? dadosNpc() : await dadosJogador();
     const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -119,9 +134,12 @@
   /* ---------- PDF: página ---------- */
   function montarPagina() {
     const c = conteudo, nivel = Math.max(1, num("level")), mods = getMods(), cor = corTinta();
-    const nome = nomeFicha(), urlRetrato = valor("configPortraitUrl");
+    // NPC: o retrato e o ajuste vêm da imagem principal da galeria
+    const imagem = ehNpc ? obterImagemPrincipal() : null;
+    const nome = nomeFicha(), urlRetrato = ehNpc ? imagem?.url || "" : valor("configPortraitUrl");
+    const forma = ehNpc && lista(npcAtual?.formas).length > 1 ? obterFormaAtiva()?.nome : "";
     const retrato = /^(https?:|data:image\/)/i.test(urlRetrato) ? urlRetrato : "";
-    const ajuste = c.portrait || {}, zoom = Math.max(1, 1 + numero(ajuste.zoom) / 100);
+    const ajuste = imagem ? { x: imagem.portraitX, y: imagem.portraitY, zoom: imagem.portraitZoom } : c.portrait || {}, zoom = Math.max(1, 1 + numero(ajuste.zoom) / 100);
     const pvTemp = num("hpTemp");
 
     const vitais = [
@@ -235,8 +253,8 @@ article .sub{break-after:avoid}
 }
 </style></head><body>
 <div class="barra"><span>Na janela de impressão, escolha <strong>Salvar como PDF</strong>.</span><button type="button" onclick="window.print()">Salvar PDF</button></div>
-<header class="topo"><div class="quem"><h1>${esc(nome)}</h1><p class="titulo">${esc(valor("configSubtitle"))}</p>
-<dl class="identidade">${par("Nível", String(nivel))}${par("Classe", valor("configClassName"))}${par("Raça", valor("configRaceName"))}${par("Antecedente", valor("configBackgroundName"))}${par("Origem", c.origemNome)}${par("Experiência", decimal(num("xp")))}</dl></div>
+<header class="topo"><div class="quem"><h1>${esc(nome)}</h1><p class="titulo">${esc([valor("configSubtitle"), forma].filter(Boolean).join(" · "))}</p>
+<dl class="identidade">${par("Nível", String(nivel))}${par("Classe", valor("configClassName"))}${par("Raça", valor("configRaceName"))}${par("Antecedente", valor("configBackgroundName"))}${par("Origem", valor("configOriginName") || c.origemNome)}${par("Experiência", decimal(num("xp")))}</dl></div>
 ${retrato ? `<div class="retrato"><img src="${esc(retrato)}" alt="Retrato de ${esc(nome)}" onerror="this.parentNode.remove()" style="object-position:${numero(ajuste.x ?? 50)}% ${numero(ajuste.y ?? 30)}%;transform-origin:${numero(ajuste.x ?? 50)}% ${numero(ajuste.y ?? 30)}%;transform:scale(${zoom})"></div>` : ""}</header>
 <div class="caixas vitais">${vitais}</div><div class="caixas">${atributos}</div>
 ${secao("Perícias", `<ul class="pericias">${pericias}</ul><p class="nota">Círculo cheio: treinada.</p>`)}
@@ -257,6 +275,7 @@ ${secao("Notas", paragrafos(valor("normalNotes")), "notas")}${secao("Notas de co
   }
 
   function exportarPdf() {
+    if (ehNpc && !npcAtual) throw new Error("O NPC ainda não carregou.");
     const url = URL.createObjectURL(new Blob([montarPagina()], { type: "text/html;charset=utf-8" }));
     const aba = window.open(url, "_blank");   // no próprio clique, senão o navegador bloqueia
     if (!aba) {
@@ -270,6 +289,8 @@ ${secao("Notas", paragrafos(valor("normalNotes")), "notas")}${secao("Notas de co
   css.textContent = `
 /* no celular, Exportar + Sair + Edição ficam acima das abas, sem cobri-las */
 @media(max-width:700px){body{padding-top:104px!important}}
+${ehNpc ? `/* a ficha de NPC tem mais botões: duas linhas */
+@media(max-width:700px){body{padding-top:148px!important}.edit-mode-control{left:18px;flex-wrap:wrap;justify-content:flex-end}.edit-mode-control .logout-button{white-space:nowrap}}` : ""}
 #exportarFicha:hover{color:var(--sand-5,#3d2b1d);border-color:var(--sand-5,#3d2b1d)}
 #exportarFichaJanela{width:min(420px,calc(100% - 32px));padding:22px;color:#f1e8d6;background:#221d17;border:1px solid #8a6e4a;border-radius:16px;box-shadow:0 24px 60px #000a;font:400 16px/1.45 'Alegreya Sans',system-ui,sans-serif}
 #exportarFichaJanela::backdrop{background:#14120fb3}
@@ -298,7 +319,7 @@ ${secao("Notas", paragrafos(valor("normalNotes")), "notas")}${secao("Notas de co
   janela.setAttribute("aria-labelledby", "exportarFichaTitulo");
   janela.innerHTML = `<h2 id="exportarFichaTitulo">Exportar ficha</h2>
     <button type="button" data-formato="pdf"><strong>PDF</strong><span>Ficha completa, pronta para ler ou imprimir</span></button>
-    <button type="button" data-formato="json"><strong>JSON</strong><span>Backup com todos os dados da ficha</span></button>
+    <button type="button" data-formato="json"><strong>JSON</strong><span>${ehNpc ? "Backup com todas as formas; dá para importar na lista de NPCs" : "Backup com todos os dados da ficha"}</span></button>
     <p class="erro" role="alert"></p>
     <button type="button" class="fechar">Fechar</button>`;
   document.body.append(janela);
