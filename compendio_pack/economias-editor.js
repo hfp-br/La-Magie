@@ -337,7 +337,7 @@
     const div = document.createElement("div");
     div.className = "eco-item";
     div.dataset.chave = `${p.id}|${id}|${p.atualizado_em}`;
-    const agora = e.indisponivel ? `não vendido (${esc(e.motivo)})` : e.valor != null && e.valor !== "" ? `${fmt(Number(e.valor))} ${esc(e.moeda)}${e.detalhe ? ` · ${esc(e.detalhe)}` : ""}` : "sem preço";
+    const agora = e.indisponivel ? `não vendido (${esc(e.motivo)})` : e.valor != null && e.valor !== "" ? `${fmt(Number(e.valor))} ${esc(e.moeda)}${e.detalhe ? `, ${esc(e.detalhe)}` : ""}` : "sem preço";
     div.innerHTML = `<h3>⚖️ Em ${esc(p.nome)}</h3>
       <small>Agora: ${agora}</small>
       <div class="eco-item-l">

@@ -169,7 +169,7 @@ body > header{animation:encFadeDown .45s var(--enc-ease) backwards}
     </div>
     <div id="filterBox" hidden></div>
     <div class="banner" id="banner" hidden></div>
-    <div class="edit-hint" id="editHint" hidden>Clique no mapa para criar um marcador • arraste para mover</div>
+    <div class="edit-hint" id="editHint" hidden>Clique no mapa para criar um marcador. Arraste para mover.</div>
     <div class="placeholder" id="placeholder">
       <h2>Nenhum mapa selecionado</h2>
       <span id="placeholderText">Escolha um continente ou país na lista.</span>
@@ -579,7 +579,7 @@ const dataDE=t=>{const y=Math.floor(t/360),r=t-y*360;return`${r%30+1} de ${MESES
 const semAcento=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLocaleLowerCase("pt-BR").trim();
 const LINK_RE=/\[\[([^\[\]|\n]+?)(?:\|([^\[\]\n]+?))?\]\]/g;
 const TIPOS_LINK={local:"📍 marcador",mapa:"🗺️ mapa",evento:"📜 evento",npc:"👤 NPC"};
-const ROTULO_TL={publica:"",mestre:" · timeline do mestre 🔒",h:" · timeline de H"};
+const ROTULO_TL={publica:"",mestre:", timeline do mestre 🔒",h:", timeline de H"};
 const sbNpc=supabase.createClient("https://deugjkzscsbmpahlrlpr.supabase.co","sb_publishable_WZiiRJhBAqPU_Ea3aEgamg_17v0qKXS");
 
 let eventosCache=null,npcsCache=null;
@@ -648,7 +648,7 @@ function textoComLinks(texto,mk){
     for(const [span,bruto] of pendentes){
       const a=resolver(alvos,bruto);
       if(!a){span.className="wl quebrado";span.title="Não encontrado (ou sem acesso): "+bruto;continue}
-      const link=el("a",{className:"wl",textContent:span.textContent,title:`${TIPOS_LINK[a.tipo]}: ${a.nome}${a.sub?" · "+a.sub:""}`,
+      const link=el("a",{className:"wl",textContent:span.textContent,title:`${TIPOS_LINK[a.tipo]}: ${a.nome}${a.sub?", "+a.sub:""}`,
         href:a.href||"#"});
       if(a.href){link.target="_blank";link.rel="noopener"}
       else link.onclick=ev=>{ev.preventDefault();a.abrir()};
@@ -692,7 +692,7 @@ function autocompletarLinks(ta){
   const desenhar=()=>{
     lista.replaceChildren(...itens.map((a,i)=>{
       const b=el("button",{type:"button",className:"ac-item"+(i===sel?" on":"")},
-        el("span",{textContent:a.nome}),el("small",{textContent:TIPOS_LINK[a.tipo]+(a.sub?" · "+a.sub:"")}));
+        el("span",{textContent:a.nome}),el("small",{textContent:TIPOS_LINK[a.tipo]+(a.sub?", "+a.sub:"")}));
       b.onmousedown=ev=>{ev.preventDefault();escolher(a)};
       return b;
     }));
@@ -721,13 +721,13 @@ function autocompletarLinks(ta){
 function popupDe(p,mk){
   const c=CAT[p.categoria]||CAT.local;
   const box=el("div",{className:"pop"},
-    el("div",{className:"cat",textContent:c.nome+(p.secreto?" • secreto 🔒":"")}),
+    el("div",{className:"cat",textContent:c.nome+(p.secreto?", secreto 🔒":"")}),
     el("h3",{textContent:p.nome}));
   if(p.descricao)box.append(textoComLinks(p.descricao,mk));
   const row=el("div",{className:"row"});
   const destino=p.link_mapa_id&&porId(p.link_mapa_id);
   if(destino){
-    const b=el("button",{className:"b pri",type:"button",textContent:`Abrir ${destino.nome} →`});
+    const b=el("button",{className:"b pri",type:"button",textContent:`Abrir ${destino.nome}`});
     b.onclick=()=>abrirMapa(destino.id);
     row.append(b);
   }

@@ -80,7 +80,7 @@ button.at-dot{cursor:pointer}button.at-dot:hover{transform:scale(1.25)}
 .at-dot.usado{background:#b9b1a4;border-color:#8f877b;box-shadow:none;filter:grayscale(1)}
 .at-dot.alem{background:#b5523f;border-color:#7d2f22;filter:none}
 .at-toasts{position:fixed;right:14px;bottom:14px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(380px,92vw)}
-.at-toast{background:#fbf3e2;color:#3d2b1d;border:1px solid #c9a96b;border-left:5px solid #b8863b;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(40,25,10,.3);font-size:.92rem;animation:atEntra .25s ease}
+.at-toast{background:#fbf3e2;color:#3d2b1d;border:1px solid #c9a96b;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(40,25,10,.3);font-size:.92rem;animation:atEntra .25s ease}
 .at-toast b{display:block;margin-bottom:2px}
 .at-toast .at-t-acoes{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 .at-toast.turno{border-left-color:#3f7a4f;font-size:1.05rem}
@@ -187,7 +187,7 @@ button.at-dot{cursor:pointer}button.at-dot:hover{transform:scale(1.25)}
         F.linhas=ls||[];F.turnoNome=tp?.nome||'';
         const agora=b.turno_participante_id===eu.id;
         if(agora&&F.turnoAnterior!==undefined&&F.turnoAnterior!==true){
-          toast(`<b>É seu turno!</b>${esc(b.nome||'Combate')} · Rodada ${b.rodada}`,{cls:'turno',ms:9000});
+          toast(`<b>É seu turno!</b>${esc(b.nome||'Combate')}, Rodada ${b.rodada}`,{cls:'turno',ms:9000});
         }
         F.turnoAnterior=agora;
       }else F.turnoAnterior=undefined;
@@ -214,10 +214,10 @@ button.at-dot{cursor:pointer}button.at-dot:hover{transform:scale(1.25)}
         const log=F.linhas.filter(r=>r.tipo!=='extra'||r.origem==='mestre').map(r=>{
           const novo=r.origem==='ficha'&&r.status!=='recusada'&&agora-new Date(r.criado_em).getTime()<55000;
           const st=r.status==='recusada'?'<span class="at-st recusada">recusada pelo mestre</span>':r.status==='vista'?'<span class="at-st vista">vista pelo mestre</span>':r.origem==='mestre'?'<span class="at-st">marcada pelo mestre</span>':'';
-          return `<li class="${r.status==='recusada'?'recusada':''}"><span><b>${esc(r.nome)}</b> · ${esc(ROTULO[r.tipo]||r.tipo)}</span>${st}${novo?`<button type="button" class="at-btn" data-at-desfazer="${esc(r.id)}">Desfazer</button>`:''}</li>`;
+          return `<li class="${r.status==='recusada'?'recusada':''}"><span><b>${esc(r.nome)}</b>, ${esc(ROTULO[r.tipo]||r.tipo)}</span>${st}${novo?`<button type="button" class="at-btn" data-at-desfazer="${esc(r.id)}">Desfazer</button>`:''}</li>`;
         }).join('');
         host.innerHTML=`<div class="at-b-topo"><div><div class="at-b-titulo">${meu?'É seu turno!':`Turno de ${esc(F.turnoNome||'outro participante')}`}</div>
-          <div class="at-b-sub">${esc(b.nome||'Combate')} · Rodada ${b.rodada}${meu?'':' · fora do seu turno, só reações'}</div></div>
+          <div class="at-b-sub">${esc(b.nome||'Combate')}, Rodada ${b.rodada}${meu?'':', fora do seu turno, só reações'}</div></div>
           <button type="button" class="at-btn" data-at-outra>+ Outra ação</button></div>
           ${bolinhasHtml(est)}
           ${log?`<ul class="at-log">${log}</ul>`:''}`;
@@ -239,7 +239,7 @@ button.at-dot{cursor:pointer}button.at-dot:hover{transform:scale(1.25)}
     await atualizar();
     if(!emCombate())return false;
     const est=estado(F.linhas),plano=planejar(tipo,est);
-    const html=`<h3>${esc(nome)}</h3><div class="at-m-tipo">${esc(ROTULO[tipo]||tipo)}${fonte?` · ${esc(fonte)}`:''} · para o Mestre</div>
+    const html=`<h3>${esc(nome)}</h3><div class="at-m-tipo">${esc(ROTULO[tipo]||tipo)}${fonte?`, ${esc(fonte)}`:''}, para o Mestre</div>
       ${descricao?`<div class="at-m-desc">${esc(descricao)}</div>`:''}
       ${plano.nota?`<div class="at-m-nota">${esc(plano.nota)}</div>`:''}
       ${plano.aviso?`<div class="at-m-aviso">${esc(plano.aviso)} Tem certeza que pode usar essa habilidade?</div>`:''}`;
@@ -252,7 +252,7 @@ button.at-dot{cursor:pointer}button.at-dot:hover{transform:scale(1.25)}
     const{data,error}=await F.sb.from('batalha_acoes').insert(linha).select().single();
     if(error){console.error(error);toast('<b>Não foi possível enviar.</b>'+esc(error.message||''));return false}
     F.linhas.push(data);desenhar();
-    toast(`<b>Enviado ao Mestre</b>${esc(linha.nome)} · ${esc(ROTULO[tipo])}`,{ms:20000,botoes:[{texto:'Desfazer',acao:()=>desfazer(data.id)},{texto:'Ok',pri:true}]});
+    toast(`<b>Enviado ao Mestre</b>${esc(linha.nome)}, ${esc(ROTULO[tipo])}`,{ms:20000,botoes:[{texto:'Desfazer',acao:()=>desfazer(data.id)},{texto:'Ok',pri:true}]});
     return true;
   }
 

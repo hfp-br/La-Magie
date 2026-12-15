@@ -39,6 +39,7 @@ button,input{font:inherit;color:inherit}
 .brand-icon.bump{animation:wobble .55s var(--spring)}
 .brand h1{margin:0;font-size:38px;letter-spacing:.02em;line-height:1.05;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .brand small{color:var(--muted);display:block;margin-top:3px}
+.ornament .losango{width:8px;height:8px;border-radius:2px;background:currentColor;transform:rotate(45deg);flex:none}
 .ornament{display:flex;align-items:center;gap:10px;color:var(--gold);margin:12px 4px 16px;font-size:12px}
 .ornament::before,.ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 
@@ -236,11 +237,11 @@ li.indisponivel .price{color:var(--muted);font-weight:600}
   <div class="top">
     <div class="brand">
       <div class="brand-icon" id="brandIcon" aria-hidden="true"><svg class="bolsa" aria-hidden="true"><use href="#iconeBolsa"/></svg></div>
-      <div><h1>Lista de Compras</h1><small>Itens do Compêndio e anotações livres · salva neste navegador</small></div>
+      <div><h1>Lista de Compras</h1><small>Itens do Compêndio e anotações livres. A lista fica salva neste navegador.</small></div>
     </div>
     <div class="top-dir"><span id="lojaChip"></span><a class="btn" href="compendio.html">Compêndio</a></div>
   </div>
-  <div class="ornament">✦</div>
+  <div class="ornament"><span class="losango" aria-hidden="true"></span></div>
   <main class="sheet">
     <form class="add" id="addForm">
       <input id="addInput" type="text" placeholder="Adicionar item avulso (ex.: corda, rações…)" autocomplete="off">
@@ -432,10 +433,10 @@ function atualizarLinha(li, item, pulsar = false) {
   li.querySelector("input").checked = Boolean(item.done);
   li.querySelector("input").setAttribute("aria-label", `Marcar ${item.nome || "item"}`);
   li.querySelector(".name").textContent = item.nome || "Item";
-  const meta = [item.categoria, item.subtipo].filter(Boolean).join(" • ") || (item.avulso ? "Item avulso" : "");
+  const meta = [item.categoria, item.subtipo].filter(Boolean).join(", ") || (item.avulso ? "Item avulso" : "");
   const precoTxt = precoLinha(item);
   const precoAntes = li.querySelector(".meta .price")?.textContent;
-  li.querySelector(".meta").innerHTML = esc(meta) + (precoTxt ? `${meta ? " · " : ""}<span class="price" title="${precoTxt !== item.preco && item.preco ? `Livro: ${esc(item.preco)}` : ""}">${esc(precoTxt)}</span>` : "");
+  li.querySelector(".meta").innerHTML = esc(meta) + (precoTxt ? `${meta ? ", " : ""}<span class="price" title="${precoTxt !== item.preco && item.preco ? `Livro: ${esc(item.preco)}` : ""}">${esc(precoTxt)}</span>` : "");
   li.classList.toggle("indisponivel", efetivo(item).indisponivel);
   if (precoAntes !== undefined && precoAntes !== precoTxt && !reduzMovimento) li.querySelector(".meta .price")?.classList.add("trocou");
   const n = li.querySelector(".qty .n");
@@ -448,7 +449,7 @@ function atualizarLinha(li, item, pulsar = false) {
   ].filter(Boolean).map(s => `<span>${s}</span>`).join("");
   li.querySelector(".tip").innerHTML = `
     <strong>${esc(item.nome || "Item")}</strong>
-    ${[item.categoria, item.subtipo].filter(Boolean).length ? `<div class="sub">${esc([item.categoria, item.subtipo].filter(Boolean).join(" • "))}</div>` : ""}
+    ${[item.categoria, item.subtipo].filter(Boolean).length ? `<div class="sub">${esc([item.categoria, item.subtipo].filter(Boolean).join(", "))}</div>` : ""}
     ${stats ? `<div class="stats">${stats}</div>` : ""}
     <div class="desc">${esc(item.descricao || (item.avulso ? "Item avulso, sem ficha no Compêndio." : "Sem descrição."))}</div>`;
 }
@@ -488,7 +489,7 @@ let totalExibido = {};
 function atualizarResumo() {
   const marcados = lista.filter(i => i.done).length;
   $("count").textContent = lista.length
-    ? `${lista.length} ${lista.length === 1 ? "item" : "itens"} · ${marcados} marcado${marcados === 1 ? "" : "s"}`
+    ? `${lista.length} ${lista.length === 1 ? "item" : "itens"}, ${marcados} marcado${marcados === 1 ? "" : "s"}`
     : "";
   $("toggleAll").textContent = lista.length && marcados === lista.length ? "Desmarcar todos" : "Marcar todos";
   $("toggleAll").disabled = !lista.length;
@@ -522,7 +523,7 @@ function atualizarResumo() {
   if (!moedas.length && !podeComprar) { $("totals").innerHTML = ""; totalExibido = {}; return; }
   if (!$("totals").firstChild) $("totals").innerHTML = `<span>Falta comprar (itens com preço)</span><span id="totalValores"></span><button class="btn primary comprar" id="comprarLista" type="button" title="Comprar com o dinheiro da ficha os itens do Compêndio ainda não marcados">🪙 Comprar o que falta</button>`;
   $("comprarLista").hidden = !podeComprar;
-  $("totalValores").innerHTML = moedas.length ? moedas.map(m => `<strong data-m="${esc(m)}"></strong> ${esc(m)}`).join(" · ") : "—";
+  $("totalValores").innerHTML = moedas.length ? moedas.map(m => `<strong data-m="${esc(m)}"></strong> ${esc(m)}`).join(", ") : "—";
   moedas.forEach(m => contar($("totalValores").querySelector(`[data-m="${CSS.escape(m)}"]`), totalExibido[m] || 0, totais[m]));
   totalExibido = totais;
 }

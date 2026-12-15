@@ -34,7 +34,7 @@
     if (!el) return;
     el.textContent = texto;
     el.className = `b sync-mestre ${tipo}`.trim();
-    el.title = sessao ? `Cópia para o mestre · conta ${sessao.user.email}` : "Entre com sua conta para o mestre ver sua timeline";
+    el.title = sessao ? `Cópia para o mestre, conta ${sessao.user.email}` : "Entre com sua conta para o mestre ver sua timeline";
   }
 
   // sempre do IndexedDB (nunca do que está na tela, que pode ser a timeline pública)
@@ -51,10 +51,10 @@
     try {
       const d = await chamar("POST", "", await snapshot(), keepalive);
       guardarBase(d.atualizadoEm);
-      mostrar("Mestre vê · em dia", "ok");
+      mostrar("Enviada ao mestre", "ok");
     } catch (e) {
       console.error("timeline-sync:", e);
-      mostrar(e.status === 401 ? "Entre de novo para enviar" : "Não enviou · tenta de novo", "err");
+      mostrar(e.status === 401 ? "Entre de novo para enviar" : "Não enviou, tentando de novo", "err");
       if (e.status !== 401) { clearTimeout(timer); timer = setTimeout(enviar, 30000); }
     } finally {
       enviando = false;
@@ -81,7 +81,7 @@
     catch (e) {
       if (e.status !== 404) throw e;
       // ainda não há cópia online: só cria quando houver algo para mostrar ao mestre
-      if ((await loadLocalEvents()).length) await enviar(); else mostrar("Mestre vê · em dia", "ok");
+      if ((await loadLocalEvents()).length) await enviar(); else mostrar("Enviada ao mestre", "ok");
       return;
     }
     const b = base();
@@ -98,7 +98,7 @@
       if (online.configuracao) { await saveLocalConfig(online.configuracao); LOCAL_TIMELINE.configuracao = online.configuracao; }
       guardarBase(online.atualizadoEm);
       if (currentTimeline?.slug === "local") await switchTimeline("local");
-      mostrar("Mestre vê · em dia", "ok");
+      mostrar("Enviada ao mestre", "ok");
     } else {
       await enviar();
     }
@@ -137,9 +137,9 @@
       const remota = { id: `jogador:${id}`, slug: `jogador:${id}`, nome: `Timeline de ${nome}`, remota: true, configuracao: t.configuracao, eventos: t.eventos, atualizadoEm: t.atualizadoEm };
       timelines.splice(0, timelines.length, ...timelines.filter(x => x.slug === "publica"), remota);
       await switchTimeline(remota.slug);
-      setSync(`Somente leitura · atualizada em ${new Date(t.atualizadoEm).toLocaleString("pt-BR")}`, "ok");
+      setSync(`Somente leitura, atualizada em ${new Date(t.atualizadoEm).toLocaleString("pt-BR")}`, "ok");
       const el = $("#syncMestre"); if (el) el.hidden = true;
-      document.title = `${remota.nome} · La Magie`;
+      document.title = `${remota.nome} — La Magie`;
       return true;
     } catch (e) {
       console.error("timeline-sync:", e);

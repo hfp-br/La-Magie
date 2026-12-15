@@ -138,7 +138,7 @@
     if (E.registros === null) hist = `<p class="mt-mudo">${ehNpc ? "Entre como Mestre (acima) para ver o histórico deste NPC." : "Entre na sua conta para ver o histórico."}</p>`;
     else if (!E.registros.length) hist = `<p class="mt-mudo">Nenhuma maestria registrada ainda. Todo personagem começa com 0.</p>`;
     else hist = `<ol class="mt-hist">${E.registros.map((r, i) => `<li class="mt-${r.tipo}${E.idsVistos && !E.idsVistos.has(r.id) ? " mt-recem" : ""}" data-mt-id="${esc(r.id)}" style="--i:${Math.min(i, 12)}">
-        <div class="mt-h-top"><b>${esc(R.descreverRegistro(r))}</b><span>${esc(R.dataReal(r.criado_em))}${r.jogo_data ? ` · ${esc(R.dataJogo(r.jogo_data))}` : ""}${r.origem === "jogador" ? ` · <i>pelo jogador</i>` : ""}${edita ? ` <button type="button" class="mt-x" data-mt-apagar="${esc(r.id)}" title="Excluir este registro (a maestria sai junto)">✕ Excluir</button>` : ""}</span></div>
+        <div class="mt-h-top"><b>${esc(R.descreverRegistro(r))}</b><span>${esc(R.dataReal(r.criado_em))}${r.jogo_data ? `, ${esc(R.dataJogo(r.jogo_data))}` : ""}${r.origem === "jogador" ? `, <i>pelo jogador</i>` : ""}${edita ? ` <button type="button" class="mt-x" data-mt-apagar="${esc(r.id)}" title="Excluir este registro (a maestria sai junto)">✕ Excluir</button>` : ""}</span></div>
         <div class="mt-h-motivo">${esc(r.motivo)}</div></li>`).join("")}</ol>`;
 
     s.innerHTML = `
@@ -160,7 +160,7 @@
             <div class="mt-rot">Iluminação</div>
             <div class="mt-num">${g.grau ? g.romano : "—"}</div>${g.grau ? `<span class="mt-faiscas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>` : ""}
             <div class="mt-efeito">${esc(g.nome)}</div>
-            <div class="mt-conta">${g.grau ? `${esc(g.grauNome)} · vale ${g.valor}` : "multiplica a Maestria do PM por 0"}</div>
+            <div class="mt-conta">${g.grau ? `${esc(g.grauNome)}, vale ${g.valor}` : "multiplica a Maestria do PM por 0"}</div>
           </div>
         </div>
         ${linkMestre ? `<div class="mt-acoes">${linkMestre}</div>` : ""}
@@ -190,7 +190,7 @@
 
           <h3>Iluminação</h3>
           <p class="mt-mudo">Não soma: é um grau. Cada grau multiplica a Maestria do PM pelo valor dele.</p>
-          ${R.ILUMINACAO.filter(x => x.grau).map(x => `<details class="mt-cat${x.grau === g.grau ? " mt-atual" : ""}"><summary><b>${x.romano}. ${esc(x.nome)}</b><span class="mt-pts">${esc(x.grauNome)} · ×${x.valor}</span></summary>
+          ${R.ILUMINACAO.filter(x => x.grau).map(x => `<details class="mt-cat${x.grau === g.grau ? " mt-atual" : ""}"><summary><b>${x.romano}. ${esc(x.nome)}</b><span class="mt-pts">${esc(x.grauNome)}, ×${x.valor}</span></summary>
             <p>${esc(x.texto)}</p><p class="mt-ex"><i>${esc(x.frase)}</i></p></details>`).join("")}
         </div>
       </div>`;
@@ -249,15 +249,15 @@
   }
   function previa() {
     const f = lerForm(), t = E.totais;
-    if (f.tipo === "iluminacao") return `Iluminação: ${R.grauDe(t.iluminacao).romano} → <b>${f.grau ? R.grauDe(f.grau).romano + " " + esc(R.grauDe(f.grau).nome) : "—"}</b> · PM ${fmtS(R.bonusPM(t.pm, t.iluminacao))} → <b>${fmtS(R.bonusPM(t.pm, f.grau))}</b>`;
-    if (f.tipo === "pm") return `Maestria do PM: ${t.pm} → <b>${t.pm + f.pontos}</b> · PM ${fmtS(R.bonusPM(t.pm, t.iluminacao))} → <b>${fmtS(R.bonusPM(t.pm + f.pontos, t.iluminacao))}</b>${t.iluminacao ? "" : " (sem Iluminação: vale 0 até o grau I)"}`;
+    if (f.tipo === "iluminacao") return `Iluminação: ${R.grauDe(t.iluminacao).romano} → <b>${f.grau ? R.grauDe(f.grau).romano + " " + esc(R.grauDe(f.grau).nome) : "—"}</b>, PM ${fmtS(R.bonusPM(t.pm, t.iluminacao))} → <b>${fmtS(R.bonusPM(t.pm, f.grau))}</b>`;
+    if (f.tipo === "pm") return `Maestria do PM: ${t.pm} → <b>${t.pm + f.pontos}</b>, PM ${fmtS(R.bonusPM(t.pm, t.iluminacao))} → <b>${fmtS(R.bonusPM(t.pm + f.pontos, t.iluminacao))}</b>${t.iluminacao ? "" : " (sem Iluminação: vale 0 até o grau I)"}`;
     const p = pv();
-    return `Maestria do PV: ${t.pv} → <b>${t.pv + f.pontos}</b> · PV ${fmtS(p.bonus)} → <b>${fmtS(R.bonusPV(t.pv + f.pontos, p.mod))}</b>`;
+    return `Maestria do PV: ${t.pv} → <b>${t.pv + f.pontos}</b>, PV ${fmtS(p.bonus)} → <b>${fmtS(R.bonusPV(t.pv + f.pontos, p.mod))}</b>`;
   }
   function formulario() {
     const F = E.form, f = lerForm();
     const opcoes = F.tipo === "iluminacao"
-      ? R.ILUMINACAO.map(g => `<option value="${g.grau}"${g.grau === f.grau ? " selected" : ""}>${g.grau ? `${g.romano}. ${esc(g.nome)} (×${g.valor})` : "Sem Iluminação (voltar a 0)"}${g.grau === num(E.totais.iluminacao) ? " · atual" : ""}</option>`).join("")
+      ? R.ILUMINACAO.map(g => `<option value="${g.grau}"${g.grau === f.grau ? " selected" : ""}>${g.grau ? `${g.romano}. ${esc(g.nome)} (×${g.valor})` : "Sem Iluminação (voltar a 0)"}${g.grau === num(E.totais.iluminacao) ? ", atual" : ""}</option>`).join("")
       : (F.tipo === "pm" ? R.PM : R.PV).map(c => `<option value="${c.id}"${c.id === f.categoria ? " selected" : ""}>${esc(c.nome)} (+${c.pontos})</option>`).join("");
     const j = F.jogo || { d: "", m: 0, y: "" };
     return `<div class="mt-bloco mt-form">
@@ -369,14 +369,14 @@
 #maestria .mt-bloco p{margin:6px 0}
 #maestria .mt-mudo{color:var(--muted,#7d684d);font-size:.92rem}
 #maestria .mt-formulas{display:grid;gap:4px;background:var(--sand-0,#f6edd7);border:1px dashed var(--line,#c9a96b);border-radius:10px;padding:8px 12px;margin:8px 0}
-#maestria details.mt-cat{border:1px solid var(--line,#c9a96b);border-left:4px solid var(--gold,#b48a3c);border-radius:10px;margin:6px 0;background:var(--panel-strong,#fbf3e2)}
+#maestria details.mt-cat{border:1px solid var(--line,#c9a96b);border-radius:10px;margin:6px 0;background:var(--panel-strong,#fbf3e2)}
 #maestria details.mt-cat.mt-atual{border-left-color:#c49a2c;box-shadow:0 0 0 2px rgba(196,154,44,.35)}
 #maestria details.mt-cat summary{cursor:pointer;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
 #maestria details.mt-cat p{padding:0 12px}
 #maestria details.mt-cat .mt-ex{color:var(--muted,#7d684d);font-size:.9rem;padding-bottom:8px}
 #maestria .mt-pts{font-size:.85rem;color:var(--muted,#7d684d);white-space:nowrap}
 #maestria .mt-hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-#maestria .mt-hist li{border:1px solid var(--line,#c9a96b);border-left:4px solid var(--gold,#b48a3c);border-radius:10px;padding:8px 12px;background:var(--panel-strong,#fbf3e2)}
+#maestria .mt-hist li{border:1px solid var(--line,#c9a96b);border-radius:10px;padding:8px 12px;background:var(--panel-strong,#fbf3e2)}
 #maestria .mt-hist li.mt-pv{border-left-color:#9b3b2e}#maestria .mt-hist li.mt-pm{border-left-color:#2f5a8a}#maestria .mt-hist li.mt-iluminacao{border-left-color:#c49a2c}
 #maestria .mt-h-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #maestria .mt-h-top span{font-size:.82rem;color:var(--muted,#7d684d)}

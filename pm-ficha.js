@@ -132,7 +132,7 @@
         <label class="pm-temp-campo" title="PM temporários: gastos antes do PM normal">Temp.<input type="number" min="0" class="pm-temp-input" value="${temp}" aria-label="PM temporários"></label>
       </div>`:''}</div>
       <div class="pm-barra" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${atual}" aria-label="Pontos de mana${temp?`, mais ${temp} temporários`:''}"><span style="width:${pct}%"></span><i class="pm-barra-temp" style="left:${pct}%;width:${pctTemp}%"></i></div>
-      <div class="pm-formula">${esc(formula)}${r?'':' · ainda sem recurso de PM: será criado ao usar'}</div>`;
+      <div class="pm-formula">${esc(formula)}${r?'':', ainda sem recurso de PM: será criado ao usar'}</div>`;
 
     if(ed){
       const cls=CLASSES.map(([k,n,p])=>`<option value="${k}"${cfg.classe===k?' selected':''}>${n} (${p}/nível)</option>`).join('');

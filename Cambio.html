@@ -27,10 +27,7 @@ body{
   min-height:100vh;
   color:var(--ink);
   font-family:Georgia,"Times New Roman",serif;
-  background:
-    radial-gradient(circle at 15% 18%, rgba(255,255,255,.20), transparent 28%),
-    radial-gradient(circle at 82% 70%, rgba(90,60,30,.09), transparent 32%),
-    linear-gradient(155deg,#dcc28d,#b8955f);
+  background:#b8955f;
   padding:18px;
 }
 
@@ -109,53 +106,13 @@ input:focus,select:focus{
 
 .currency-hero{
   padding:20px 20px 18px;
-  background:linear-gradient(145deg,rgba(234,216,173,.34),rgba(255,255,255,.28));
   border-bottom:1px solid var(--line);
-}
-
-.currency-hero-top{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:18px;
-  margin-bottom:17px;
-}
-
-.currency-title-wrap h2{
-  margin:0 0 5px;
-  font-size:24px;
-}
-
-.currency-title-wrap p{
-  margin:0;
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.45;
-}
-
-.currency-emblem{
-  width:52px;
-  height:52px;
-  flex:0 0 52px;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  border:1px solid rgba(112,82,51,.36);
-  background:radial-gradient(circle at 35% 30%,#fff8df,var(--sand-1));
-  box-shadow:inset 0 0 0 4px rgba(255,255,255,.24),0 5px 14px rgba(60,40,20,.12);
-  font-weight:bold;
-  font-size:18px;
-  color:var(--sand-5);
 }
 
 .currency-input-panel{
   display:grid;
   grid-template-columns:minmax(0,1fr) 230px;
   gap:12px;
-  padding:14px;
-  border:1px solid rgba(112,82,51,.24);
-  border-radius:13px;
-  background:rgba(255,255,255,.34);
 }
 
 .currency-field{
@@ -213,107 +170,52 @@ input:focus,select:focus{
 .currency-results-head strong{font-size:14px}
 .currency-results-head span{font-size:11px;color:var(--muted)}
 
-.currency-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
+.currency-table{
+  width:100%;
+  border-collapse:collapse;
+  font-variant-numeric:tabular-nums;
 }
 
-.currency-result{
-  position:relative;
-  min-height:108px;
-  padding:13px 13px 12px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:rgba(255,255,255,.30);
-  overflow:hidden;
-  transition:.15s ease;
+.currency-table th,
+.currency-table td{
+  padding:10px 8px;
+  border-top:1px solid var(--line);
+  text-align:left;
+  vertical-align:baseline;
 }
 
-.currency-result:hover{
-  transform:translateY(-1px);
-  border-color:rgba(112,82,51,.50);
-  box-shadow:0 5px 13px rgba(60,40,20,.07);
+.currency-table tr:last-child td{border-bottom:1px solid var(--line)}
+
+.currency-table thead th{
+  border-top:0;
+  padding-top:0;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:normal;
 }
 
-.currency-result.source{
-  background:rgba(112,82,51,.10);
-  border-color:rgba(112,82,51,.48);
-  box-shadow:inset 0 0 0 1px rgba(112,82,51,.08);
-}
-
-.currency-result.source::after{
-  content:'origem';
-  position:absolute;
-  right:9px;
-  top:9px;
-  padding:2px 6px;
-  border-radius:99px;
-  background:var(--sand-4);
-  color:var(--sand-0);
-  font-size:9px;
-  text-transform:uppercase;
-  letter-spacing:.07em;
-}
-
-.currency-code{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding-right:48px;
-}
-
-.currency-coin{
-  width:30px;
-  height:30px;
-  display:grid;
-  place-items:center;
-  flex:0 0 30px;
-  border-radius:50%;
-  border:1px solid rgba(112,82,51,.30);
-  background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(234,216,173,.48));
+.currency-table .valor{
+  font-size:20px;
   font-weight:bold;
-  font-size:10px;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);
+  white-space:nowrap;
 }
 
-.currency-code-text b{
-  display:block;
+.currency-table .rel{
+  color:var(--muted);
+  font-size:13px;
+  text-align:right;
+  white-space:nowrap;
+}
+
+.currency-table .nome small{
+  color:var(--muted);
   font-size:13px;
 }
 
-.currency-code-text small{
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  margin-top:1px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-.currency-result strong{
-  display:block;
-  margin-top:14px;
-  font-size:20px;
-  line-height:1.05;
-  font-variant-numeric:tabular-nums;
-  overflow-wrap:anywhere;
-}
-
-.currency-result .currency-eq{
-  display:block;
-  margin-top:5px;
-  color:var(--muted);
-  font-size:10px;
-}
+.currency-table tr.source td{background:rgba(112,82,51,.10)}
 
 .currency-note{
   margin-top:13px;
-  padding:11px 12px;
-  border:1px dashed rgba(112,82,51,.28);
-  border-radius:10px;
-  background:rgba(234,216,173,.12);
   color:var(--muted);
   font-size:11px;
   line-height:1.5;
@@ -328,15 +230,11 @@ input:focus,select:focus{
   text-align:center;
 }
 
-@media(max-width:850px){
-  .currency-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
 @media(max-width:700px){
   body{padding:10px}
   .currency-input-panel{grid-template-columns:1fr}
   .currency-hero-top{align-items:center}
-  .currency-grid{grid-template-columns:1fr}
+  .currency-table .rel{display:none}
   .currency-body,.currency-hero{padding-left:14px;padding-right:14px}
   .topbar{padding:16px 14px}
   .topbar h1{font-size:23px}
@@ -355,10 +253,6 @@ input:focus,select:focus{
 <link rel="stylesheet" href="encanto.css">
 <style id="encanto-pagina">
 /* Encanto: entradas e detalhes visuais desta página (só aparência) */
-.topbar{animation:encFadeDown 0.45s var(--enc-ease) 0s backwards}
-.currency-card{animation:encFadeUp 0.45s var(--enc-ease) 0.08s backwards}
-:where(.currency-result){transition:transform .2s var(--enc-ease),box-shadow .2s ease,border-color .2s ease}
-:where(.currency-result):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,35,10,.16)}
 </style>
 <meta name="theme-color" content="#14120f">
 <link rel="stylesheet" href="tema-mundo.css">
@@ -367,19 +261,11 @@ input:focus,select:focus{
   <main class="app">
     <header class="topbar">
       <h1>La Magie — Conversor de Moedas</h1>
-      <p>Conversor rápido para jogadores e mestre.</p>
+      <p>Digite um valor e veja quanto ele vale em cada moeda.</p>
     </header>
 
     <section class="currency-card">
       <div class="currency-hero">
-        <div class="currency-hero-top">
-          <div class="currency-title-wrap">
-            <h2>Conversor rápido de moedas</h2>
-            <p>Converta qualquer valor para todas as moedas de uma vez.</p>
-          </div>
-          <div class="currency-emblem" aria-hidden="true">T$</div>
-        </div>
-
         <div class="currency-input-panel">
           <div class="currency-field">
             <label for="currencyAmount">Quantidade</label>
@@ -413,7 +299,10 @@ input:focus,select:focus{
           <span id="currencySummary">1 T$ em todas as moedas</span>
         </div>
 
-        <div id="currencyResults" class="currency-grid"></div>
+        <table class="currency-table">
+          <thead><tr><th scope="col">Moeda</th><th scope="col">Valor</th><th scope="col" class="rel">Cotação</th></tr></thead>
+          <tbody id="currencyResults"></tbody>
+        </table>
 
         <div class="currency-note">
           <strong>Referência:</strong>
@@ -488,18 +377,11 @@ function renderCurrency(){
           : `1 ${code} = ${formatCurrencyNumber(unitInTibares)} T$`;
 
       return `
-        <div class="currency-result${code === from ? " source" : ""}">
-          <div class="currency-code">
-            <span class="currency-coin">${code}</span>
-            <span class="currency-code-text">
-              <b>${code}</b>
-              <small>${CURRENCY_LABELS[code]}</small>
-            </span>
-          </div>
-
-          <strong>${formatCurrencyNumber(value)} ${code}</strong>
-          <span class="currency-eq">${relation}</span>
-        </div>
+        <tr${code === from ? ' class="source"' : ""}>
+          <td class="nome">${CURRENCY_LABELS[code]} <small>(${code})</small></td>
+          <td class="valor">${formatCurrencyNumber(value)} ${code}</td>
+          <td class="rel">${relation}</td>
+        </tr>
       `;
     }).join("");
 }

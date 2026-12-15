@@ -89,7 +89,7 @@ textarea{resize:vertical;min-height:80px}
 .linha-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .previa{background:#fbf0dc;border:1px dashed #ddb57a;border-radius:9px;padding:8px 12px;margin:10px 0;font-size:15px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hist li{background:#fffaf0;border:1px solid var(--linha);border-left:4px solid var(--ouro);border-radius:9px;padding:8px 12px}
+.hist li{background:#fffaf0;border:1px solid var(--linha);border-radius:9px;padding:8px 12px}
 .hist li.pv{border-left-color:var(--pv)}.hist li.pm{border-left-color:var(--pm)}.hist li.iluminacao{border-left-color:var(--luz)}
 .hist .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .hist .quando{font-size:13.5px;color:var(--mudo)}
@@ -323,7 +323,7 @@ function retrato(p) {
 }
 function selos(t) {
   const g = R.grauDe(t.grau);
-  return `<span class="selo pv" title="Maestria do PV">PV ${t.pv}</span><span class="selo pm" title="Maestria do PM">PM ${t.pm}</span><span class="selo luz" title="Iluminação">✦ ${g.grau ? g.romano : "—"}</span>`;
+  return `<span class="selo pv" title="Maestria do PV">PV ${t.pv}</span><span class="selo pm" title="Maestria do PM">PM ${t.pm}</span><span class="selo luz" title="Iluminação">Luz ${g.grau ? g.romano : "—"}</span>`;
 }
 function desenharLista() {
   const ehNpc = E.aba === "npc";
@@ -367,7 +367,7 @@ function desenharAlvo() {
   $("totais").innerHTML = `
     <div class="total pv"><div class="r">Maestria do PV</div><div class="v">${t.pv}</div><div class="x">× bônus de ${esc(R.ATRIBUTOS[t.atributo])}</div></div>
     <div class="total pm"><div class="r">Maestria do PM</div><div class="v">${t.pm}</div><div class="x">× Iluminação (${g.valor}) = +${R.bonusPM(t.pm, g.grau)} PM</div></div>
-    <div class="total luz"><div class="r">Iluminação</div><div class="v">${g.grau ? g.romano : "—"}</div><div class="x">${esc(g.nome)}${g.grau ? ` · vale ${g.valor}` : ""}</div></div>`;
+    <div class="total luz"><div class="r">Iluminação</div><div class="v">${g.grau ? g.romano : "—"}</div><div class="x">${esc(g.nome)}${g.grau ? `, vale ${g.valor}` : ""}</div></div>`;
   $("atributoPv").value = t.atributo;
   $("hist").innerHTML = t.regs.length ? t.regs.map(r => itemHist(r, false)).join("") : `<li class="vazio">Nada registrado. Começa com 0.</li>`;
   desenharCats();
@@ -377,8 +377,8 @@ function nomeAlvo(r) {
   return p ? p.nome : r.alvo_nome || r.alvo_id;
 }
 function itemHist(r, comNome) {
-  return `<li class="${esc(r.tipo)}"><div class="top"><b>${comNome ? esc(nomeAlvo(r)) + " · " : ""}${esc(R.descreverRegistro(r))}</b>
-    <span class="quando">${esc(R.dataReal(r.criado_em))}${r.jogo_data ? ` · ${esc(R.dataJogo(r.jogo_data))}` : ""}${r.origem === "jogador" ? ` · <i>pelo jogador</i>` : ""}
+  return `<li class="${esc(r.tipo)}"><div class="top"><b>${comNome ? esc(nomeAlvo(r)) + ", " : ""}${esc(R.descreverRegistro(r))}</b>
+    <span class="quando">${esc(R.dataReal(r.criado_em))}${r.jogo_data ? `, ${esc(R.dataJogo(r.jogo_data))}` : ""}${r.origem === "jogador" ? `, <i>pelo jogador</i>` : ""}
     <button class="btn fino claro" type="button" data-apagar="${esc(r.id)}" title="Excluir este registro (a maestria sai junto)" aria-label="Excluir registro">✕ Excluir</button></span></div>
     <div class="motivo">${esc(r.motivo)}</div></li>`;
 }
