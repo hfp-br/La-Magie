@@ -7,6 +7,8 @@
   const CAMPOS = ["titulo", "linha", "texto", "assina", "legenda", "recompensa"];
   const ICONES = new URL("img/icones/", document.currentScript?.src || location.href).href;
   const imagemOk = s => typeof s === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s);
+  // imagem guardada no próprio site (as do manual)
+  const arquivoOk = s => typeof s === "string" && /^img\/jornal\/[a-z0-9-]+\.webp$/.test(s);
   const simboloOk = s => (F.SIMBOLOS.includes(s) ? s : "");
   const txt = v => (typeof v === "string" ? v : "");
 
@@ -17,7 +19,7 @@
       pecas: (Array.isArray(c.pecas) ? c.pecas : []).filter(p => p && TIPOS[p.tipo]).map(p => {
         const o = { id: txt(p.id).replace(/[^\w-]/g, "") || crypto.randomUUID(), tipo: p.tipo };
         CAMPOS.forEach(k => (o[k] = txt(p[k])));
-        o.img = imagemOk(p.img) ? p.img : ""; o.retrato = !!p.retrato; o.simb = simboloOk(p.simb);
+        o.img = imagemOk(p.img) || arquivoOk(p.img) ? p.img : ""; o.retrato = !!p.retrato; o.simb = simboloOk(p.simb);
         return o;
       }) };
   }

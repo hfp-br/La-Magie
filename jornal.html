@@ -37,8 +37,8 @@
 
 /* oficina: escreve à esquerda, vê a folha à direita */
 .oficina{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:28px;align-items:start}
-.escrever{display:grid;gap:22px}
-.grade{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.escrever{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.grade{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .grade>*{grid-column:span 6;min-width:0}.grade>.m{grid-column:span 3}.grade>.t{grid-column:span 2}
 .escrever h2{font:600 17px var(--lm-display);letter-spacing:.1em;color:var(--lm-ouro);margin:0 0 12px}
 .pecas{list-style:none;margin:0;padding:0;border-top:1px solid var(--lm-linha)}
@@ -243,7 +243,7 @@ const CHAVE = id => `laMagie.jornal.rascunho.${id || "nova"}`;
 const peca = tipo => ({ id: crypto.randomUUID(), tipo, titulo: "", linha: "", texto: "", assina: "", legenda: "", recompensa: "", img: "", retrato: false, simb: "" });
 async function abrirOficina(ed) {
   if (!ed && !E.hoje) E.hoje = await F.hojeMalkharya();
-  const ult = ed ? null : E.lista[0];
+  const ult = ed ? null : E.lista.find(x => x.publicado);
   E.ed = ed ? { ...ed, conteudo: J.normalizar(ed.conteudo) } : { id: null, jornal: "", numero: 1, jogo_data: E.hoje, publicado: false, conteudo: J.normalizar({ pecas: [peca("manchete")] }) };
   if (ult) herdar(ult.jornal);
   E.sujo = false; E.originais.clear(); E.galeria = null;
