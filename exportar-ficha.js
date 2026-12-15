@@ -1,4 +1,4 @@
-/* Exportar a ficha do jogador (index_beta.html): JSON (backup) ou PDF.
+/* Exportar a ficha do jogador (index.html): JSON (backup) ou PDF.
 
    Só lê: nada é gravado na ficha nem no banco.
    - JSON: a linha da ficha no banco + o que está na tela agora, no mesmo

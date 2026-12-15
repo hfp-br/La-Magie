@@ -1,7 +1,7 @@
-/* Mestre na ficha de jogador (index_beta.html): seletor com todas as fichas.
+/* Mestre na ficha de jogador (index.html): seletor com todas as fichas.
 
    A conta de Mestre não tem ficha própria. Ao entrar, vê a lista das fichas dos
-   jogadores e abre qualquer uma em index_beta.html?ficha=<id>, só para leitura: quem
+   jogadores e abre qualquer uma em index.html?ficha=<id>, só para leitura: quem
    decide o que cada conta lê é o banco (policy fichas_mestre_ler), e a edição
    continua só do dono (isOwner). Trocar de ficha recarrega a página, para nada
    de uma ficha (condições, maestria, PM) sobrar na outra.
