@@ -36,8 +36,8 @@
     const c = normalizar(ed.conteudo), de = t => c.pecas.filter(p => p.tipo === t);
     const tesoura = p => (recortar ? `<button class="recortar" type="button" data-recortar="${p.id}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="2.4"/><circle cx="5" cy="15" r="2.4"/><path d="M7 6.5 18 15M7 13.5 18 5"/></svg>Recortar</button>` : "");
     const materia = p => {
-      const dentro = p.tipo === "noticia" || (p.tipo === "manchete" && p.retrato), curta = p.tipo === "noticia" && !p.img && p.texto.length < 420;
-      return `<article class="peca ${p.tipo}${curta ? " curta" : ""}" data-peca="${p.id}">${p.titulo ? `<h2>${linha(p.titulo)}</h2>` : ""}${p.linha ? `<p class="linha-fina">${linha(p.linha)}</p>` : ""}
+      const dentro = p.tipo === "noticia", deLado = p.tipo === "manchete" && p.img && p.retrato && p.texto.length < 1300, curta = p.tipo === "noticia" && !p.img && p.texto.length < 420;
+      return `<article class="peca ${p.tipo}${curta ? " curta" : ""}${deLado ? ` de-lado${p.texto.length < 650 ? " breve" : ""}` : ""}" data-peca="${p.id}">${p.titulo ? `<h2>${linha(p.titulo)}</h2>` : ""}${p.linha ? `<p class="linha-fina">${linha(p.linha)}</p>` : ""}
         ${dentro ? "" : figura(p)}<div class="corpo">${dentro ? figura(p) : ""}${paragrafos(p.texto)}${p.assina ? `<p class="assina">${linha(p.assina)}</p>` : ""}</div>${tesoura(p)}</article>`;
     };
     const procurado = p => `<article class="peca procurado" data-peca="${p.id}"><p class="grito">Procura-se</p>${figura(p)}${p.titulo ? `<h2>${linha(p.titulo)}</h2>` : ""}${p.linha ? `<p class="linha-fina">${linha(p.linha)}</p>` : ""}
