@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="lm-mundo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jornais de Malkharya — La Magie</title>
+<meta name="theme-color" content="#14120f">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Grenze+Gotisch:wght@600;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema-mundo.css">
+<link rel="stylesheet" href="jornal.css">
+<link rel="stylesheet" href="mesa.css">
+<style>
+/* banca: as edições são folhas dobradas sobre a mesa */
+.filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 24px}
+.filtros input,.filtros select{width:auto;flex:0 1 260px}
+.filtros .btn{margin-left:auto}
+.banca{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px;list-style:none;margin:0;padding:0}
+.dobrada{display:block;width:100%;text-align:left;border:0;padding:0;background:none;cursor:pointer;font:inherit;transition:transform .3s var(--lm-ease)}
+.dobrada:hover{transform:translateY(-4px)}
+.dobrada .folha{height:290px;overflow:hidden}
+.dobrada .miolo{padding:16px 18px}
+.dobrada .nm{display:block;text-align:center;font:700 37px/.95 var(--nome);padding:9px 0 10px;border-bottom:3px double;overflow-wrap:anywhere}
+.dobrada .gazeta .nm{font-weight:400;font-size:30px}.dobrada .pasquim .nm{font-weight:400;font-size:42px}
+.dobrada .dt{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.2}
+.dobrada .mt{display:block;font:400 25px/1.08 var(--tit);margin:12px 0 7px;text-align:center;text-wrap:balance}
+.dobrada .ch{font-size:16px;line-height:1.3;text-align:center;font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dobrada .folha::after{content:'';position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(transparent,#4a2f1638)}
+.banca .ras .folha{opacity:.72}
+.ras-selo{display:inline-block;margin-top:9px;font:600 13px var(--lm-display);letter-spacing:.06em;color:var(--lm-aviso)}
+
+/* leitura */
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 auto 20px;max-width:1020px}
+.barra .esp{flex:1}
+
+/* oficina: escreve à esquerda, vê a folha à direita */
+.oficina{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:28px;align-items:start}
+.escrever{display:grid;gap:22px}
+.grade{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.grade>*{grid-column:span 6;min-width:0}.grade>.m{grid-column:span 3}.grade>.t{grid-column:span 2}
+.escrever h2{font:600 17px var(--lm-display);letter-spacing:.1em;color:var(--lm-ouro);margin:0 0 12px}
+.pecas{list-style:none;margin:0;padding:0;border-top:1px solid var(--lm-linha)}
+.pecas>li{border-bottom:1px solid var(--lm-linha)}
+.pecas summary{display:flex;align-items:center;gap:10px;min-height:50px;cursor:pointer;list-style:none;padding:0 4px}
+.pecas summary::-webkit-details-marker{display:none}
+.pecas summary:hover{background:#d9b98214}
+.pecas summary .tp{flex:none;width:92px;color:var(--lm-ouro);font:600 13px var(--lm-display)}
+.pecas summary .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pecas .dentro{padding:6px 4px 18px}
+.mover{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.nova-peca{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.img-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.img-linha img{height:60px;border:1px solid var(--lm-linha-forte);background:#eadfc4}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:200px;overflow:auto;margin-top:8px;padding:6px;border:1px solid #6b5640;border-radius:8px;background:var(--lm-bg)}
+.galeria button{height:44px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;padding:8px}
+.galeria button:hover,.galeria button[aria-pressed=true]{border-color:var(--lm-ouro);background:#d9b9821f}
+.galeria i{display:block;width:100%;height:100%;background:linear-gradient(165deg,#fbe7b8,#d7a65b 55%,#8c6331);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.previa{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-radius:2px}
+.abas{display:none}
+@media(max-width:1000px){
+  .oficina{grid-template-columns:1fr}.previa{position:static;max-height:none}
+  .abas{display:flex;gap:8px;margin-bottom:18px}.abas .btn{flex:1}
+  .oficina[data-aba=escrever] .previa,.oficina[data-aba=ver] .escrever{display:none}
+}
+@media print{body{background:#fff!important;padding:0!important}.topo,.barra,#toast{display:none!important}.mesa{padding:0!important;max-width:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div><h1>Jornais de Malkharya</h1></div>
+  <div class="quem" id="quem" hidden><span id="nomeConta"></span><a class="btn" href="investigacao.html">Quadro de investigação</a><button class="btn" id="btnSair" type="button">Sair</button></div>
+</header>
+<main class="mesa">
+  <form class="entrar" id="telaEntrar" hidden>
+    <h2>Entrar</h2><p>Use o mesmo usuário e senha da sua ficha.</p>
+    <label class="campo">Usuário<input id="usuario" autocomplete="username" required></label>
+    <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+    <p class="erro" id="erroEntrar" role="alert" hidden>Usuário ou senha incorretos.</p>
+    <button class="btn ouro" type="submit">Entrar</button>
+  </form>
+
+  <section id="telaBanca" hidden>
+    <div class="filtros">
+      <input type="search" id="busca" placeholder="Procurar manchete" aria-label="Procurar manchete">
+      <select id="filtroJornal" aria-label="Jornal"></select>
+      <button class="btn ouro" id="btnNova" type="button" hidden>Nova edição</button>
+    </div>
+    <ul class="banca" id="banca"></ul>
+    <p class="vazio" id="bancaVazia" hidden></p>
+  </section>
+
+  <section id="telaLer" hidden>
+    <div class="barra">
+      <button class="btn" type="button" data-banca>Todos os jornais</button><span class="esp"></span>
+      <button class="btn" type="button" id="btnAnterior">Anterior</button><button class="btn" type="button" id="btnSeguinte">Seguinte</button>
+      <button class="btn" type="button" id="btnImprimir">Imprimir ou PDF</button>
+      <button class="btn" type="button" id="btnEditar" hidden>Editar</button>
+    </div>
+    <div id="folhaLer"></div>
+  </section>
+
+  <section id="telaOficina" hidden>
+    <div class="barra" style="max-width:none">
+      <button class="btn" type="button" data-banca>Todos os jornais</button><span id="estado" class="estado" role="status"></span><span class="esp"></span>
+      <button class="btn perigo" type="button" id="btnApagar">Apagar</button>
+      <button class="btn" type="button" id="btnGuardar"></button>
+      <button class="btn ouro" type="button" id="btnPublicar"></button>
+    </div>
+    <div class="abas"><button class="btn" type="button" data-aba="escrever" aria-pressed="true">Escrever</button><button class="btn" type="button" data-aba="ver" aria-pressed="false">Ver a folha</button></div>
+    <div class="oficina" id="oficina" data-aba="escrever">
+      <div class="escrever">
+        <div><h2>O jornal</h2><div class="grade">
+          <label class="campo">Nome do jornal<input id="cJornal" list="nomesJornais" maxlength="80" placeholder="Um nome já usado traz lema, preço e estilo"></label><datalist id="nomesJornais"></datalist>
+          <label class="campo">Lema<input id="cLema" maxlength="160"></label>
+          <label class="campo t">Número<input type="number" id="cNumero" min="1" max="99999"></label>
+          <label class="campo t">Preço<input id="cPreco" maxlength="40" placeholder="2 PC"></label>
+          <label class="campo t">Cidade<input id="cLocal" maxlength="60"></label>
+          <label class="campo t">Dia<input type="number" id="cDia" min="1" max="30"></label>
+          <label class="campo t">Mês<select id="cMes"></select></label>
+          <label class="campo t">Ano<input type="number" id="cAno" min="1"></label>
+          <label class="campo">Estilo<select id="cEstilo"></select></label>
+          <div><button class="btn" type="button" id="btnSimbolo" aria-expanded="false">Símbolo do cabeçalho</button><div class="galeria" id="galeriaTopo" hidden></div></div>
+        </div></div>
+        <div><h2>O que saiu nesta edição</h2>
+          <ul class="pecas" id="pecas"></ul>
+          <div class="nova-peca" id="novaPeca" aria-label="Acrescentar"></div>
+          <p class="dica">No texto, linha em branco abre parágrafo, **duplo** faz negrito e *simples* faz itálico.</p></div>
+      </div>
+      <div class="previa" id="previa" tabindex="0" aria-label="Prévia da folha"></div>
+    </div>
+  </section>
+</main>
+<input type="file" id="arquivo" accept="image/*" hidden>
+
+<script src="faccoes-comum.js"></script>
+<script src="jornal-comum.js"></script>
+<script>
+"use strict";
+const F = window.Faccoes, J = window.Jornal, { sb, esc, conta } = F;
+const $ = id => document.getElementById(id);
+const E = { lista: [], aberta: null, ed: null, hoje: null, sujo: false, aberto: null, galeria: null, alvoImg: null, originais: new Map() };
+const dia = j => (j ? j.y * 360 + j.m * 30 + j.d : -1);
+
+/* ---------- entrar ---------- */
+$("telaEntrar").onsubmit = async ev => {
+  ev.preventDefault(); $("erroEntrar").hidden = true;
+  if (await F.entrar($("usuario").value, $("senha").value)) iniciar(); else $("erroEntrar").hidden = false;
+};
+$("btnSair").onclick = () => { if (podeSair()) { E.sujo = false; F.sair(); } };
+async function iniciar() {
+  if (!(await F.carregarConta())) { $("telaEntrar").hidden = false; return; }
+  $("telaEntrar").hidden = true; $("quem").hidden = false; $("nomeConta").textContent = conta.nome; $("btnNova").hidden = !conta.mestre;
+  F.hojeMalkharya().then(h => (E.hoje = h));
+  await carregarLista(); rota();
+}
+
+/* ---------- banca ---------- */
+async function carregarLista() {
+  const { data, error } = await sb.from("jornal_edicoes").select("id,jornal,numero,jogo_data,manchete,chamada,publicado,criado_em,estilo:conteudo->>estilo,lema:conteudo->>lema,local:conteudo->>local,preco:conteudo->>preco,simbolo:conteudo->>simbolo");
+  if (error) console.warn(error);
+  E.erro = !!error;
+  E.lista = (data || []).sort((a, b) => dia(b.jogo_data) - dia(a.jogo_data) || b.numero - a.numero || (a.criado_em < b.criado_em ? 1 : -1));
+  const nomes = [...new Set(E.lista.map(x => x.jornal))].sort((a, b) => a.localeCompare(b, "pt-BR")), antes = $("filtroJornal").value;
+  $("filtroJornal").innerHTML = `<option value="">Todos os jornais</option>` + nomes.map(n => `<option>${esc(n)}</option>`).join("");
+  $("filtroJornal").value = nomes.includes(antes) ? antes : "";
+  $("nomesJornais").innerHTML = nomes.map(n => `<option value="${esc(n)}">`).join("");
+}
+function desenharBanca() {
+  const q = F.norm($("busca").value), nome = $("filtroJornal").value;
+  const l = E.lista.filter(x => (!nome || x.jornal === nome) && (!q || F.norm(`${x.jornal} ${x.manchete} ${x.chamada}`).includes(q)));
+  $("banca").innerHTML = l.map(x => `<li class="${x.publicado ? "" : "ras"}"><button class="dobrada" type="button" data-abrir="${x.id}"><span class="folha ${J.ESTILOS[x.estilo] ? x.estilo : "arauto"}" style="display:block"><span class="miolo" style="display:block">
+      <span class="dt"><span>Nº ${x.numero}</span><span>${esc(F.dataJogo(x.jogo_data))}</span></span><span class="nm">${esc(x.jornal)}</span>
+      <span class="mt">${esc(x.manchete)}</span><span class="ch">${esc(x.chamada)}</span></span></span>${x.publicado ? "" : `<span class="ras-selo">Rascunho, só o Mestre vê</span>`}</button></li>`).join("");
+  $("bancaVazia").hidden = !!l.length;
+  $("bancaVazia").textContent = E.erro ? "Não deu para buscar os jornais agora. Recarregue a página para tentar de novo." : E.lista.length ? "Nenhuma edição com esse filtro." : conta.mestre ? "Nenhum jornal ainda. Use “Nova edição” para imprimir o primeiro." : "Nenhum jornal chegou à banca ainda.";
+}
+$("busca").oninput = desenharBanca; $("filtroJornal").onchange = desenharBanca;
+$("banca").onclick = ev => { const b = ev.target.closest("[data-abrir]"); if (b) ir(`?e=${b.dataset.abrir}`); };
+
+/* ---------- navegação ---------- */
+const podeSair = () => !E.sujo || confirm("Há mudanças que ainda não foram guardadas. Sair mesmo assim?");
+function ir(url) { if (!podeSair()) return; E.sujo = false; history.pushState(null, "", url); rota(); }
+window.addEventListener("popstate", () => { if (E.sujo) { guardarCopia(); E.sujo = false; } rota(); });
+document.querySelectorAll("[data-banca]").forEach(b => (b.onclick = () => ir(location.pathname)));
+function mostrar(t) { ["telaBanca", "telaLer", "telaOficina"].forEach(x => ($(x).hidden = x !== t)); scrollTo(0, 0); }
+async function buscar(id) {
+  const { data, error } = await sb.from("jornal_edicoes").select("*").eq("id", id).maybeSingle();
+  if (error) console.warn(error);
+  return data;
+}
+async function rota() {
+  const p = new URLSearchParams(location.search), id = p.get("e"), vez = (rota.vez = (rota.vez || 0) + 1);
+  if (p.has("nova") && conta.mestre) return abrirOficina(null);
+  if (!id) { E.aberta = null; document.title = "Jornais de Malkharya — La Magie"; mostrar("telaBanca"); return desenharBanca(); }
+  const ed = await buscar(id);
+  if (vez !== rota.vez) return;
+  if (!ed) { F.avisar("Essa edição não está na banca.", true); history.replaceState(null, "", location.pathname); return rota(); }
+  if (p.has("editar") && conta.mestre) return abrirOficina(ed);
+  ler(ed, p.get("p"));
+}
+
+/* ---------- leitura ---------- */
+function ler(ed, peca) {
+  E.aberta = ed; mostrar("telaLer");
+  document.title = `${ed.jornal}, nº ${ed.numero} — La Magie`;
+  $("folhaLer").innerHTML = J.folha(ed, { recortar: true });
+  $("btnEditar").hidden = !conta.mestre;
+  const k = E.lista.findIndex(x => x.id === ed.id);
+  $("btnAnterior").disabled = k < 0 || k >= E.lista.length - 1; $("btnSeguinte").disabled = k <= 0;
+  $("btnAnterior").onclick = () => ir(`?e=${E.lista[k + 1].id}`); $("btnSeguinte").onclick = () => ir(`?e=${E.lista[k - 1].id}`);
+  if (peca) document.querySelector(`[data-peca="${CSS.escape(peca)}"]`)?.scrollIntoView({ block: "center" });
+  window.Som?.tocar("papel", .5);
+}
+$("btnImprimir").onclick = () => print();
+$("btnEditar").onclick = () => ir(`?e=${E.aberta.id}&editar`);
+$("folhaLer").onclick = async ev => {
+  const b = ev.target.closest("[data-recortar]"); if (!b || b.disabled) return;
+  const ed = E.aberta, p = J.normalizar(ed.conteudo).pecas.find(x => x.id === b.dataset.recortar);
+  if (!p) return;
+  b.disabled = true;
+  try {
+    const limpo = s => s.replace(/\*+/g, "").trim();
+    let texto = limpo([p.linha, p.texto, p.recompensa && `Recompensa: ${p.recompensa}`].filter(Boolean).join("\n\n"));
+    if (texto.length > 900) texto = texto.slice(0, 900).replace(/\s+\S*$/, "") + "…";
+    const imagem = p.img ? (await J.prepararImagem(p.img, { lado: 480, limite: 90000 })).src : null;
+    const titulo = limpo(p.titulo || (p.tipo === "boato" ? "Dizem por aí" : J.TIPOS[p.tipo]));
+    const r = await F.rodar(sb.from("quadro_itens").insert({ tipo: "recorte", titulo: p.tipo === "procurado" ? `Procura-se: ${titulo}`.slice(0, 300) : titulo.slice(0, 300), texto, imagem,
+      origem: { edicao: ed.id, peca: p.id, jornal: ed.jornal, numero: ed.numero, data: F.dataJogo(ed.jogo_data) },
+      x: Math.round(1650 + Math.random() * 500), y: Math.round(1100 + Math.random() * 350), giro: +(Math.random() * 6 - 3).toFixed(1), ordem: Date.now(), autor_nome: conta.nome.slice(0, 120) }).select("id").single(), "Recorte pregado no quadro.");
+    if (r?.id) { const a = document.createElement("a"); a.href = `investigacao.html?item=${r.id}`; a.textContent = "Ver no quadro"; $("toast").append(" ", a); }
+  } catch (e) { F.avisar(e.message, true); }
+  b.disabled = false;
+};
+
+/* ---------- oficina ---------- */
+$("btnNova").onclick = () => ir("?nova");
+$("cMes").innerHTML = F.MESES.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+$("cEstilo").innerHTML = Object.entries(J.ESTILOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+$("novaPeca").innerHTML = Object.entries(J.TIPOS).map(([k, n]) => `<button class="btn" type="button" data-nova="${k}">+ ${n}</button>`).join("");
+const CHAVE = id => `laMagie.jornal.rascunho.${id || "nova"}`;
+const peca = tipo => ({ id: crypto.randomUUID(), tipo, titulo: "", linha: "", texto: "", assina: "", legenda: "", recompensa: "", img: "", retrato: false, simb: "" });
+async function abrirOficina(ed) {
+  if (!ed && !E.hoje) E.hoje = await F.hojeMalkharya();
+  const ult = ed ? null : E.lista[0];
+  E.ed = ed ? { ...ed, conteudo: J.normalizar(ed.conteudo) } : { id: null, jornal: "", numero: 1, jogo_data: E.hoje, publicado: false, conteudo: J.normalizar({ pecas: [peca("manchete")] }) };
+  if (ult) herdar(ult.jornal);
+  E.sujo = false; E.originais.clear(); E.galeria = null;
+  // cópia que ficou neste navegador porque a página fechou antes de guardar
+  let copia = null; try { copia = JSON.parse(localStorage.getItem(CHAVE(E.ed.id))); } catch {}
+  if (copia?.ed) {
+    if (confirm("Este navegador tem mudanças desta edição que não chegaram a ser guardadas. Recuperar?")) { Object.assign(E.ed, copia.ed, { id: E.ed.id, publicado: E.ed.publicado, conteudo: J.normalizar(copia.ed.conteudo) }); E.sujo = true; }
+    else limparCopia();
+  }
+  E.aberto = E.ed.conteudo.pecas[0]?.id;
+  mostrar("telaOficina"); preencher(); desenharPecas(); previa(); estado();
+}
+function herdar(nome) {
+  const m = E.lista.filter(x => x.jornal === nome); if (!m.length) return false;
+  const c = E.ed.conteudo, u = m[0];
+  E.ed.jornal = nome; E.ed.numero = Math.max(...m.map(x => x.numero)) + 1;
+  Object.assign(c, { estilo: J.ESTILOS[u.estilo] ? u.estilo : "arauto", lema: u.lema || "", local: u.local || "", preco: u.preco || "", simbolo: F.SIMBOLOS.includes(u.simbolo) ? u.simbolo : "" });
+  return true;
+}
+function preencher() {
+  const e = E.ed, c = e.conteudo;
+  $("cJornal").value = e.jornal; $("cNumero").value = e.numero; $("cLema").value = c.lema; $("cPreco").value = c.preco; $("cLocal").value = c.local; $("cEstilo").value = c.estilo;
+  $("cDia").value = e.jogo_data?.d ?? ""; $("cMes").value = e.jogo_data?.m ?? 0; $("cAno").value = e.jogo_data?.y ?? "";
+  $("galeriaTopo").innerHTML = galeria(c.simbolo);
+}
+const galeria = atual => `<button type="button" data-simb="" aria-pressed="${!atual}" title="Nenhum">—</button>` + F.SIMBOLOS.map(s => `<button type="button" data-simb="${s}" aria-pressed="${s === atual}" title="${s.replace("brasoes/", "")}"><i style="--ico:url('${J.ICONES}${s}.svg')"></i></button>`).join("");
+$("btnSimbolo").onclick = () => { const g = $("galeriaTopo"); g.hidden = !g.hidden; $("btnSimbolo").setAttribute("aria-expanded", !g.hidden); };
+$("galeriaTopo").onclick = ev => { const b = ev.target.closest("[data-simb]"); if (b) { E.ed.conteudo.simbolo = b.dataset.simb; $("galeriaTopo").innerHTML = galeria(b.dataset.simb); mudou(); } };
+$("cJornal").onchange = () => { if (!E.ed.id && herdar($("cJornal").value.trim())) { preencher(); mudou(); } };
+["cJornal", "cNumero", "cLema", "cPreco", "cLocal", "cEstilo", "cDia", "cMes", "cAno"].forEach(id => $(id).addEventListener("input", () => {
+  const e = E.ed, d = +$("cDia").value, y = +$("cAno").value;
+  e.jornal = $("cJornal").value; e.numero = Math.min(99999, Math.max(1, Math.round(+$("cNumero").value) || 1));
+  Object.assign(e.conteudo, { lema: $("cLema").value, preco: $("cPreco").value, local: $("cLocal").value, estilo: $("cEstilo").value });
+  e.jogo_data = d >= 1 && d <= 30 && y >= 1 ? { d, m: +$("cMes").value, y } : null;
+  mudou();
+}));
+
+// rótulo de cada campo conforme a peça
+const FORMA = {
+  manchete: [["titulo", "Título"], ["linha", "Linha fina"], ["texto", "Texto", 9], ["assina", "Quem assina"]],
+  destaque: [["titulo", "Título"], ["linha", "Linha fina"], ["texto", "Texto", 7], ["assina", "Quem assina"]],
+  noticia: [["titulo", "Título"], ["linha", "Linha fina"], ["texto", "Texto", 6], ["assina", "Quem assina"]],
+  boato: [["texto", "O que andam dizendo", 3]],
+  procurado: [["titulo", "Nome"], ["linha", "Procurado por"], ["texto", "Descrição", 3], ["recompensa", "Recompensa"]],
+  anuncio: [["titulo", "Chamada"], ["texto", "Texto", 3], ["linha", "Rodapé: preço, endereço"]] };
+const tituloDe = p => p.titulo || p.texto.slice(0, 60) || "em branco";
+function desenharPecas() {
+  const l = E.ed.conteudo.pecas;
+  $("pecas").innerHTML = l.map((p, i) => `<li data-id="${p.id}"><details${E.aberto === p.id ? " open" : ""}><summary><span class="tp">${J.TIPOS[p.tipo]}</span><span class="tt">${esc(tituloDe(p))}</span></summary><div class="dentro"><div class="grade">
+      <label class="campo">Tipo<select data-tipo>${Object.entries(J.TIPOS).map(([k, n]) => `<option value="${k}"${k === p.tipo ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${FORMA[p.tipo].map(([k, n, linhas]) => `<label class="campo">${n}${linhas ? `<textarea data-campo="${k}" rows="${linhas}">${esc(p[k])}</textarea>` : `<input data-campo="${k}" maxlength="300" value="${esc(p[k])}">`}</label>`).join("")}
+      ${p.tipo === "boato" ? "" : `<div><div class="img-linha">${p.img ? `<img src="${p.img}" alt="">` : ""}<button class="btn" type="button" data-img>${p.img ? "Trocar imagem" : "Pôr imagem"}</button>
+          ${p.img ? "" : `<button class="btn" type="button" data-galeria aria-expanded="${E.galeria === p.id}">${p.simb ? "Trocar vinheta" : "Pôr vinheta"}</button>`}${p.img || p.simb ? `<button class="btn" type="button" data-semimg>Tirar</button>` : ""}</div>
+        ${E.originais.has(p.id) ? `<label class="marca"><input type="checkbox" data-gravura${E.originais.get(p.id).gravura ? " checked" : ""}> Desenhar como gravura a traço</label>` : ""}
+        ${E.galeria === p.id ? `<div class="galeria">${galeria(p.simb)}</div>` : ""}</div>
+        ${p.img || p.simb ? `<label class="campo">Legenda<input data-campo="legenda" maxlength="300" value="${esc(p.legenda)}"></label>` : ""}`}
+    </div><div class="mover"><button class="btn" type="button" data-mover="-1"${i ? "" : " disabled"}>Subir</button><button class="btn" type="button" data-mover="1"${i < l.length - 1 ? "" : " disabled"}>Descer</button><button class="btn perigo" type="button" data-tirar>Remover</button></div></div></details></li>`).join("");
+}
+const daPeca = el => { const id = el.closest("li[data-id]")?.dataset.id; return E.ed.conteudo.pecas.find(p => p.id === id); };
+$("pecas").addEventListener("toggle", ev => { const p = daPeca(ev.target); if (!p) return; if (ev.target.open) E.aberto = p.id; else if (E.aberto === p.id) E.aberto = null; }, true);
+$("pecas").addEventListener("input", ev => {
+  const p = daPeca(ev.target), k = ev.target.dataset.campo; if (!p || !k) return;
+  p[k] = ev.target.value; ev.target.closest("li").querySelector(".tt").textContent = tituloDe(p); mudou();
+});
+$("pecas").addEventListener("change", async ev => {
+  const p = daPeca(ev.target); if (!p) return;
+  if ("tipo" in ev.target.dataset) { p.tipo = ev.target.value; E.aberto = p.id; desenharPecas(); mudou(); }
+  if ("gravura" in ev.target.dataset) { E.originais.get(p.id).gravura = ev.target.checked; await aplicarImagem(p); }
+});
+$("pecas").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const p = daPeca(b), l = E.ed.conteudo.pecas, i = l.indexOf(p), d = b.dataset;
+  if (d.mover) { l.splice(i, 1); l.splice(i + +d.mover, 0, p); }
+  else if ("tirar" in d) { if ((p.titulo || p.texto || p.img) && !confirm(`Remover “${tituloDe(p)}” desta edição?`)) return; l.splice(i, 1); }
+  else if ("img" in d) { E.alvoImg = p; $("arquivo").value = ""; $("arquivo").click(); return; }
+  else if ("galeria" in d) { E.galeria = E.galeria === p.id ? null : p.id; desenharPecas(); return; }
+  else if ("simb" in d) { p.simb = d.simb; E.galeria = null; }
+  else if ("semimg" in d) { p.img = p.simb = p.legenda = ""; E.originais.delete(p.id); }
+  else return;
+  desenharPecas(); mudou();
+});
+$("novaPeca").onclick = ev => {
+  const b = ev.target.closest("[data-nova]"); if (!b) return;
+  const p = peca(b.dataset.nova); E.ed.conteudo.pecas.push(p); E.aberto = p.id; desenharPecas(); mudou();
+  $("pecas").lastElementChild.querySelector("[data-campo]").focus();
+};
+$("arquivo").onchange = async () => { const f = $("arquivo").files[0], p = E.alvoImg; if (f && p) { E.originais.set(p.id, { f, gravura: E.originais.get(p.id)?.gravura ?? true }); await aplicarImagem(p); } };
+async function aplicarImagem(p) {
+  const o = E.originais.get(p.id);
+  try { const r = await J.prepararImagem(o.f, { lado: 900, gravura: o.gravura }); p.img = r.src; p.retrato = r.retrato; p.simb = ""; E.aberto = p.id; mudou(); }
+  catch (e) { E.originais.delete(p.id); F.avisar(e.message, true); }
+  desenharPecas();
+}
+
+let tPrevia, tCopia;
+function mudou() { E.sujo = true; estado(); clearTimeout(tPrevia); tPrevia = setTimeout(previa, 180); clearTimeout(tCopia); tCopia = setTimeout(guardarCopia, 1200); }
+const previa = () => { if (E.ed) $("previa").innerHTML = J.folha({ ...E.ed, jornal: E.ed.jornal || "Nome do jornal" }); };
+const guardarCopia = () => { if (E.sujo && E.ed) try { localStorage.setItem(CHAVE(E.ed.id), JSON.stringify({ ed: E.ed })); } catch {} };
+const limparCopia = () => { clearTimeout(tCopia); localStorage.removeItem(CHAVE(E.ed.id)); };
+function estado(t) {
+  const e = E.ed;
+  $("estado").textContent = t || (E.sujo ? "Mudanças por guardar" : !e.id ? "Edição nova" : e.publicado ? "Na banca" : "Rascunho guardado");
+  $("btnGuardar").textContent = e.publicado ? "Recolher da banca" : "Guardar rascunho";
+  $("btnPublicar").textContent = e.publicado ? "Guardar mudanças" : "Publicar";
+  $("btnApagar").hidden = !e.id;
+}
+window.addEventListener("beforeunload", ev => { if (E.sujo) { guardarCopia(); ev.preventDefault(); } });
+async function guardar(publicado) {
+  const e = E.ed;
+  if (!e.jornal.trim()) { F.avisar("Dê um nome ao jornal primeiro.", true); $("cJornal").focus(); return; }
+  if (publicado && !e.conteudo.pecas.length) { F.avisar("A folha está em branco. Escreva ao menos uma peça.", true); return; }
+  const foto = JSON.stringify(e.conteudo), linha = { jornal: e.jornal.trim(), numero: e.numero, jogo_data: e.jogo_data, conteudo: JSON.parse(foto), publicado, ...J.resumo(e.conteudo) };
+  if (foto.length > 2800000) { F.avisar("Esta edição tem imagens demais. Tire uma ou duas e tente de novo.", true); return; }
+  $("btnGuardar").disabled = $("btnPublicar").disabled = true; estado("Guardando…");
+  const q = e.id ? sb.from("jornal_edicoes").update(linha).eq("id", e.id) : sb.from("jornal_edicoes").insert(linha);
+  const r = await F.rodar(q.select("id").single(), publicado ? (e.publicado ? "Mudanças guardadas." : "Publicado. Já está na banca.") : e.publicado ? "Recolhido. Voltou a ser rascunho." : "Rascunho guardado.");
+  $("btnGuardar").disabled = $("btnPublicar").disabled = false;
+  if (r?.id) {
+    const igual = E.ed === e && foto === JSON.stringify(e.conteudo) && linha.jornal === e.jornal.trim() && linha.numero === e.numero;
+    if (igual) { limparCopia(); E.sujo = false; }
+    if (!e.id) { localStorage.removeItem(CHAVE(null)); e.id = r.id; if (E.ed === e) history.replaceState(null, "", `?e=${r.id}&editar`); }
+    e.publicado = publicado; await carregarLista();
+    if (E.ed === e && igual && publicado && !$("telaOficina").hidden) return ir(`?e=${r.id}`);
+  }
+  estado();
+}
+$("btnGuardar").onclick = () => guardar(false); $("btnPublicar").onclick = () => guardar(true);
+$("btnApagar").onclick = async () => {
+  if (!confirm(`Apagar “${E.ed.jornal}, nº ${E.ed.numero}”?\n\nA edição some para todos e não dá para desfazer.`)) return;
+  if (await F.rodar(sb.from("jornal_edicoes").delete().eq("id", E.ed.id), "Edição apagada.")) { limparCopia(); E.sujo = false; await carregarLista(); ir(location.pathname); }
+};
+document.querySelectorAll(".abas [data-aba]").forEach(b => (b.onclick = () => { $("oficina").dataset.aba = b.dataset.aba; document.querySelectorAll(".abas [data-aba]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+iniciar();
+</script>
+<script src="som.js"></script>
+<script src="portal-link.js"></script>
+<script src="tema-mundo.js"></script>
+</body>
+</html>

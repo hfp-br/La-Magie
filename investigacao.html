@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="lm-mundo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadro de investigação — La Magie</title>
+<meta name="theme-color" content="#14120f">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema-mundo.css">
+<link rel="stylesheet" href="mesa.css">
+<style>
+body.no-quadro{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0!important}
+.no-quadro .topo{max-width:none;width:100%;padding:10px 18px;flex:none}
+.no-quadro .topo h1{font-size:21px}
+.ferramentas{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ferramentas .sep{width:1px;height:26px;background:var(--lm-linha-forte);opacity:.5}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.so-icone{width:44px;padding:0}
+.tintas{display:flex;gap:2px}
+.tintas button{width:38px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.tintas button::before{content:'';width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid #f1e8d655}
+.tintas button[aria-pressed=true]::before{border-color:var(--lm-ouro-vivo);box-shadow:0 0 0 2px var(--lm-ouro-vivo)}
+
+/* o quadro de cortiça */
+#palco{position:relative;flex:1;min-height:0;overflow:hidden;background:#120e0a;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#palco.pan{cursor:grabbing}#palco[data-modo=riscar],#palco[data-modo=fio]{cursor:crosshair}#palco[data-modo=borracha]{cursor:cell}
+#mundo{position:absolute;left:0;top:0;width:4000px;height:2800px;transform-origin:0 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .07 0 0 0 0 .03 1.7 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23c)' opacity='.75'/%3E%3C/svg%3E"),radial-gradient(60% 60% at 50% 45%,#a3784a,#7c5631 75%,#5d3e22);
+  box-shadow:inset 0 0 90px #1d0f05cc,0 0 0 26px #3a2716,0 0 0 29px #8a6e4a}
+#papeis{position:absolute;inset:0;isolation:isolate;pointer-events:none}#papeis .item{pointer-events:auto}
+#mundo svg.camada{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#fios path{fill:none;stroke-linecap:round}
+#fios .sombra{stroke:#0006;stroke-width:4}
+#fios .linha{stroke-width:3}
+#fios .alvo{stroke:transparent;stroke-width:22;pointer-events:stroke;cursor:pointer}
+#fios .alvo:hover,#fios .sel .alvo{stroke:#f3d6a055}
+#riscos path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+[data-modo=borracha] #riscos path{pointer-events:stroke;stroke-width:9}
+[data-modo=riscar] .alvo,[data-modo=borracha] .alvo,[data-modo=riscar] #papeis .item,[data-modo=borracha] #papeis .item,[data-modo=riscar] .rotulo,[data-modo=borracha] .rotulo{pointer-events:none}
+.rotulo{position:absolute;transform:translate(-50%,-50%) rotate(-1.5deg);max-width:190px;padding:3px 11px;border:0;background:#f3ead6;color:#2a2018;font:400 16px/1.25 Kalam,cursive;box-shadow:0 2px 5px #0007;cursor:pointer}
+
+/* papéis: giram em torno do alfinete, então o fio nunca solta */
+.item{--papel:#efe4c8;position:absolute;width:var(--w);padding:34px 18px 18px;background:linear-gradient(160deg,#fff3,#0000 45%,#5a32100f),var(--papel);color:#2a2018;transform-origin:50% 14px;transform:rotate(var(--g));
+  box-shadow:0 1px 2px #0008,0 9px 16px #0006;cursor:grab;font:400 17px/1.36 Kalam,cursive;overflow-wrap:break-word}
+.item.suave{transition:left .35s var(--lm-ease),top .35s var(--lm-ease)}
+.item:focus-visible,.item.sel{outline:3px solid var(--lm-ouro-vivo);outline-offset:3px}
+.item.ligando{outline:3px dashed #fff3d6;outline-offset:4px}
+.item.pegando{cursor:grabbing;box-shadow:0 4px 6px #0007,0 22px 34px #0008}
+.item h3{margin:0 0 6px;font:700 20px/1.15 Kalam,cursive}
+.item p{margin:0;white-space:pre-wrap}
+.item img{display:block;width:100%;pointer-events:none}
+.item .pino{position:absolute;left:50%;top:-8px;width:44px;height:44px;margin-left:-22px;border:0;background:none;padding:0;cursor:crosshair;touch-action:none}
+.item .pino::before{content:'';position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffefc9,#d7a65b 38%,#7d5522 85%);box-shadow:2px 5px 5px #0008}
+.item.nota[data-cor=amarelo]{--papel:#edd283}.item[data-cor=vermelho]{--papel:#dfa08d}.item[data-cor=azul]{--papel:#a9c0cc}.item[data-cor=verde]{--papel:#b4c596}
+.item.etiqueta{padding:30px 16px 12px;text-align:center}.item.etiqueta h3{margin:0;font-size:29px}
+.item.foto{padding:30px 12px 12px;--papel:#f4eee0}.item.foto h3{margin:9px 0 0;text-align:center;font-weight:400;font-size:18px}
+.item.recorte{--papel:#e3d5b3;font:400 16px/1.35 'IM Fell English',Georgia,serif}
+.item.recorte h3{font:400 24px/1.06 'IM Fell English',Georgia,serif;text-wrap:balance}
+.item.recorte .de{font-style:italic;font-size:14px;line-height:1.2;padding-bottom:6px;margin-bottom:9px;border-bottom:1px solid}
+.item.recorte .tx{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+.item.recorte img{margin-bottom:9px;mix-blend-mode:multiply;filter:sepia(.35)}
+.item .xis{display:none;position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;overflow:visible}
+.item.riscado .xis{display:block}.item .xis path{fill:none;stroke:#a3200f;stroke-width:6;stroke-linecap:round;opacity:.85;vector-effect:non-scaling-stroke}
+
+/* o que fazer com o escolhido */
+#acoes{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 170px);padding:10px 14px;border-radius:16px;background:#1b1713f2;border:1px solid var(--lm-linha-forte);box-shadow:0 8px 22px #0009;cursor:default}
+#acoes .por{color:var(--lm-texto-2);font-size:14px;padding:0 4px}
+#aviso{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:19;padding:9px 18px;border-radius:999px;background:#1b1713f2;border:1px solid var(--lm-linha-forte);color:var(--lm-ouro-vivo);font-size:15px;pointer-events:none;width:max-content;max-width:92%}
+#tintas{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:19;padding:0 8px;border-radius:999px;background:#1b1713f2;border:1px solid var(--lm-linha-forte);cursor:default}
+#zoom{position:absolute;right:14px;top:14px;z-index:18;display:grid;gap:8px}
+#vazioQuadro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;z-index:5;padding:20px}
+#vazioQuadro p{margin:0;max-width:34ch;padding:18px 24px;border-radius:14px;background:#1b1713e6}
+
+dialog{border:1px solid var(--lm-linha-forte);border-radius:16px;background:var(--lm-painel);color:var(--lm-texto);width:min(94vw,480px);max-height:88vh;overflow:auto;padding:24px;box-shadow:0 24px 60px #000a}
+dialog::backdrop{background:#0b0805b3}
+dialog h2{margin:0 0 16px;font:600 21px var(--lm-display);color:var(--lm-ouro-vivo)}
+dialog form{display:grid;gap:14px}
+.fim{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+#lerTexto{white-space:pre-wrap;margin:0 0 18px}
+.gaveta{list-style:none;margin:0 0 16px;padding:0}
+.gaveta li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--lm-linha)}
+.gaveta span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+  .no-quadro .topo{padding:8px 10px;gap:8px;flex-wrap:nowrap}
+  .no-quadro .topo h1{display:none}
+  .ferramentas{flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0;padding-bottom:2px}.ferramentas .btn{flex:none}
+  .no-quadro .quem #nomeConta,.no-quadro .quem #btnSair{display:none}
+  #acoes{bottom:68px;width:calc(100% - 16px);max-width:none}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Quadro de investigação</h1>
+  <div class="ferramentas" id="ferramentas" role="toolbar" aria-label="Ferramentas do quadro" hidden>
+    <button class="btn" type="button" data-novo="nota">Nota</button>
+    <button class="btn" type="button" data-novo="foto">Imagem</button>
+    <button class="btn" type="button" data-novo="etiqueta">Título</button>
+    <span class="sep"></span>
+    <button class="btn" type="button" data-modo="fio" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="5" r="2"/><circle cx="16" cy="15" r="2"/><path d="M5 7c1 8 8 2 9.500 6.500"/></svg>Ligar</button>
+    <button class="btn" type="button" data-modo="riscar" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 16 1-4 9-9 3 3-9 9z"/></svg>Riscar</button>
+    <button class="btn" type="button" data-modo="borracha" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 12 8-8 6 6-7 7H7zM7 8l6 6"/></svg>Borracha</button>
+    <span class="sep"></span>
+    <button class="btn" type="button" id="btnDesfazer" disabled title="Ctrl+Z">Desfazer</button>
+    <button class="btn" type="button" id="btnGaveta">Gaveta</button>
+  </div>
+  <div class="quem" id="quem" hidden><span id="nomeConta"></span><a class="btn" href="jornal.html">Jornais</a><button class="btn" id="btnSair" type="button">Sair</button></div>
+</header>
+
+<form class="entrar" id="telaEntrar" hidden>
+  <h2>Entrar</h2><p>Use o mesmo usuário e senha da sua ficha.</p>
+  <label class="campo">Usuário<input id="usuario" autocomplete="username" required></label>
+  <label class="campo">Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+  <p class="erro" id="erroEntrar" role="alert" hidden>Usuário ou senha incorretos.</p>
+  <button class="btn ouro" type="submit">Entrar</button>
+</form>
+
+<main id="palco" data-modo="mover" hidden>
+  <div id="mundo"><div id="papeis"></div><svg class="camada" id="fios" aria-hidden="true"></svg><div id="rotulos"></div><svg class="camada" id="riscos" aria-hidden="true"></svg></div>
+  <div id="vazioQuadro" hidden><p></p></div>
+  <div id="aviso" role="status" hidden></div>
+  <div class="tintas" id="tintas" hidden></div>
+  <div id="zoom"><button class="btn so-icone" type="button" data-zoom="1.25" aria-label="Aproximar"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button class="btn so-icone" type="button" data-zoom="0.8" aria-label="Afastar"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button class="btn so-icone" type="button" id="btnTudo" aria-label="Ver tudo" title="Ver tudo"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
+  <div id="acoes" hidden></div>
+</main>
+
+<dialog id="dlgPapel"><form id="formPapel">
+  <h2 id="dlgTitulo"></h2>
+  <div id="pArquivo"><button class="btn" type="button" id="btnArquivo">Escolher imagem</button> <span class="dica" id="nomeArquivo"></span><input type="file" id="arquivo" accept="image/*" hidden></div>
+  <label class="campo"><span id="rotTitulo">Título</span><input id="pTitulo" maxlength="300"></label>
+  <label class="campo" id="pTextoCampo">Texto<textarea id="pTexto" rows="6" maxlength="1500"></textarea></label>
+  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn ouro" type="submit">Pregar</button></div>
+</form></dialog>
+<dialog id="dlgFio"><form id="formFio">
+  <h2>O que liga os dois?</h2>
+  <label class="campo">Escrito no fio<input id="fRotulo" maxlength="80"></label>
+  <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn ouro" type="submit">Guardar</button></div>
+</form></dialog>
+<dialog id="dlgLer"><h2 id="lerTitulo"></h2><p id="lerTexto"></p><div class="fim"><a class="btn" id="lerJornal">Abrir o jornal</a><button class="btn" type="button" data-fechar>Fechar</button></div></dialog>
+<dialog id="dlgGaveta"><h2>Gaveta</h2><p class="dica" style="margin-top:0">O que saiu do quadro fica aqui, com os fios que tinha.</p><ul class="gaveta" id="listaGaveta"></ul><div class="fim"><button class="btn" type="button" data-fechar>Fechar</button></div></dialog>
+
+<script src="faccoes-comum.js"></script>
+<script src="jornal-comum.js"></script>
+<script>
+"use strict";
+const F = window.Faccoes, J = window.Jornal, { sb, esc, conta } = F;
+const $ = id => document.getElementById(id), palco = $("palco"), mundo = $("mundo");
+const L = 4000, A = 2800, LARG = { nota: 230, recorte: 280, foto: 250, etiqueta: 320 };
+const CORES = { papel: ["Papel", "#efe4c8"], amarelo: ["Amarelo", "#edd283"], vermelho: ["Vermelho", "#dfa08d"], azul: ["Azul", "#a9c0cc"], verde: ["Verde", "#b4c596"] };
+const FIOS = { vermelho: ["Vermelho", "#b3261a"], preto: ["Preto", "#1c1612"], azul: ["Azul", "#2f5f8f"], amarelo: ["Amarelo", "#e0b040"] };
+const TINTAS = { vermelho: ["Vermelho", "#a3200f"], preto: ["Preto", "#17110c"], azul: ["Azul", "#1f4f80"], branco: ["Giz branco", "#f6efe0"] };
+const itens = new Map(), fios = new Map(), riscos = new Map();
+const MAPAS = { quadro_itens: itens, quadro_fios: fios, quadro_riscos: riscos };
+const E = { v: { x: 0, y: 0, k: 1 }, modo: "mover", sel: null, selFio: null, ligar: null, tinta: "vermelho", editando: null, novoEm: null, arquivo: null, mexendo: null, pend: new Map(), desfazer: [] };
+const SEM_IMAGEM = "id,tipo,titulo,texto,origem,x,y,giro,ordem,cor,riscado,guardado,autor,autor_nome,criado_em,atualizado_em";
+const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+const fora = i => !i || i.guardado;
+
+/* ---------- entrar e carregar ---------- */
+$("telaEntrar").onsubmit = async ev => { ev.preventDefault(); $("erroEntrar").hidden = true; if (await F.entrar($("usuario").value, $("senha").value)) iniciar(); else $("erroEntrar").hidden = false; };
+$("btnSair").onclick = F.sair;
+document.querySelectorAll("[data-fechar]").forEach(b => (b.onclick = () => b.closest("dialog").close()));
+async function iniciar() {
+  if (!(await F.carregarConta())) { $("telaEntrar").hidden = false; return; }
+  $("telaEntrar").hidden = true; document.body.classList.add("no-quadro");
+  palco.hidden = $("quem").hidden = $("ferramentas").hidden = false; $("nomeConta").textContent = conta.nome;
+  const ok = await carregar();
+  verTudo();
+  const id = new URLSearchParams(location.search).get("item"), i = itens.get(id);
+  if (i && !fora(i)) { centrar(i); escolher(id); }
+  if (ok) ouvir();
+}
+// traz o que mudou sem baixar de novo as imagens que já estão aqui
+async function carregar() {
+  const [a, b, c] = await Promise.all([sb.from("quadro_itens").select(SEM_IMAGEM), sb.from("quadro_fios").select("*"), sb.from("quadro_riscos").select("*")]);
+  const erro = a.error || b.error || c.error;
+  if (erro) { console.warn(erro); if (!itens.size) vazio("Não deu para abrir o quadro agora. Recarregue a página para tentar de novo."); return false; }
+  const faltam = a.data.filter(x => (x.tipo === "foto" || x.tipo === "recorte") && itens.get(x.id)?.imagem === undefined).map(x => x.id), imgs = new Map();
+  for (let k = 0; k < faltam.length; k += 20) {
+    const { data } = await sb.from("quadro_itens").select("id,imagem").in("id", faltam.slice(k, k + 20));
+    (data || []).forEach(x => imgs.set(x.id, x.imagem));
+  }
+  for (const [mapa, linhas] of [[itens, a.data], [fios, b.data], [riscos, c.data]]) {
+    const vivos = new Set(linhas.map(x => x.id));
+    [...mapa.keys()].forEach(k => vivos.has(k) || E.pend.get(k) || mapa.delete(k));
+    linhas.forEach(x => { if (E.mexendo?.id !== x.id && !E.pend.get(x.id)) mapa.set(x.id, { ...mapa.get(x.id), ...x, ...(imgs.has(x.id) ? { imagem: imgs.get(x.id) } : {}) }); });
+  }
+  desenhar(); return true;
+}
+function ouvir() {
+  let caiu = false;
+  const canal = sb.channel("quadro-investigacao");
+  Object.keys(MAPAS).forEach(t => canal.on("postgres_changes", { event: "*", schema: "public", table: t }, m => chegou(t, m)));
+  canal.subscribe(s => { if (s === "SUBSCRIBED") { if (caiu) carregar(); caiu = false; } else if (s !== "CLOSED") caiu = true; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
+}
+function chegou(t, m) {
+  const mapa = MAPAS[t];
+  if (m.eventType === "DELETE") { if (mapa.delete(m.old.id)) desenhar(); return; }
+  const n = m.new, meu = mapa.get(n.id);
+  if (E.mexendo?.id === n.id || E.pend.get(n.id) || (meu && Date.parse(n.atualizado_em) <= Date.parse(meu.atualizado_em))) return;
+  // texto longo e imagem que não mudaram chegam vazios: fica o que já estava aqui
+  const limpo = Object.fromEntries(Object.entries(n).filter(([, v]) => v !== null && v !== undefined));
+  mapa.set(n.id, { ...meu, ...limpo });
+  if (t === "quadro_riscos") desenharRiscos(); else if (t === "quadro_fios") desenharFios(); else { desenharItem(n.id, true); desenharFios(); acoes(); vazio(); }
+  if (t === "quadro_itens" && !meu && n.imagem == null && (n.tipo === "foto" || n.tipo === "recorte")) carregar();
+}
+
+/* ---------- gravar ---------- */
+function lembrar(f) { E.desfazer.push(f); if (E.desfazer.length > 60) E.desfazer.shift(); $("btnDesfazer").disabled = false; }
+async function desfazer() {
+  const f = E.desfazer.pop(); $("btnDesfazer").disabled = !E.desfazer.length;
+  if (f) await f();
+}
+$("btnDesfazer").onclick = desfazer;
+const redesenhar = (t, id) => { if (t === "quadro_itens") { desenharItem(id); vazio(); } desenharFios(); acoes(); };
+// muda na tela na hora; se o banco recusar, volta como estava
+async function mudar(t, id, novo, { volta = true, de = null } = {}) {
+  const mapa = MAPAS[t], o = mapa.get(id); if (!o) return false;
+  const antes = de || Object.fromEntries(Object.keys(novo).map(k => [k, o[k]]));
+  Object.assign(o, novo); redesenhar(t, id);
+  E.pend.set(id, (E.pend.get(id) || 0) + 1);
+  const r = await F.rodar(sb.from(t).update(novo).eq("id", id).select(t === "quadro_itens" ? SEM_IMAGEM : "*").single());
+  const n = E.pend.get(id) - 1; if (n) E.pend.set(id, n); else E.pend.delete(id);
+  const atual = mapa.get(id); if (!atual) return false;
+  if (!r) { Object.assign(atual, antes); redesenhar(t, id); return false; }
+  if (!n && E.mexendo?.id !== id) { Object.assign(atual, r); redesenhar(t, id); }
+  if (volta) lembrar(() => mudar(t, id, antes, { volta: false }));
+  return true;
+}
+async function criar(t, linha, { volta = true } = {}) {
+  const r = await F.rodar(sb.from(t).insert(linha).select("*").single()); if (!r) return null;
+  MAPAS[t].set(r.id, r);
+  if (t === "quadro_riscos") desenharRiscos(); else redesenhar(t, r.id);
+  if (volta) lembrar(() => (t === "quadro_itens" ? mudar(t, r.id, { guardado: true }, { volta: false }) : apagar(t, r.id, { volta: false })));
+  return r;
+}
+async function apagar(t, id, { volta = true } = {}) {
+  const o = MAPAS[t].get(id); if (!o) return;
+  MAPAS[t].delete(id); if (E.selFio === id) E.selFio = null;
+  t === "quadro_riscos" ? desenharRiscos() : redesenhar(t, id);
+  if (!(await F.rodar(sb.from(t).delete().eq("id", id)))) { MAPAS[t].set(id, o); t === "quadro_riscos" ? desenharRiscos() : redesenhar(t, id); return; }
+  const { atualizado_em, criado_em, autor, ...linha } = o;
+  if (volta) lembrar(() => criar(t, linha, { volta: false }));
+}
+
+/* ---------- vista ---------- */
+function aplicar() { const v = E.v; mundo.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`; }
+function enquadrar() {
+  const v = E.v, w = palco.clientWidth, h = palco.clientHeight, m = 90;
+  v.x = L * v.k < w ? (w - L * v.k) / 2 : lim(v.x, w - L * v.k - m, m); v.y = A * v.k < h ? (h - A * v.k) / 2 : lim(v.y, h - A * v.k - m, m);
+  aplicar();
+}
+function zoom(f, cx = palco.clientWidth / 2, cy = palco.clientHeight / 2) {
+  const v = E.v, k = lim(v.k * f, .2, 2.2);
+  v.x = cx - (cx - v.x) * k / v.k; v.y = cy - (cy - v.y) * k / v.k; v.k = k; enquadrar();
+}
+const ponto = ev => { const r = palco.getBoundingClientRect(); return { x: (ev.clientX - r.left - E.v.x) / E.v.k, y: (ev.clientY - r.top - E.v.y) / E.v.k }; };
+const no = id => $("papeis").querySelector(`[data-id="${id}"]`);
+function centrar(i, k = Math.max(E.v.k, .85)) { E.v.k = k; E.v.x = palco.clientWidth / 2 - (i.x + LARG[i.tipo] / 2) * k; E.v.y = palco.clientHeight / 2 - (i.y + 110) * k; enquadrar(); }
+function verTudo() {
+  const l = [...itens.values()].filter(i => !fora(i));
+  let [x1, y1, x2, y2] = [1500, 1000, 2500, 1700];
+  if (l.length) { x1 = Math.min(...l.map(i => i.x)); y1 = Math.min(...l.map(i => i.y)); x2 = Math.max(...l.map(i => i.x + LARG[i.tipo])); y2 = Math.max(...l.map(i => i.y + (no(i.id)?.offsetHeight || 200))); }
+  const w = palco.clientWidth, h = palco.clientHeight;
+  E.v.k = lim(Math.min((w - 60) / (x2 - x1), (h - 70) / (y2 - y1)), .2, 1);
+  E.v.x = w / 2 - (x1 + x2) / 2 * E.v.k; E.v.y = h / 2 - (y1 + y2) / 2 * E.v.k; enquadrar();
+}
+$("btnTudo").onclick = verTudo;
+document.querySelectorAll("[data-zoom]").forEach(b => (b.onclick = () => zoom(+b.dataset.zoom)));
+addEventListener("resize", () => palco.hidden || enquadrar());
+palco.addEventListener("wheel", ev => {
+  if (ev.target.closest("#acoes")) return;
+  ev.preventDefault(); const r = palco.getBoundingClientRect();
+  zoom(Math.exp(-lim(ev.deltaY * (ev.deltaMode ? 24 : 1), -120, 120) * .0022), ev.clientX - r.left, ev.clientY - r.top);
+}, { passive: false });
+
+/* ---------- desenhar ---------- */
+function vazio(t) {
+  const sem = ![...itens.values()].some(i => !fora(i)) && !riscos.size;
+  $("vazioQuadro").hidden = !(t || sem); $("vazioQuadro").firstElementChild.textContent = t || "O quadro está limpo. Pregue uma nota, uma imagem ou um recorte de jornal. O que alguém mexe aqui aparece para todo o grupo.";
+}
+function desenhar() {
+  document.querySelectorAll("#papeis .item").forEach(e => fora(itens.get(e.dataset.id)) && e.remove());
+  [...itens.values()].sort((a, b) => a.ordem - b.ordem).forEach(i => desenharItem(i.id));
+  desenharFios(); desenharRiscos(); acoes(); vazio();
+}
+const XIS = `<svg class="xis" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5C30 30 66 62 98 96M96 3C70 34 34 60 4 97"/></svg>`;
+function desenharItem(id, suave = false) {
+  const i = itens.get(id); let e = no(id);
+  if (fora(i)) { e?.remove(); if (E.sel === id) E.sel = null; return; }
+  if (!e) { e = document.createElement("div"); e.dataset.id = id; e.tabIndex = 0; e.setAttribute("role", "group"); $("papeis").append(e); }
+  e.className = `item ${i.tipo}${i.riscado ? " riscado" : ""}${E.sel === id ? " sel" : ""}${E.ligar === id ? " ligando" : ""}${suave ? " suave" : ""}`;
+  e.dataset.cor = i.cor; e.style.cssText = `left:${i.x}px;top:${i.y}px;z-index:${ordemDe(i)};--w:${LARG[i.tipo]}px;--g:${i.giro}deg`;
+  e.setAttribute("aria-label", `${i.titulo || i.texto.slice(0, 60) || "Papel"}${i.riscado ? ", riscado" : ""}`);
+  const img = J.imagemOk(i.imagem) ? `<img src="${i.imagem}" alt="${esc(i.titulo)}" draggable="false">` : "", o = i.origem || {};
+  const dentro = (i.tipo === "recorte" ? `<p class="de">${esc([o.jornal, o.data].filter(Boolean).join(", "))}</p>${img}<h3>${esc(i.titulo)}</h3><p class="tx">${esc(i.texto)}</p>`
+    : i.tipo === "foto" ? `${img}${i.titulo ? `<h3>${esc(i.titulo)}</h3>` : ""}` : `${i.titulo ? `<h3>${esc(i.titulo)}</h3>` : ""}${i.texto ? `<p>${esc(i.texto)}</p>` : ""}`)
+    + XIS + `<button class="pino" type="button" tabindex="-1" title="Arraste até outro papel para ligar" aria-label="Alfinete: arraste até outro papel para ligar"></button>`;
+  if (e._dentro !== dentro) { e.innerHTML = dentro; e._dentro = dentro; }
+}
+// ordem é a hora em que o papel foi pego; vira uma posição pequena para o z-index
+const ordemDe = i => Math.max(1, Math.floor((i.ordem - 1.7e12) / 1000) % 2e9);
+const pino = i => ({ x: i.x + LARG[i.tipo] / 2, y: i.y + 14 });
+function curva(a, b) { const d = Math.hypot(b.x - a.x, b.y - a.y), q = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + Math.min(70, d * .16) };
+  return { d: `M${a.x} ${a.y}Q${q.x} ${q.y} ${b.x} ${b.y}`, meio: { x: (a.x + 2 * q.x + b.x) / 4, y: (a.y + 2 * q.y + b.y) / 4 } }; }
+function desenharFios() {
+  let svg = "", rot = ""; const presos = new Set();
+  fios.forEach(f => {
+    const a = itens.get(f.de), b = itens.get(f.para); if (fora(a) || fora(b)) return;
+    const c = curva(pino(a), pino(b)), cor = FIOS[f.cor]?.[1] || FIOS.vermelho[1];
+    svg += `<g class="${E.selFio === f.id ? "sel" : ""}"><path class="sombra" d="${c.d}" transform="translate(2 5)"/><path class="linha" d="${c.d}" style="stroke:${cor}"/><path class="alvo" data-fio="${f.id}" d="${c.d}"/></g>`;
+    presos.add(f.de).add(f.para);
+    if (f.rotulo) rot += `<button class="rotulo" type="button" data-fio="${f.id}" style="left:${c.meio.x}px;top:${c.meio.y}px">${esc(f.rotulo)}</button>`;
+  });
+  presos.forEach(id => { const q = pino(itens.get(id)); svg += `<circle cx="${q.x}" cy="${q.y}" r="9" fill="url(#latao)"/>`; });
+  if (E.mexendo?.tipo === "fio") svg += `<path class="linha" d="${curva(pino(itens.get(E.mexendo.id)), E.mexendo.p).d}" style="stroke:${FIOS.vermelho[1]}"/>`;
+  $("fios").innerHTML = `<defs><radialGradient id="latao" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#ffefc9"/><stop offset=".4" stop-color="#d7a65b"/><stop offset="1" stop-color="#7d5522"/></radialGradient></defs>` + svg; $("rotulos").innerHTML = rot;
+}
+const tracado = p => { let d = `M${+p[0]} ${+p[1]}`; for (let k = 2; k < p.length; k += 2) d += `L${+p[k]} ${+p[k + 1]}`; return p.length === 2 ? d + "l.1 0" : d; };
+function desenharRiscos() { $("riscos").innerHTML = [...riscos.values()].map(r => `<path data-risco="${r.id}" d="${tracado(r.pontos)}" style="stroke:${TINTAS[r.cor]?.[1] || TINTAS.preto[1]}"/>`).join(""); }
+
+/* ---------- escolher e agir ---------- */
+function escolher(id, fio = null) {
+  const antes = E.sel; E.sel = id; E.selFio = fio;
+  [antes, id].forEach(x => x && no(x)?.classList.toggle("sel", x === E.sel)); desenharFios(); acoes();
+}
+const tintas = (o, atual, nome) => `<div class="tintas" role="group" aria-label="Cor">${Object.entries(o).map(([k, [n, c]]) => `<button type="button" data-${nome}="${k}" style="--c:${c}" title="${n}" aria-label="${n}" aria-pressed="${k === atual}"></button>`).join("")}</div>`;
+function acoes() {
+  const i = itens.get(E.sel), f = fios.get(E.selFio); let h = "";
+  if (i && !fora(i)) h = `${i.tipo === "recorte" ? `<button class="btn" type="button" data-a="ler">Ler</button>` : `<button class="btn" type="button" data-a="editar">Editar</button>`}<button class="btn" type="button" data-a="ligar">Ligar</button>
+    <button class="btn" type="button" data-a="xis">${i.riscado ? "Tirar o risco" : "Riscar"}</button><button class="btn" type="button" data-a="girar">Girar</button>${i.tipo === "nota" || i.tipo === "etiqueta" ? tintas(CORES, i.cor, "cor") : ""}
+    <button class="btn perigo" type="button" data-a="guardar">Tirar do quadro</button>${i.autor_nome ? `<span class="por">Pregado por ${esc(i.autor_nome)}</span>` : ""}`;
+  else if (f) h = `<button class="btn" type="button" data-a="rotulo">${f.rotulo ? "Mudar o escrito" : "Escrever no fio"}</button>${tintas(FIOS, f.cor, "fiocor")}<button class="btn perigo" type="button" data-a="cortar">Cortar o fio</button>`;
+  const el = $("acoes"); el.hidden = !h || !!E.mexendo; if (el._h !== h) { el.innerHTML = h; el._h = h; }
+}
+$("acoes").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const i = itens.get(E.sel), f = fios.get(E.selFio), d = b.dataset;
+  if (d.cor) mudar("quadro_itens", i.id, { cor: d.cor });
+  else if (d.fiocor) mudar("quadro_fios", f.id, { cor: d.fiocor });
+  else if (d.a === "ler") lerRecorte(i);
+  else if (d.a === "editar") abrirPapel(i.tipo, i);
+  else if (d.a === "ligar") { modo("fio"); comecarLigar(i.id); }
+  else if (d.a === "xis") { mudar("quadro_itens", i.id, { riscado: !i.riscado }); window.Som?.tocar("papel", .5); }
+  else if (d.a === "girar") mudar("quadro_itens", i.id, { giro: i.giro >= 6 ? -6 : Math.round(i.giro + 3) });
+  else if (d.a === "guardar") tirar(i.id);
+  else if (d.a === "cortar") apagar("quadro_fios", f.id);
+  else if (d.a === "rotulo") { $("fRotulo").value = f.rotulo; $("dlgFio").showModal(); }
+};
+async function tirar(id) { E.sel = null; if (await mudar("quadro_itens", id, { guardado: true })) F.avisar("Guardado na gaveta."); }
+function lerRecorte(i) {
+  $("lerTitulo").textContent = i.titulo; $("lerTexto").textContent = i.texto;
+  const o = i.origem || {}; $("lerJornal").hidden = !o.edicao; $("lerJornal").href = `jornal.html?e=${encodeURIComponent(o.edicao || "")}&p=${encodeURIComponent(o.peca || "")}`;
+  $("dlgLer").showModal();
+}
+$("formFio").onsubmit = ev => { ev.preventDefault(); $("dlgFio").close(); if (fios.has(E.selFio)) mudar("quadro_fios", E.selFio, { rotulo: $("fRotulo").value.trim() }); };
+
+/* ---------- modos ---------- */
+function modo(m) {
+  E.modo = palco.dataset.modo = m; if (E.ligar) { const x = E.ligar; E.ligar = null; no(x)?.classList.remove("ligando"); }
+  document.querySelectorAll(".ferramentas [data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === m));
+  $("tintas").hidden = m !== "riscar"; if (m !== "mover") escolher(null);
+  dizer({ fio: "Toque no primeiro papel", riscar: "Desenhe sobre o quadro", borracha: "Passe sobre um risco para apagar" }[m]);
+}
+function dizer(t) { $("aviso").hidden = !t; $("aviso").textContent = t || ""; }
+document.querySelectorAll(".ferramentas [data-modo]").forEach(b => (b.onclick = () => modo(E.modo === b.dataset.modo ? "mover" : b.dataset.modo)));
+const pintarTintas = () => { $("tintas").innerHTML = tintas(TINTAS, E.tinta, "tinta"); };
+pintarTintas(); $("tintas").onclick = ev => { const b = ev.target.closest("[data-tinta]"); if (b) { E.tinta = b.dataset.tinta; pintarTintas(); } };
+function comecarLigar(id) { E.ligar = id; no(id)?.classList.add("ligando"); dizer("Agora toque no outro papel"); }
+async function ligar(de, para) {
+  if (de === para) return;
+  const ja = [...fios.values()].find(f => (f.de === de && f.para === para) || (f.de === para && f.para === de));
+  if (ja) { escolher(null, ja.id); F.avisar("Esses dois já estão ligados."); return; }
+  const r = await criar("quadro_fios", { de, para }); if (r) { escolher(null, r.id); window.Som?.tocar("pano", .5); }
+}
+function tocarParaLigar(id) { if (!E.ligar) comecarLigar(id); else if (E.ligar !== id) { const de = E.ligar; modo("mover"); ligar(de, id); } else modo("mover"); }
+
+/* ---------- dedos e mouse ---------- */
+const dedos = new Map(); let pinca = null, ultimoToque = null;
+const itemEm = ev => document.elementsFromPoint(ev.clientX, ev.clientY).map(e => e.closest?.(".item")).find(Boolean)?.dataset.id;
+palco.addEventListener("pointerdown", ev => {
+  if (ev.target.closest("#acoes,#zoom,#tintas") || ev.button > 1) return;
+  dedos.set(ev.pointerId, ev); palco.setPointerCapture(ev.pointerId);
+  if (dedos.size === 2) { cancelarGesto(); const [a, b] = [...dedos.values()]; pinca = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; return; }
+  if (dedos.size > 2) return;
+  // o fio passa por cima do papel: no alfinete, quem vale é o alfinete
+  const p = ponto(ev), pinoEm = ev.button === 1 ? null : document.elementsFromPoint(ev.clientX, ev.clientY).find(e => e.matches(".pino"));
+  const el = ev.button === 1 ? null : E.modo === "fio" ? no(itemEm(ev)) : (pinoEm || ev.target).closest(".item"), id = el?.dataset.id, fio = ev.button === 1 ? null : ev.target.closest("[data-fio]")?.dataset.fio;
+  if (E.modo === "riscar" && ev.button === 0) { E.mexendo = { tipo: "risco", pts: [Math.round(p.x), Math.round(p.y)] }; return; }
+  if (E.modo === "borracha" && ev.button === 0) { E.mexendo = { tipo: "borracha" }; borracha(ev); return; }
+  if (id && pinoEm && E.modo === "mover") E.mexendo = { tipo: "fio", id, p, ini: ev };
+  else if (id) { const i = itens.get(id); E.mexendo = { tipo: "item", id, dx: p.x - i.x, dy: p.y - i.y, de: { x: i.x, y: i.y, ordem: i.ordem }, ini: ev }; }
+  else E.mexendo = { tipo: "pan", fio, ini: ev, vx: E.v.x, vy: E.v.y };
+});
+const andou = (m, ev) => m.andou || (m.andou = Math.hypot(ev.clientX - m.ini.clientX, ev.clientY - m.ini.clientY) > (ev.pointerType === "touch" ? 9 : 4));
+palco.addEventListener("pointermove", ev => {
+  if (!dedos.has(ev.pointerId)) return; dedos.set(ev.pointerId, ev);
+  if (pinca && dedos.size === 2) {
+    const [a, b] = [...dedos.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x = (a.clientX + b.clientX) / 2, y = (a.clientY + b.clientY) / 2, r = palco.getBoundingClientRect();
+    E.v.x += x - pinca.x; E.v.y += y - pinca.y; zoom(d / (pinca.d || 1), x - r.left, y - r.top); pinca = { d, x, y }; return;
+  }
+  const m = E.mexendo; if (!m) return;
+  const p = ponto(ev);
+  if (m.tipo === "risco") {
+    const t = m.pts, n = t.length; if (Math.hypot(p.x - t[n - 2], p.y - t[n - 1]) < 5 || n >= 1600) return;
+    t.push(Math.round(p.x), Math.round(p.y));
+    if (!m.el) { m.el = document.createElementNS("http://www.w3.org/2000/svg", "path"); m.el.style.stroke = TINTAS[E.tinta][1]; $("riscos").append(m.el); }
+    m.el.setAttribute("d", tracado(t));
+  } else if (m.tipo === "borracha") borracha(ev);
+  else if (!andou(m, ev)) return;
+  else if (m.tipo === "pan") { palco.classList.add("pan"); E.v.x = m.vx + ev.clientX - m.ini.clientX; E.v.y = m.vy + ev.clientY - m.ini.clientY; enquadrar(); }
+  else if (m.tipo === "fio") { m.p = p; desenharFios(); }
+  else if (m.tipo === "item") {
+    const i = itens.get(m.id); if (fora(i)) { E.mexendo = null; return; }
+    if (!m.pegou) { m.pegou = true; i.ordem = Date.now(); desenharItem(m.id); no(m.id).classList.add("pegando"); acoes(); }
+    i.x = Math.round(lim(p.x - m.dx, 0, L - LARG[i.tipo])); i.y = Math.round(lim(p.y - m.dy, 0, A - 120));
+    const e = no(m.id); e.style.left = i.x + "px"; e.style.top = i.y + "px"; desenharFios();
+  }
+});
+function cancelarGesto() {
+  const m = E.mexendo; E.mexendo = null; palco.classList.remove("pan"); if (!m) return;
+  if (m.tipo === "item" && m.pegou) { Object.assign(itens.get(m.id) || {}, m.de); desenharItem(m.id); }
+  m.el?.remove(); desenharFios(); acoes();
+}
+function soltar(ev) {
+  if (!dedos.delete(ev.pointerId)) return;
+  if (pinca) { if (!dedos.size) pinca = null; return; }
+  if (ev.type === "pointercancel") return cancelarGesto();
+  const m = E.mexendo; if (!m) return; E.mexendo = null; palco.classList.remove("pan");
+  if (m.tipo === "risco") { m.el?.remove(); if (m.pts.length > 2) { const el = m.el; $("riscos").append(el); criar("quadro_riscos", { pontos: m.pts, cor: E.tinta }).then(r => r || el.remove()); vazio(); } return; }
+  if (m.tipo === "borracha") return;
+  if (m.tipo === "fio") { desenharFios(); acoes(); const alvo = itemEm(ev); if (!m.andou) escolher(m.id); else if (alvo) ligar(m.id, alvo); return; }
+  if (m.tipo === "item" && m.pegou) {
+    const i = itens.get(m.id); if (!i) return;
+    no(m.id)?.classList.remove("pegando"); mudar("quadro_itens", m.id, { x: i.x, y: i.y, ordem: i.ordem }, { de: m.de }); return;
+  }
+  if (m.andou) return;
+  // toque parado
+  if (E.modo === "fio") { ultimoToque = null; if (m.id) tocarParaLigar(m.id); return; }
+  const duplo = ultimoToque && ev.timeStamp - ultimoToque.t < 380 && ultimoToque.id === (m.id || "") && Math.hypot(ev.clientX - ultimoToque.x, ev.clientY - ultimoToque.y) < 24;
+  ultimoToque = duplo ? null : { t: ev.timeStamp, id: m.id || "", x: ev.clientX, y: ev.clientY };
+  if (m.id) {
+    escolher(m.id); if (duplo) { const i = itens.get(m.id); i.tipo === "recorte" ? lerRecorte(i) : abrirPapel(i.tipo, i); }
+  } else if (m.fio && E.modo === "mover") escolher(null, m.fio);
+  else if (E.modo === "mover") { escolher(null); if (duplo) abrirPapel("nota", null, ponto(ev)); }
+}
+palco.addEventListener("pointerup", soltar); palco.addEventListener("pointercancel", soltar);
+function borracha(ev) { document.elementsFromPoint(ev.clientX, ev.clientY).forEach(e => e.dataset?.risco && riscos.has(e.dataset.risco) && apagar("quadro_riscos", e.dataset.risco)); }
+
+/* ---------- teclado ---------- */
+$("papeis").addEventListener("focusin", ev => { const id = ev.target.closest(".item")?.dataset.id; if (id && ev.target.matches(":focus-visible") && E.modo === "mover" && !E.mexendo) escolher(id); });
+$("rotulos").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); escolher(null, ev.target.dataset.fio); } });
+let passo = null;
+addEventListener("keydown", ev => {
+  if (palco.hidden || ev.target.closest("input,textarea,select,dialog")) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); return desfazer(); }
+  if (ev.key === "Escape") { modo("mover"); return escolher(null); }
+  const i = itens.get(E.sel || ev.target.closest(".item")?.dataset.id), botao = ev.target.closest("button,a"); if (!i || fora(i) || botao) return;
+  if (ev.key === "Enter") { ev.preventDefault(); if (E.modo === "fio") tocarParaLigar(ev.target.closest(".item")?.dataset.id || i.id); else i.tipo === "recorte" ? lerRecorte(i) : abrirPapel(i.tipo, i); }
+  else if (ev.key === "Delete") tirar(i.id);
+  else {
+    const s = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!s) return;
+    ev.preventDefault(); const n = ev.shiftKey ? 60 : 15;
+    if (passo && passo.id !== i.id) passo.gravar();
+    if (!passo) { const de = { x: i.x, y: i.y }; passo = { id: i.id, gravar() { clearTimeout(passo.t); passo = null; mudar("quadro_itens", i.id, { x: i.x, y: i.y }, { de }); } }; }
+    i.x = lim(i.x + s[0] * n, 0, L - LARG[i.tipo]); i.y = lim(i.y + s[1] * n, 0, A - 120); desenharItem(i.id); desenharFios();
+    clearTimeout(passo.t); passo.t = setTimeout(passo.gravar, 500);
+  }
+});
+
+/* ---------- pregar e editar ---------- */
+document.querySelectorAll("[data-novo]").forEach(b => (b.onclick = () => abrirPapel(b.dataset.novo)));
+const NOMES = { nota: ["Nova nota", "Editar nota"], foto: ["Nova imagem", "Editar legenda"], etiqueta: ["Novo título", "Editar título"] };
+function abrirPapel(tipo, i = null, em = null, arquivo = null) {
+  modo("mover"); E.editando = { tipo, i }; E.novoEm = em; E.arquivo = arquivo;
+  $("dlgTitulo").textContent = NOMES[tipo][i ? 1 : 0]; $("pArquivo").hidden = tipo !== "foto" || !!i; $("nomeArquivo").textContent = arquivo ? "Imagem colada" : "";
+  $("rotTitulo").textContent = { nota: "Título", foto: "Legenda", etiqueta: "Escrito" }[tipo]; $("pTextoCampo").hidden = tipo !== "nota";
+  $("pTitulo").value = i?.titulo || ""; $("pTexto").value = i?.texto || ""; $("formPapel").querySelector("[type=submit]").textContent = i ? "Guardar" : "Pregar";
+  $("dlgPapel").showModal(); if (tipo !== "foto" || i || arquivo) $("pTitulo").focus();
+}
+$("btnArquivo").onclick = () => { $("arquivo").value = ""; $("arquivo").click(); };
+$("arquivo").onchange = () => { E.arquivo = $("arquivo").files[0] || E.arquivo; $("nomeArquivo").textContent = E.arquivo?.name || ""; };
+$("formPapel").onsubmit = async ev => {
+  ev.preventDefault();
+  const { tipo, i } = E.editando, titulo = $("pTitulo").value.trim(), texto = tipo === "nota" ? $("pTexto").value.trim() : "", ok = ev.submitter || $("formPapel").querySelector("[type=submit]");
+  if (tipo !== "foto" && !titulo && !texto) { F.avisar("Escreva alguma coisa primeiro.", true); return; }
+  if (tipo === "foto" && !i && !E.arquivo) { F.avisar("Escolha a imagem primeiro.", true); return; }
+  ok.disabled = true;
+  try {
+    if (i) { if (!(await mudar("quadro_itens", i.id, { titulo, texto }))) return; }
+    else {
+      const imagem = tipo === "foto" ? (await J.prepararImagem(E.arquivo, { lado: 560, limite: 110000 })).src : null;
+      const c = E.novoEm || { x: (palco.clientWidth / 2 - E.v.x) / E.v.k + Math.random() * 90 - 45, y: (palco.clientHeight / 2 - E.v.y) / E.v.k - 90 + Math.random() * 70 - 35 };
+      const r = await criar("quadro_itens", { tipo, titulo, texto, imagem, x: Math.round(lim(c.x - LARG[tipo] / 2, 0, L - LARG[tipo])), y: Math.round(lim(c.y - 14, 0, A - 120)),
+        giro: +(Math.random() * 5 - 2.5).toFixed(1), ordem: Date.now(), cor: tipo === "nota" ? "amarelo" : "papel", autor_nome: conta.nome.slice(0, 120) });
+      if (!r) return; escolher(r.id); window.Som?.tocar("papel", .5);
+    }
+    $("dlgPapel").close();
+  } catch (e) { F.avisar(e.message, true); } finally { ok.disabled = false; }
+};
+addEventListener("paste", ev => {
+  const f = [...(ev.clipboardData?.files || [])].find(x => x.type.startsWith("image/"));
+  if (!f || palco.hidden || document.querySelector("dialog[open]")) return;
+  ev.preventDefault(); abrirPapel("foto", null, null, f);
+});
+
+/* ---------- gaveta ---------- */
+function gaveta() {
+  const l = [...itens.values()].filter(i => i.guardado).sort((a, b) => (a.atualizado_em < b.atualizado_em ? 1 : -1));
+  $("listaGaveta").innerHTML = l.map(i => `<li data-id="${i.id}"><span>${esc(i.titulo || i.texto || "Imagem sem legenda")}</span><button class="btn" type="button" data-g="volta">Pôr de volta</button>${F.podeMexer(i.autor) ? `<button class="btn perigo" type="button" data-g="apaga">Apagar</button>` : ""}</li>`).join("") || `<li class="dica">A gaveta está vazia.</li>`;
+}
+$("btnGaveta").onclick = () => { gaveta(); $("dlgGaveta").showModal(); };
+$("listaGaveta").onclick = async ev => {
+  const b = ev.target.closest("[data-g]"); if (!b) return; const id = b.closest("li").dataset.id, i = itens.get(id);
+  if (b.dataset.g === "volta") { if (await mudar("quadro_itens", id, { guardado: false })) { $("dlgGaveta").close(); centrar(i); escolher(id); } }
+  else if (confirm("Apagar este papel de vez, com os fios dele? Não dá para desfazer.") && (await F.rodar(sb.from("quadro_itens").delete().eq("id", id), "Apagado."))) { itens.delete(id); fios.forEach((f, k) => (f.de === id || f.para === id) && fios.delete(k)); gaveta(); }
+};
+iniciar();
+</script>
+<script src="som.js"></script>
+<script src="portal-link.js"></script>
+<script src="tema-mundo.js"></script>
+</body>
+</html>

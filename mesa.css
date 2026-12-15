@@ -1,0 +1,33 @@
+/* Mesa escura: o que Jornais e Quadro de investigação têm em comum (topo, botões, campos, login, avisos). */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--lm-texto);font:400 17px/1.5 var(--lm-texto-fonte);background:linear-gradient(180deg,#221a12 0,#14120f 400px) no-repeat var(--lm-bg)}
+.mesa{max-width:1320px;margin:0 auto;padding:28px 32px 60px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;max-width:1320px;margin:0 auto;padding:22px 32px 18px;border-bottom:1px solid var(--lm-linha)}
+.topo h1{margin:0;font:600 clamp(24px,3vw,36px)/1.1 var(--lm-display);letter-spacing:.03em;color:var(--lm-ouro-vivo)}
+.quem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--lm-texto-2);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid #6b5640;background:var(--lm-painel);color:var(--lm-texto);
+  font:500 15px/1.2 var(--lm-texto-fonte);text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.btn:hover,.btn[aria-pressed=true],.btn[aria-expanded=true]{background:var(--lm-painel-2);border-color:var(--lm-ouro)}
+.btn:disabled{opacity:.4;cursor:default;border-color:#6b5640}
+.btn.ouro{background:var(--lm-ouro);border-color:var(--lm-ouro-vivo);color:#20170c;font:600 14px/1.2 var(--lm-display);letter-spacing:.06em}
+.btn.ouro:hover{background:var(--lm-ouro-vivo)}
+.btn.perigo{color:#ffb2a6}.btn.perigo:hover{border-color:var(--lm-erro)}
+.campo{display:grid;gap:5px;color:var(--lm-ouro);font-size:14px;font-weight:700}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid #6b5640;background:var(--lm-bg);color:var(--lm-texto);font:400 16px/1.4 var(--lm-texto-fonte)}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--lm-ouro)}
+::placeholder{color:var(--lm-apagado);opacity:1}
+.marca{display:flex;align-items:center;gap:9px;min-height:44px;color:var(--lm-texto-2);font-size:15px}
+.marca input{width:19px;height:19px;accent-color:var(--lm-ouro)}
+.dica,.estado{color:var(--lm-texto-2);font-size:15px}
+.vazio{padding:56px 16px;text-align:center;color:var(--lm-texto-2)}
+.entrar{display:grid;gap:16px;max-width:400px;margin:7vh auto;padding:28px;border-radius:16px;background:var(--lm-painel);border:1px solid var(--lm-linha-forte);box-shadow:0 24px 60px #000a}
+.entrar h2{margin:0;font:600 24px var(--lm-display);color:var(--lm-ouro-vivo)}.entrar p{margin:0;color:var(--lm-texto-2)}
+.entrar .erro{color:#ffb2a6}
+#toast{position:fixed;left:50%;bottom:24px;z-index:9995;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,520px);padding:13px 22px;border-radius:14px;background:#1b1713f2;border:1px solid var(--lm-linha-forte);color:var(--lm-texto);box-shadow:0 8px 22px #0009;transition:transform .3s var(--lm-ease),opacity .2s}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast.erro{background:#2a1714;border-color:var(--lm-erro);color:#ffb2a6}
+#toast a{color:var(--lm-ouro-vivo)}
+@media(max-width:640px){.mesa{padding:20px 16px 60px}.topo{padding:16px}#toast{bottom:70px;width:max-content}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

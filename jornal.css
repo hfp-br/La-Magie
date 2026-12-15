@@ -1,0 +1,103 @@
+/* A folha de jornal: um objeto de papel sobre a mesa escura. Tudo se mede
+   pela largura da própria folha (container), na leitura e na prévia da oficina. */
+.folha{--papel:#eadfc4;--tinta:#241a11;--tinta-2:#54432f;--rubrica:#8a2b1c;--nome:'Grenze Gotisch','IM Fell English',serif;--tit:'IM Fell English',Georgia,serif;
+  container-type:inline-size;position:relative;width:100%;max-width:1020px;margin:0 auto;color:var(--tinta);
+  font:17px/1.42 'IM Fell English',Georgia,serif;box-shadow:0 18px 40px #0008;
+  background:radial-gradient(120% 70% at 8% 0,#b98f4b2e,transparent 55%),radial-gradient(90% 60% at 100% 100%,#8a5a2a3d,transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .45' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23r)' opacity='.42'/%3E%3C/svg%3E"),var(--papel)}
+.folha .miolo{padding:clamp(18px,4cqw,44px)}
+.folha h1,.folha h2,.folha h3,.folha p,.folha figure{margin:0}
+.folha h2{font:400 25px/1.1 var(--tit);text-wrap:balance}
+.folha .tinta{display:inline-block;background:var(--tinta);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+
+/* cabeçalho */
+.folha .cabecalho{text-align:center;margin-bottom:20px}
+.folha .tira{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;padding:5px 2px;border-top:1px solid;border-bottom:1px solid;font-size:15px}
+.folha .tira span:first-child{text-align:left}.folha .tira span:last-child{text-align:right}
+.folha .nome{display:flex;align-items:center;justify-content:center;gap:3cqw;padding:14px 0 8px}
+.folha .nome h1{font:700 clamp(38px,10.5cqw,108px)/.92 var(--nome);overflow-wrap:anywhere;min-width:0;text-wrap:balance}
+.folha .nome .tinta{flex:none;width:clamp(30px,8cqw,74px);aspect-ratio:1}
+.folha .lema{font-style:italic;font-size:18px;padding-bottom:10px}
+.folha .cabecalho::after{content:'';display:block;height:7px;border-top:3px solid;border-bottom:1px solid}
+
+/* matérias */
+.folha .peca{position:relative}
+.folha .corpo,.folha .procurado,.folha .anuncio,.folha .boato{overflow-wrap:break-word}
+.folha .corpo p{text-align:justify;hyphens:auto}
+.folha .corpo p+p{text-indent:1.3em}
+.folha .linha-fina{font-style:italic;color:var(--tinta-2)}
+.folha .corpo .assina{text-align:right;text-indent:0;font-style:italic;margin-top:6px}
+.folha .fig{break-inside:avoid;margin-bottom:12px}
+.folha .fig img{display:block;width:100%;border:1px solid var(--tinta);outline:1px solid var(--tinta);outline-offset:2px;mix-blend-mode:multiply;filter:sepia(.35)}
+.folha .fig figcaption{font-size:15px;line-height:1.25;font-style:italic;text-align:center;margin-top:7px;color:var(--tinta-2)}
+.folha .vinheta{text-align:center}
+.folha .vinheta .tinta{width:92px;height:92px}
+.folha .manchete{padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid}
+.folha .manchete h2{font-size:clamp(31px,6.4cqw,66px);line-height:1;text-align:center;margin-bottom:10px}
+.folha .manchete .linha-fina{text-align:center;font-size:20px;line-height:1.3;max-width:46ch;margin:0 auto 16px;text-wrap:balance}
+.folha .manchete>.fig img{max-height:460px;object-fit:cover}
+.folha .manchete .corpo{columns:3 220px;column-gap:26px;column-rule:1px solid #241a1166}
+.folha .manchete .corpo>p:first-of-type::first-letter,.folha .destaque .corpo>p:first-of-type::first-letter{float:left;font:700 4.1em/.74 var(--nome);padding:.07em .08em 0 0;color:var(--rubrica)}
+.folha .destaques{display:grid;grid-template-columns:1fr 1fr;gap:20px 26px;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid}
+.folha .destaque:nth-child(even){border-left:1px solid #241a1166;padding-left:26px;margin-left:-13px}
+.folha .destaque:last-child:nth-child(odd){grid-column:1/-1}
+.folha .destaque:last-child:nth-child(odd) .corpo{columns:2 240px;column-gap:26px}
+.folha .destaque h2{font-size:clamp(25px,3.6cqw,36px);margin-bottom:6px}
+.folha .destaque .linha-fina{margin-bottom:10px}
+.folha .destaque>.fig img{max-height:300px;object-fit:cover}
+
+/* colunas corridas */
+.folha .colunas{column-gap:26px;column-rule:1px solid #241a1166}
+.folha .colunas.n2{columns:2 240px}.folha .colunas.n3{columns:3 220px}
+.folha .colunas>*{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #241a1166}
+.folha .colunas>:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.folha .noticia h2{break-after:avoid;margin-bottom:5px}
+.folha .noticia .linha-fina{margin-bottom:7px;line-height:1.25;break-after:avoid}
+.folha .boatos{break-inside:avoid}
+.folha .boatos h3{font:600 27px/1 var(--nome);text-align:center;margin-bottom:8px;color:var(--rubrica)}
+.folha .boato{font-style:italic;padding:7px 0}
+.folha .boato+.boato{border-top:1px dotted var(--tinta)}
+.folha .colunas>.procurado{break-inside:avoid;border:3px double var(--tinta);padding:14px;text-align:center}
+.folha .grito{font:700 38px/1 var(--nome);margin-bottom:10px;color:var(--rubrica)}
+.folha .procurado h2{font-size:28px}
+.folha .procurado .linha-fina{margin:4px 0}
+.folha .recompensa{margin-top:10px;padding-top:8px;border-top:1px solid;font-size:24px;line-height:1.15}
+.folha .recompensa span{display:block;font-size:15px;font-style:italic}
+
+/* anúncios */
+.folha .anuncios{display:grid;gap:14px;margin-top:22px;padding-top:20px;border-top:3px double}
+.folha .anuncios.n2{grid-template-columns:1fr 1fr}.folha .anuncios.n3{grid-template-columns:repeat(3,1fr)}
+.folha .anuncio{border:1px solid;outline:1px solid;outline-offset:-5px;padding:18px;text-align:center}
+.folha .anuncio h2{font-size:27px;margin-bottom:6px}
+.folha .anuncio .linha-fina{margin-top:8px}
+.folha .anuncio .vinheta .tinta{width:58px;height:58px}
+.folha .em-branco{text-align:center;font-style:italic;padding:60px 0;color:var(--tinta-2)}
+
+/* gazeta: romana, clara, sem vermelho */
+.folha.gazeta{--papel:#f0e8d5;--rubrica:#241a11;--nome:'IM Fell English SC','IM Fell English',serif}
+.folha.gazeta .nome h1{font-weight:400;font-size:clamp(32px,8.6cqw,88px)}
+.folha.gazeta .grito,.folha.gazeta .boatos h3{font-weight:400;font-size:28px}
+.folha.gazeta .corpo>p:first-of-type::first-letter{font-weight:400}
+/* pasquim: papel de embrulho, tinta carregada */
+.folha.pasquim{--papel:#d3bd92;--tinta:#1d140c;--tinta-2:#49351f;--rubrica:#1d140c;--nome:'Pirata One','Grenze Gotisch',serif;--tit:'Pirata One','IM Fell English',serif}
+.folha.pasquim .nome h1{font-weight:400;font-size:clamp(42px,12.5cqw,128px)}
+.folha.pasquim .tira{border-width:3px 0}
+.folha.pasquim .boatos{background:var(--tinta);color:var(--papel);padding:14px;border:0}
+.folha.pasquim .boatos h3{color:inherit;font-weight:400}.folha.pasquim .boato+.boato{border-color:var(--papel)}
+.folha.pasquim .grito{font-weight:400;font-size:44px}
+
+@container (max-width:640px){
+  .folha .destaques,.folha .anuncios.n2,.folha .anuncios.n3{grid-template-columns:1fr}
+  .folha .destaque:nth-child(even){border-left:0;padding-left:0;margin-left:0;border-top:1px solid #241a1166;padding-top:18px}
+  .folha .tira{grid-template-columns:1fr 1fr}
+  .folha .tira span:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center}
+  .folha .corpo p{text-align:left}
+}
+
+/* recortar para o quadro */
+.folha .recortar{position:absolute;top:0;right:0;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer;
+  font:600 13px/1 var(--lm-display);color:var(--lm-ouro-vivo);background:#1b1713f2;border:1px solid var(--lm-linha-forte);box-shadow:0 8px 22px #0009;opacity:0;transition:opacity .2s}
+.folha .recortar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.folha .peca:hover>.recortar,.folha .recortar:focus-visible{opacity:1}
+@media(hover:none){.folha .recortar{position:static;opacity:1;margin:8px 0 0 auto;display:flex;box-shadow:none}}
+@media print{.folha{box-shadow:none;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}.folha .recortar{display:none!important}}
