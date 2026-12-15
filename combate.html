@@ -37,6 +37,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .conta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.4);font-size:12px}
 .pill.mestre{background:rgba(112,82,51,.85);color:#fbf3df;border-color:rgba(60,40,20,.5)}
+.ornament .losango{width:8px;height:8px;border-radius:2px;background:currentColor;transform:rotate(45deg);flex:none}
 .ornament{display:flex;align-items:center;gap:10px;color:var(--gold);margin:12px 4px 16px;font-size:12px}
 .ornament::before,.ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 
@@ -117,6 +118,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ini input{width:54px;padding:4px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.65);text-align:center;font-size:18px;font-weight:700}
 .icone-btn{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;font-size:14px;padding:0;position:relative;
   transition:transform .18s var(--spring),background .18s}
+.icone-btn .ic-cond{width:16px;height:16px;background:currentColor;-webkit-mask:url(img/icones/codice.svg) center/contain no-repeat;mask:url(img/icones/codice.svg) center/contain no-repeat}
 .icone-btn:hover{background:#fff;transform:scale(1.08)}
 .icone-btn:active{transform:scale(.92)}
 .icone-btn .n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;line-height:16px;font-weight:700}
@@ -244,7 +246,7 @@ dialog::backdrop{background:rgba(30,20,10,.45);backdrop-filter:blur(2px)}
       <button id="btnSair" class="btn small" type="button" hidden>Sair</button>
     </div>
   </div>
-  <div class="ornament">✦</div>
+  <div class="ornament"><span class="losango" aria-hidden="true"></span></div>
 
   <main class="sheet">
     <div id="avisoMestreBanco" class="aviso" hidden>
@@ -589,7 +591,7 @@ function render() {
   $("avisoMestreBanco").hidden = !(mestre && !temBancoNpc);
   if (!usuario || !batalha) { jaRenderizados = new Set(); return; }
 
-  $("combateNome").textContent = (batalha.nome || "Combate") + (batalha.treino ? " · treino" : "");
+  $("combateNome").textContent = (batalha.nome || "Combate") + (batalha.treino ? ", treino" : "");
   const rod = $("rodada");
   const textoRodada = `Rodada ${batalha.rodada}`;
   if (rod.textContent !== textoRodada) { rod.textContent = textoRodada; rod.classList.remove("bump"); void rod.offsetWidth; rod.classList.add("bump"); }
@@ -631,7 +633,7 @@ function cardHtml(p, i) {
   const st = conduz() ? statsDe(p) : null;
   const mexeCond = conduz() && (p.tipo !== "jogador" || p.instancia);
   const retratoUrl = p.retrato || (p.tipo === "jogador" ? fichas.get(p.origem_id)?.retrato_url : "");
-  const tipoTxt = { jogador: "Jogador", npc: "NPC", monstro: "Monstro" }[p.tipo] + (p.instancia ? " · cópia" : "");
+  const tipoTxt = { jogador: "Jogador", npc: "NPC", monstro: "Monstro" }[p.tipo] + (p.instancia ? ", cópia" : "");
   const caido = st && st.pv.atual <= 0;
 
   let barras = "";
@@ -664,7 +666,7 @@ function cardHtml(p, i) {
     ? `<div class="tracker">${AcoesTurno.bolinhasHtml(AcoesTurno.estado(minhas), { clicavel: mestre, pid: p.id })}${mestre ? `<select data-at-extra="${p.id}" title="Dar uma ação a mais nesta rodada (ex.: Emboscar)"><option value="">+1 ação…</option>${AcoesTurno.SLOTS.filter(([k]) => k !== "reacao").map(([k, r]) => `<option value="${k}">+1 ${r}</option>`).join("")}</select>` : ""}</div>`
     : "";
   const logAcoes = veTracker && minhas.length
-    ? `<h4>Ações nesta rodada</h4><ul class="acao-log">${minhas.map(a => `<li class="${a.status === "recusada" ? "recusada" : ""}"><div class="acao-txt"><strong>${esc(a.nome)}</strong> · ${esc(AcoesTurno.ROTULO[a.tipo] || a.tipo)}${a.status === "recusada" ? " · recusada" : a.status === "vista" ? " · vista" : a.origem === "mestre" ? " · marcada pelo mestre" : ""}${a.descricao ? `<small>${esc(a.descricao)}</small>` : ""}</div>${mestre ? `<button class="remover" type="button" data-at-remover="${a.id}" title="${a.origem === "mestre" ? "Apagar marcação" : "Recusar / desfazer"}">✕</button>` : ""}</li>`).join("")}</ul>`
+    ? `<h4>Ações nesta rodada</h4><ul class="acao-log">${minhas.map(a => `<li class="${a.status === "recusada" ? "recusada" : ""}"><div class="acao-txt"><strong>${esc(a.nome)}</strong>, ${esc(AcoesTurno.ROTULO[a.tipo] || a.tipo)}${a.status === "recusada" ? ", recusada" : a.status === "vista" ? ", vista" : a.origem === "mestre" ? ", marcada pelo mestre" : ""}${a.descricao ? `<small>${esc(a.descricao)}</small>` : ""}</div>${mestre ? `<button class="remover" type="button" data-at-remover="${a.id}" title="${a.origem === "mestre" ? "Apagar marcação" : "Recusar / desfazer"}">✕</button>` : ""}</li>`).join("")}</ul>`
     : "";
 
   const menu = conduz() ? `<div class="menu-admin">
@@ -684,7 +686,7 @@ function cardHtml(p, i) {
     </div>
     <div class="lateral">
       <div class="ini"><small>Iniciativa</small>${iniciativa}</div>
-      <button class="icone-btn" type="button" data-expandir="${p.id}" title="Condições" aria-expanded="${abertos.has(p.id)}">✦${conds.length ? `<span class="n">${conds.length}</span>` : ""}</button>
+      <button class="icone-btn" type="button" data-expandir="${p.id}" title="Condições" aria-expanded="${abertos.has(p.id)}"><span class="ic-cond" aria-hidden="true"></span>${conds.length ? `<span class="n">${conds.length}</span>` : ""}</button>
       ${menu}
     </div>
     <div class="painel"><div><div class="painel-inner">${logAcoes}<h4>Condições</h4>${listaCond}${addCond}</div></div></div>
@@ -862,7 +864,7 @@ function avisoAcaoRecebida(a) {
   const p = participantes.find(x => x.id === a.participante_id);
   const desc = String(a.descricao || "");
   AcoesTurno.toast(
-    `<b>${esc(p?.nome || "Jogador")}: ${esc(a.nome)}</b>${esc(AcoesTurno.ROTULO[a.tipo] || a.tipo)}${a.fonte ? " · " + esc(a.fonte) : ""}${desc ? `<div style="margin-top:6px;white-space:pre-wrap;max-height:180px;overflow:auto;font-size:.86rem">${esc(desc.length > 900 ? desc.slice(0, 900) + "…" : desc)}</div>` : ""}`,
+    `<b>${esc(p?.nome || "Jogador")}: ${esc(a.nome)}</b>${esc(AcoesTurno.ROTULO[a.tipo] || a.tipo)}${a.fonte ? ", " + esc(a.fonte) : ""}${desc ? `<div style="margin-top:6px;white-space:pre-wrap;max-height:180px;overflow:auto;font-size:.86rem">${esc(desc.length > 900 ? desc.slice(0, 900) + "…" : desc)}</div>` : ""}`,
     { ms: 0, botoes: [
       { texto: "Recusar", acao: async () => { if (await statusAcao(a.id, "recusada")) render(); } },
       { texto: "Ok", pri: true, acao: async () => { if (await statusAcao(a.id, "vista")) render(); } }
@@ -934,7 +936,7 @@ function desenharOpcoes() {
       <label>qtd <input type="number" min="1" max="20" value="1" data-qtd></label>`;
     return `<div class="opcao${jaEsta ? " ja" : ""}${jaEsta && tipo !== "jogador" ? " repete" : ""}" data-add-id="${esc(it.id)}">
       ${retrato ? `<img class="retrato" src="${esc(retrato)}" alt="" loading="lazy">` : `<div class="retrato">${esc(iniciais(nome))}</div>`}
-      <div><div class="nome" style="font-size:14px">${esc(nome)}</div><div class="dica">${jaEsta ? (tipo === "jogador" ? "já está no combate" : "já está no combate · adicionar de novo cria cópia com PV próprio") : (tipo === "jogador" ? "Jogador" : tipo === "npc" ? "NPC" : "Monstro")}</div></div>
+      <div><div class="nome" style="font-size:14px">${esc(nome)}</div><div class="dica">${jaEsta ? (tipo === "jogador" ? "já está no combate" : "já está no combate, adicionar de novo cria cópia com PV próprio") : (tipo === "jogador" ? "Jogador" : tipo === "npc" ? "NPC" : "Monstro")}</div></div>
       <div class="opcao-conf">${conf}<label><input type="checkbox" data-oculto> oculto</label><button class="btn small primary" type="button" data-confirmar>Adicionar</button></div>
     </div>`;
   }).join("");
@@ -1074,7 +1076,7 @@ async function adicionarEquipe(eq, oculto) {
   }
   await carregarFontes();
   render();
-  aviso(`${eq.nome}: ${entrou} entrou${entrou === 1 ? "" : "ram"} no combate${ja ? ` · ${ja} já estava${ja === 1 ? "" : "m"}` : ""}.`);
+  aviso(`${eq.nome}: ${entrou} entrou${entrou === 1 ? "" : "ram"} no combate${ja ? `, ${ja} já estava${ja === 1 ? "" : "m"}` : ""}.`);
 }
 
 $("opcoesAdicionar").addEventListener("click", async e => {

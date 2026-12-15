@@ -47,7 +47,7 @@ window.CondicoesEfeitos = (() => {
     return `${TIPOS[efeito.type]} ${sinal(efeito.bonus)}`;
   }
 
-  const descreverLista = lista => normalizar(lista).map(descrever).join(" · ");
+  const descreverLista = lista => normalizar(lista).map(descrever).join(", ");
 
   function campo(rotulo, entrada) {
     const label = document.createElement("label");

@@ -72,7 +72,7 @@
     el.innerHTML = `<button type="button" aria-label="Fechar" style="float:right;border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:inherit">×</button>
       <strong>${acabou ? "⚠ Mantimentos esgotados" : "⏳ Mantimentos acabando"}</strong>
       <ul style="margin:6px 0 8px;padding-left:18px">${lista.map(x => `<li>${esc(x.t.nome)} <span style="opacity:.75">(${esc(x.t.baseNome)})</span>: ${x.acabou ? `acabou em ${fd(partes(x.fim + 1))}` : `dura até ${fd(partes(x.fim))}`}</li>`).join("")}</ul>
-      <a href="${LINK_BASE}" style="color:#8e2a1f;font-weight:600">Abrir a base →</a>`;
+      <a href="${LINK_BASE}" style="color:#8e2a1f;font-weight:600">Abrir a base</a>`;
     el.querySelector("button").onclick = () => { fechadoChave = chave; el.remove(); };
   }
 

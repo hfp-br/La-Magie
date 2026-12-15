@@ -26,7 +26,7 @@
     s.setAttribute('role','img');
     s.setAttribute('aria-label',f.nome);
     const titulo=document.createElementNS(NS,'title');
-    titulo.textContent=`${f.nome} · ${Math.round(f.luz*100)}% iluminada`;
+    titulo.textContent=`${f.nome}, ${Math.round(f.luz*100)}% iluminada`;
     s.append(titulo);
     const disco=document.createElementNS(NS,'circle');
     disco.setAttribute('r','1');disco.setAttribute('class','lua-sombra');s.append(disco);
@@ -68,7 +68,7 @@
     const f=fase(t);
     const w=document.createElement('span');
     w.className='lua-dia'+(f.principal?' lua-principal':'');
-    w.title=`${f.nome} · ${Math.round(f.luz*100)}% iluminada`;
+    w.title=`${f.nome}, ${Math.round(f.luz*100)}% iluminada`;
     w.append(svg(t));
     return w;
   }

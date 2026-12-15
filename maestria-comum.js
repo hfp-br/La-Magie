@@ -68,9 +68,9 @@
   const dataReal = iso => { try { return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch { return ""; } };
 
   function descreverRegistro(r) {
-    if (r.tipo === "iluminacao") { const g = grauDe(r.grau); return g.grau ? `Iluminação ${g.romano} · ${g.nome}` : "Iluminação retirada"; }
+    if (r.tipo === "iluminacao") { const g = grauDe(r.grau); return g.grau ? `Iluminação ${g.romano}, ${g.nome}` : "Iluminação retirada"; }
     const c = categoria(r.tipo, r.categoria);
-    return `${r.tipo === "pm" ? "Maestria do PM" : "Maestria do PV"} · ${c ? c.nome : r.categoria} +${num(r.pontos)}`;
+    return `${r.tipo === "pm" ? "Maestria do PM" : "Maestria do PV"}, ${c ? c.nome : r.categoria} +${num(r.pontos)}`;
   }
 
   window.MaestriaRegras = { PV, PM, ILUMINACAO, ATRIBUTOS, MESES, grauDe, categoria, bonusPV, bonusPM, dataJogo, dataReal, descreverRegistro };

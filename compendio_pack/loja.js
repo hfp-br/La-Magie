@@ -41,7 +41,7 @@
   }
   const converterPc = (pc, moeda) => pc / ((EM_TIBARES[moeda] || 1) * 10);
   const totalPc = c => c.pc + c.pp * 10 + (c.t || 0) * 10 + c.po * 100 + c.pl * 1000;
-  const bolsaTexto = c => MOEDAS.filter(([k]) => c[k]).map(([k, s]) => `${c[k]} ${s}`).join(" · ") || "vazia";
+  const bolsaTexto = c => MOEDAS.filter(([k]) => c[k]).map(([k, s]) => `${c[k]} ${s}`).join(", ") || "vazia";
 
   // mesmo algoritmo de comprar_itens: moedas menores primeiro (PC, PP, T$, PO, PL),
   // troco ao quebrar PO/PL volta em T$ (PP só recebe troco de PP)
@@ -205,7 +205,7 @@
     if (!chipHost) return;
     const f = fichaAtual();
     if (!estado.sessao) { chipHost.innerHTML = chipEntrar ? `<button type="button" class="loja-chip entrar" data-loja="login">🪙 Entrar para comprar</button>` : ""; mostrada = null; return; }
-    if (!f) { chipHost.innerHTML = `<button type="button" class="loja-chip entrar" data-loja="sair" title="Sair">Sem ficha nesta conta · sair</button>`; mostrada = null; return; }
+    if (!f) { chipHost.innerHTML = `<button type="button" class="loja-chip entrar" data-loja="sair" title="Sair">Sem ficha nesta conta. Sair</button>`; mostrada = null; return; }
     const c = estado.carteira;
     const antes = mostrada && mostrada.id === f.id ? mostrada.c : null;
     const mudou = antes ? MOEDAS.filter(([k]) => antes[k] !== c[k]).map(([k]) => k) : [];
@@ -315,7 +315,7 @@
           <span class="loja-preco">${l.unit === null ? "—" : `${fmt(converterPc(l.unit * l.qtd, moedaVer))} ${moedaVer}`}</span></div>`).join("")}
         <div class="loja-moedabar"><span>Ver em</span>${MOEDAS_EXIBIR.map(m => `<button type="button" data-moeda="${m}" aria-pressed="${m === moedaVer}">${m}</button>`).join("")}</div>
         <div class="loja-total"><span>Total</span><strong data-total>${fmt(converterPc(total, moedaVer))} ${moedaVer}</strong></div>
-        <div class="loja-bolsas"><div><small>Bolsa agora</small>${moedasHtml(c)}</div><button class="seta" type="button" tabindex="-1">➜</button>
+        <div class="loja-bolsas"><div><small>Bolsa agora</small>${moedasHtml(c)}</div><span class="seta" aria-hidden="true">→</span>
           <div><small>Depois</small>${depois ? moedasHtml(depois) : `<span class="falta">Faltam ${fmt(converterPc(total - totalPc(c), moedaVer))} ${moedaVer}</span>`}</div></div>
         <div class="loja-erro"></div>`;
       const btn = caixa.querySelector("[data-pagar]");
@@ -346,7 +346,7 @@
         <p style="margin:6px 0 10px">Confirmar a compra para <b>${esc(f.nome_personagem)}</b>?</p>
         <ul style="margin:0 0 10px;padding-left:18px">${atual.validas.map(l => `<li>${l.qtd}× ${esc(l.item.nome)}</li>`).join("")}</ul>
         <div class="loja-total"><span>Total</span><strong>${fmt(converterPc(atual.total, moedaVer))} ${moedaVer}</strong></div>
-        <div class="loja-bolsas"><div><small>Bolsa agora</small>${moedasHtml(estado.carteira)}</div><button class="seta" type="button" tabindex="-1">➜</button><div><small>Depois</small>${moedasHtml(depois)}</div></div>
+        <div class="loja-bolsas"><div><small>Bolsa agora</small>${moedasHtml(estado.carteira)}</div><span class="seta" aria-hidden="true">→</span><div><small>Depois</small>${moedasHtml(depois)}</div></div>
         <p style="color:#7d684d;font-size:12px;margin:10px 0 0">O dinheiro sai da ficha na hora e os itens entram no inventário. Os Mestres veem o registro das compras.</p>
         <div class="loja-erro"></div></div>`;
       pe.innerHTML = `<button class="loja-btn" type="button" data-voltar>Voltar</button><button class="loja-btn pri" type="button" data-sim>Sim, comprar</button>`;
@@ -415,7 +415,7 @@
         <div class="loja-moedabar"><span>Personagem</span><select data-filtro style="font:inherit;padding:3px 8px;border-radius:8px;border:1px solid rgba(104,75,43,.35)"><option value="">Todos</option>${pessoas.map(p => `<option ${p === filtro ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></div>
         <div class="loja-moedabar"><span>Ver em</span>${MOEDAS_EXIBIR.map(m => `<button type="button" data-moeda="${m}" aria-pressed="${m === moedaVer}">${m}</button>`).join("")}</div>
         ${vis.length ? vis.map(r => `<div class="loja-linha" style="grid-template-columns:minmax(0,1fr) auto">
-          <div><span class="nome">${esc(r.personagem)}</span> <small style="display:inline">· ${new Date(r.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</small>
+          <div><span class="nome">${esc(r.personagem)}</span> <small style="display:inline">em ${new Date(r.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</small>
             <small>${(r.itens || []).map(i => `${i.quantidade ?? 1}× ${esc(i.nome)}`).join(", ")}</small>
             <small>Bolsa: ${esc(bolsaTexto(r.bolsa_antes || {}))} → ${esc(bolsaTexto(r.bolsa_depois || {}))}</small></div>
           <span class="loja-preco">${fmt(converterPc(r.custo_pc, moedaVer))} ${moedaVer}</span></div>`).join("") : `<p style="color:#7d684d">Nenhuma compra ainda.</p>`}

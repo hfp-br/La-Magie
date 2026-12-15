@@ -21,7 +21,7 @@
       box.innerHTML = d.timelines.map(t => `
         <a class="tj-item" href="Timeline Individual.html?jogador=${encodeURIComponent(t.id)}" target="_blank" rel="noopener">
           <b>${esc(t.personagens.length ? t.personagens.join(", ") : t.usuario)}</b>
-          <small>${esc(t.usuario)} · ${t.eventos} evento(s) · atualizada ${esc(new Date(t.atualizadoEm).toLocaleString("pt-BR"))}</small>
+          <small>${esc(t.usuario)}, ${t.eventos} evento(s), atualizada em ${esc(new Date(t.atualizadoEm).toLocaleString("pt-BR"))}</small>
         </a>`).join("");
     } catch (e) {
       console.error("timelines-jogadores:", e);

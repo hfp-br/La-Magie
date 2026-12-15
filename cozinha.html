@@ -35,7 +35,6 @@ body{
   font-size:16px;line-height:1.5;
   color:var(--areia);
   background:
-    radial-gradient(520px 520px at 74% 300px, rgba(255,214,120,.55) 0%, rgba(255,160,70,.18) 38%, transparent 62%),
     linear-gradient(180deg,#8a3f1c 0%,#b8602c 220px,#9a4b22 420px,#5e361d 640px,var(--noite) 900px,#3a2112 100%);
   min-height:100vh;
 }
@@ -54,12 +53,11 @@ button,input,select{font:inherit;color:inherit}
 #brasas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .hero>*{position:relative;z-index:1}
 .titulo h1{font-size:clamp(44px,6vw,78px);line-height:.95;color:#ffd77e;
-  text-shadow:0 3px 0 #6b2f0e, 0 0 40px rgba(255,200,90,.3)}
+  text-shadow:0 3px 0 #6b2f0e}
 .titulo p{max-width:46ch;color:var(--areia-2);margin:16px 0 0}
 .titulo .nota{font-size:14px;margin-top:10px;color:#f3cfa0}
-.contagem{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap}
-.contagem div{font-size:14px;color:var(--areia-2)}
-.contagem b{display:block;font-family:"Caprasimo",serif;font-weight:400;font-size:30px;color:var(--areia);line-height:1.1}
+.contagem{margin:18px 0 0;font-size:15px;color:var(--areia-2)}
+.contagem b{color:var(--areia);font-weight:700}
 
 .dunas{position:absolute;left:calc(50% - 50vw);width:100vw;bottom:-40px;height:160px;z-index:0;pointer-events:none}
 .roleta-area{display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -111,7 +109,7 @@ button,input,select{font:inherit;color:inherit}
   font-family:"Caprasimo",serif;font-size:22px;
   padding:14px 30px;border-radius:999px;color:#2b1a05;
   background:linear-gradient(180deg,#ffd37a,var(--acafrao));
-  box-shadow:0 5px 0 #a8701b,0 10px 30px rgba(240,180,60,.35);
+  box-shadow:0 5px 0 #a8701b;
   transition:transform .12s, box-shadow .12s;
 }
 .btn-girar:hover{transform:translateY(-1px)}
@@ -126,7 +124,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- painéis ---------- */
 .grade{position:relative;z-index:1;display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:20px;align-items:start;margin-top:12px}
-.painel{background:radial-gradient(rgba(255,230,180,.05) 1px,transparent 1.4px) 0 0/7px 7px,linear-gradient(180deg,var(--obsidiana-2),var(--obsidiana));
+.painel{background:linear-gradient(180deg,var(--obsidiana-2),var(--obsidiana));
   border-radius:var(--raio-g);padding:20px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 40px rgba(0,0,0,.25)}
 .painel h2{font-size:26px;color:var(--areia);margin-bottom:4px}
@@ -163,12 +161,12 @@ button,input,select{font:inherit;color:inherit}
 .abas button[aria-pressed="true"]{background:var(--areia);color:var(--umbra)}
 .filtros input{flex:1;min-width:160px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:8px 14px}
 .receitas>.vazio{grid-column:1/-1}
-.receitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.receita{position:relative;text-align:left;cursor:pointer;border:1px solid rgba(255,255,255,.07);
-  border-radius:16px;padding:14px;background:rgba(0,0,0,.2);transition:border-color .15s, background .15s}
-.receita:hover{border-color:rgba(240,180,60,.5)}
-.receita.selecionada{border-color:var(--acafrao);background:rgba(240,180,60,.08)}
-.receita.pronta{box-shadow:inset 4px 0 0 var(--cacto)}
+.receitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:20px}
+.receita{position:relative;text-align:left;cursor:pointer;border:0;border-top:1px solid rgba(255,230,180,.12);
+  border-radius:0;padding:14px 6px 16px;background:transparent;transition:background .15s}
+.receita:hover{background:rgba(240,180,60,.06)}
+.receita.selecionada{background:rgba(240,180,60,.12)}
+.receita.pronta h3{color:#d6ecb0}
 .receita h3{font-size:19px;line-height:1.15;color:var(--areia);padding-right:26px}
 .receita .ef{font-size:14px;color:var(--areia-2);margin:6px 0 10px}
 .receita .fonte{font-size:12px;color:var(--falta)}
@@ -198,7 +196,7 @@ button,input,select{font:inherit;color:inherit}
 mark{background:rgba(69,196,176,.25);color:#c9fff5;border-radius:4px;padding:0 3px}
 .opcao.envio{margin-top:10px;padding:10px 12px;border:1px solid rgba(69,196,176,.45);border-radius:12px;background:rgba(69,196,176,.08)}
 .diario .enviar{margin-left:6px;padding:3px 10px}
-.efeitos li.mec{list-style:"✦ ";color:#f3e2bf}
+.efeitos li.mec{list-style:disc;color:#f3e2bf}
 .efeitos li.mec small{color:var(--areia-2)}
 .acoes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .aviso{font-size:13px;color:var(--flor);margin-top:8px}
@@ -253,11 +251,7 @@ dialog p{max-height:50vh;overflow:auto;color:var(--areia-2)}
     <p>O inventário culinário do Rek'No. Guarde o que achar pelo caminho, veja o que dá para cozinhar e, se quiser, deixe o deserto escolher o prato.</p>
     <p class="nota" id="notaModo">Conectando à ficha do Rek'No…</p>
     <div class="ligacao" id="ligacao"><i></i><span id="ligacaoTexto">Verificando login…</span></div>
-    <div class="contagem" aria-live="polite">
-      <div><b id="nIng">0</b>ingredientes na bolsa</div>
-      <div><b id="nProntas">0</b>receitas prontas</div>
-      <div><b id="nTempero">—</b>tempero deste descanso</div>
-    </div>
+    <p class="contagem" aria-live="polite">Na bolsa: <b id="nIng">0</b> ingredientes. Receitas prontas: <b id="nProntas">0</b>. Tempero deste descanso: <b id="nTempero">—</b>.</p>
   </div>
 
   <div class="roleta-area">
@@ -577,7 +571,7 @@ function comToque(lista){
 }
 const mecanicaDe = r => Array.isArray(r.mecanica)&&r.mecanica.length ? (toqueAtivo?comToque(r.mecanica):r.mecanica) : null;
 function mecanicaHtml(mec){
-  return mec.map(e=>e.toque?`<mark title="era ${esc(e.era)}">${esc(textoEfeito(e))}</mark>`:esc(textoEfeito(e))).join(" · ");
+  return mec.map(e=>e.toque?`<mark title="era ${esc(e.era)}">${esc(textoEfeito(e))}</mark>`:esc(textoEfeito(e))).join(", ");
 }
 // efeitos que a ficha soma sozinha (o resto vai como texto)
 function efeitosFicha(mec){
@@ -674,7 +668,7 @@ const ICONES=[
   [/basilisco/,"🦎"],[/mandragora/,"🌱"],[/slime/,"🟢"],[/molusco|armadura animada/,"🐚"],[/kraken/,"🐙"],[/serpe/,"🐍"],
   [/canceronte/,"🦀"],[/cocatriz|ovo/,"🥚"],[/planta devoradora|fruto/,"🍈"],[/carne de caca/,"🦌"],[/monstr/,"🍖"],[/carne/,"🥩"],
   [/porco/,"🥓"],[/\bave\b|frango/,"🍗"],[/peixe/,"🐟"],[/fruta/,"🍎"],[/legume/,"🥕"],[/verdura/,"🥬"],[/farinha/,"🌾"],[/cereal|arroz/,"🍚"],
-  [/leite/,"🥛"],[/queijo/,"🧀"],[/oleo/,"🫒"],[/cogumelo/,"🍄"],[/acucar|fadas/,"✨"],[/avela|noz/,"🌰"],[/gorad/,"🍫"],[/molho/,"🫙"],
+  [/leite/,"🥛"],[/queijo/,"🧀"],[/oleo/,"🫒"],[/cogumelo/,"🍄"],[/acucar|fadas/,"🍬"],[/avela|noz/,"🌰"],[/gorad/,"🍫"],[/molho/,"🫙"],
   [/treckod/,"🍐"],[/trobo/,"🍗"],[/inseto|escorpiao|grilo/,"🦗"],[/cacto/,"🌵"]
 ];
 const icone=nome=>{ const c=canon(nome); for(const [re,i] of ICONES) if(re.test(c)) return i; return "🧺"; };
@@ -839,7 +833,7 @@ async function cozinhar(){
   const refeicao = { receita:r.nome, toqueDoAcaso:toqueAtivo, efeitos: mec?efeitosFicha(mec):[],
     pvTemp: soma("pvTemp"), pmTemp: soma("pmTemp"), textos: mec?mec.map(textoEfeito):[efTxt], notas,
     preparadoPor: "Rek'No Çöl" };
-  const desc = [efTxt, mec?`Bônus: ${refeicao.textos.join(" · ")}${toqueAtivo?" (com Toque do Acaso)":""}.`:"", ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
+  const desc = [efTxt, mec?`Bônus: ${refeicao.textos.join(", ")}${toqueAtivo?" (com Toque do Acaso)":""}.`:"", ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
     prato.deserto?"O Deserto Provê: recuperação de PM conforme a habilidade.":"", prato.tesouro?"Tesouros do Deserto: 1d4+1 PM.":"",
     pessoa?`Para ${pessoa.nome}: ${pessoa.bonus}.`:"", `Preparado pela Cozinha do Deserto. Receita: ${r.nome} (${r.fonte}).`].filter(Boolean).join(" ");
   const pratoFeito={nome:nomePrato, receita:r.nome, descricao:desc, refeicao};
@@ -885,7 +879,7 @@ function renderTemperos(){
 function renderDiario(){
   $("diario").innerHTML = estado.diario.length ? estado.diario.slice(0,8).map((d,i)=>`
     <li><time>${new Date(d.quando).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</time>
-    <b>${esc(d.prato)}</b>${d.extras.length?` com ${esc(d.extras.join(", "))}`:""}${d.enviadoPara?` · enviado para a equipe ${esc(d.enviadoPara)}`:""}
+    <b>${esc(d.prato)}</b>${d.extras.length?` com ${esc(d.extras.join(", "))}`:""}${d.enviadoPara?`, enviado para a equipe ${esc(d.enviadoPara)}`:""}
     ${i===0?` <button class="btn" type="button" id="desfazer" style="margin-left:6px;padding:3px 10px">Desfazer</button>`:""}
     ${podeEnviar()&&d.feito&&!d.enviadoPara?equipes.map(eq=>` <button class="btn enviar" type="button" data-enviar="${i}" data-equipe="${esc(eq.id)}" title="Manda um prato igual para cada outro membro, sem gastar ingredientes de novo">Enviar para ${esc(eq.nome)}</button>`).join(""):""}</li>`).join("")
     : `<li class="vazio">Nada cozinhado ainda.</li>`;

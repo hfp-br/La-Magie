@@ -66,6 +66,10 @@ body.is-admin .note{display:block;background:#221d17;color:var(--lm-texto-2);bor
 .comp-preview-badge{font-size:12px!important;padding:5px 10px!important}
 .comp-preview-stat span{font-size:11px!important;letter-spacing:.06em;color:#6e5a42!important}
 .comp-preview-stat strong{font-size:16px!important}
+/* números do item em uma linha com filetes, sem caixinhas */
+.comp-preview-stats{display:flex!important;flex-wrap:wrap;gap:0!important;border-top:1px solid rgba(112,82,51,.22);border-bottom:1px solid rgba(112,82,51,.22)}
+.comp-preview-stat{flex:1 1 120px;padding:8px 14px!important;border:0!important;border-radius:0!important;background:none!important;border-left:1px solid rgba(112,82,51,.16)!important}
+.comp-preview-stat:first-child{border-left:0!important;padding-left:0!important}
 .comp-preview-section h3{font:600 14px var(--lm-display)!important;letter-spacing:.1em;color:#7a3b2e}
 .comp-preview-text{font:16px/1.6 Georgia,'Times New Roman',serif!important;color:#3a2c1e!important;max-width:72ch}
 .comp-preview-line,.comp-preview-effect,.comp-preview-resource,.comp-preview-defense{font-size:14px!important}

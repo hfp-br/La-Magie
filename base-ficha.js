@@ -205,7 +205,7 @@
     const info = d.querySelector("[data-info]");
     const atualizarInfo = () => {
       const dep = d.querySelector('input[name="bfSentido"]:checked').value === "dep";
-      info.textContent = dep ? `Na bolsa: ${bolsa.t} T$ · ${bolsa.pl} PL, ${bolsa.po} PO, ${bolsa.pp} PP, ${bolsa.pc} PC`
+      info.textContent = dep ? `Na bolsa: ${bolsa.t} T$, ${bolsa.pl} PL, ${bolsa.po} PO, ${bolsa.pp} PP, ${bolsa.pc} PC`
         : (ehNpc ? "As moedas chegam nesta ficha em alguns segundos." : "As moedas entram na sua bolsa na hora.");
       d.querySelector("[data-ok]").textContent = dep ? "Depositar" : "Sacar";
     };

@@ -34,7 +34,7 @@
 .cabeca .lema{margin:6px 0 0;font:italic 18px var(--fell);color:#6b3d1c}
 .cabeca .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .resumo{margin:18px 0 0;font-size:18px;line-height:1.6}
-.ornato{text-align:center;color:#a8824a;margin:20px 0 14px;font-size:18px;letter-spacing:.6em}
+.ornato{border:0;border-top:1px solid #a8824a66;margin:20px 0 14px}
 .reps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .rep{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:2px 10px 2px 4px;background:#fffaf0;border:1px solid #c9ad80;font-size:14px}
 .rep i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fffaf0,0 0 0 3px var(--c)}
@@ -45,7 +45,7 @@
 .nova{background:rgba(255,250,240,.6);border:1px dashed #b08f5c;border-radius:10px;padding:12px 14px;display:grid;gap:8px;margin-bottom:16px}
 .nova .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .nova textarea{min-height:80px;width:100%}
-.nota{border-left:4px solid #a8824a;background:rgba(255,250,240,.55);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 10px}
+.nota{border:1px solid color-mix(in srgb,#a8824a 55%,transparent);background:rgba(255,250,240,.55);border-radius:10px;padding:10px 14px;margin:0 0 10px}
 .nota.secreta{border-left-color:var(--lacre);background:repeating-linear-gradient(135deg,rgba(155,44,34,.05) 0 10px,transparent 10px 20px),rgba(255,250,240,.55)}
 .nota .topo-n{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:italic 14px var(--fell);color:var(--tinta-2)}
 .nota .secao{font:13px var(--fell-sc);letter-spacing:.06em;color:#6b3d1c}
@@ -239,18 +239,18 @@ function desenharFolio() {
   const h = E.hoje || { d: "", m: 0, y: "" };
   $("folio").innerHTML = `
     <div class="cabeca">${F.escudo(f, 92)}
-      <div><div class="tipo">${esc(F.TIPOS[f.tipo] || "")}${f.secreta ? ' · <span class="selo-secreto">secreta: só você e o Mestre</span>' : ""}</div>
+      <div><div class="tipo">${esc(F.TIPOS[f.tipo] || "")}${f.secreta ? ', <span class="selo-secreto">secreta: só você e o Mestre</span>' : ""}</div>
         <h2>${esc(f.nome)}</h2>${f.lema ? `<p class="lema">“${esc(f.lema)}”</p>` : ""}</div>
       <div class="acoes">${editavel ? `<button class="btn leve peq" type="button" id="btnEditar">Editar</button>` : ""}${apagavel ? `<button class="btn perigo peq" type="button" id="btnApagar">Apagar</button>` : ""}</div>
     </div>
     ${f.resumo ? `<p class="resumo">${F.textoRico(f.resumo)}</p>` : `<p class="resumo mudo"><i>Ainda sem resumo.</i></p>`}
     <p class="peq mudo" style="margin:8px 0 0">Anotada por ${esc(f.criado_por_nome || "alguém")} em ${F.dataReal(f.criado_em)}.</p>
-    <div class="ornato">✦ ✦ ✦</div>
+    <hr class="ornato">
     <div class="reps"><b style="font:400 18px var(--fell-sc)">Nossa relação:</b>
       ${reps.length ? reps.map(r => { const nv = F.nivel(r.nivel); return `<span class="rep" title="${esc(nv.nome)}${r.secreta ? " (secreta)" : ""}"><i style="--c:${nv.cor}"></i>${esc(r.ficha_nome)}: ${esc(nv.nome)}${r.secreta ? " 🔒" : ""}</span>`; }).join("")
         : `<span class="mudo peq">ninguém marcou ainda.</span>`}
-      <a class="btn leve peq" href="reputacao.html?f=${f.id}">Marcar a minha →</a></div>
-    <div class="ornato">✦ ✦ ✦</div>
+      <a class="btn leve peq" href="reputacao.html?f=${f.id}">Marcar a minha</a></div>
+    <hr class="ornato">
     <div class="nova">
       <div class="linha">
         <label class="campo">Seção<select id="nSecao">${Object.entries(F.SECOES).map(([k, n]) => `<option value="${k}"${E.secao === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -274,7 +274,7 @@ function desenharFolio() {
 function nota(n) {
   const mexe = F.podeMexer(n.autor);
   return `<div class="nota${n.secreta ? " secreta" : ""}${E.recem === n.id ? " recem" : ""}">
-    <div class="topo-n"><span>${E.secao === "todas" ? "" : `<span class="secao">${esc(F.SECOES[n.secao])}</span> · `}${esc(n.autor_nome || "alguém")} · ${F.dataReal(n.criado_em)}${n.jogo_data ? ` · ${esc(F.dataJogo(n.jogo_data))}` : ""}${n.secreta ? ' <span class="selo-secreto">🔒 secreta</span>' : ""}</span>
+    <div class="topo-n"><span>${E.secao === "todas" ? "" : `<span class="secao">${esc(F.SECOES[n.secao])}</span>, `}${esc(n.autor_nome || "alguém")}, ${F.dataReal(n.criado_em)}${n.jogo_data ? `, ${esc(F.dataJogo(n.jogo_data))}` : ""}${n.secreta ? ' <span class="selo-secreto">🔒 secreta</span>' : ""}</span>
       ${mexe ? `<span class="acoes-n"><button class="btn leve peq" type="button" data-editar-nota="${n.id}">Editar</button><button class="btn perigo peq" type="button" data-apagar-nota="${n.id}">✕</button></span>` : ""}</div>
     <div class="txt">${F.textoRico(n.texto)}</div></div>`;
 }

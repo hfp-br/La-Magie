@@ -111,7 +111,7 @@ input[type=text],input[type=password],input[type=search],select{border:1px solid
       <div id="comEquipe" hidden>
         <div class="sujo" id="avisoSujo" hidden><span>Alterações não salvas.</span><span style="display:flex;gap:8px"><button class="btn fino" id="btnDescartar" type="button">Descartar</button><button class="btn fino pri" id="btnSalvar" type="button">Salvar alterações</button></span></div>
         <div class="painel">
-          <div class="cab"><h2 id="tituloEquipe">Equipe</h2><a class="btn fino" id="lnkBase" href="base.html">Abrir a base →</a></div>
+          <div class="cab"><h2 id="tituloEquipe">Equipe</h2><a class="btn fino" id="lnkBase" href="base.html">Abrir a base</a></div>
           <div class="linha-campos">
             <label class="campo">Nome da equipe<input type="text" id="eqNome" maxlength="80" placeholder="nome da equipe"></label>
             <label class="campo">Nome da casa / base<input type="text" id="eqCasa" maxlength="120" placeholder="nome da casa"></label>
@@ -259,7 +259,7 @@ async function carregarCombate() {
 /* ---------- lista de equipes ---------- */
 function desenharEquipes() {
   $("listaEquipes").innerHTML = E.equipes.length ? E.equipes.map(e => `<li><button type="button" data-id="${e.id}" aria-current="${E.atual?.id === e.id}">
-    <span class="n">${esc(e.equipe_nome)}</span><span class="d">${(e.membros || []).length} membros · ${esc(e.nome)}</span></button></li>`).join("")
+    <span class="n">${esc(e.equipe_nome)}</span><span class="d">${(e.membros || []).length} membros, ${esc(e.nome)}</span></button></li>`).join("")
     : `<li class="vazio">Nenhuma equipe ainda.</li>`;
 }
 $("listaEquipes").onclick = ev => {
@@ -310,7 +310,7 @@ function desenharEditor() {
   const nj = E.rascunho.membros.filter(m => m.tipo === "jogador").length;
   $("contaMembros").textContent = `${E.rascunho.membros.length} (${nj} jogador${nj === 1 ? "" : "es"}, ${E.rascunho.membros.length - nj} NPC${E.rascunho.membros.length - nj === 1 ? "" : "s"})`;
   $("listaMembros").innerHTML = lista.length ? lista.map(m => `<div class="membro ${antes.has(chave(m)) ? "" : "novo"}">${retrato(m)}
-    <div><div class="nome">${esc(m.nome)}</div><div class="tipo">${m.tipo === "npc" ? "NPC" : "Jogador"}${antes.has(chave(m)) ? "" : " · novo"}</div></div>
+    <div><div class="nome">${esc(m.nome)}</div><div class="tipo">${m.tipo === "npc" ? "NPC" : "Jogador"}${antes.has(chave(m)) ? "" : ", novo"}</div></div>
     <button class="btn fino claro" type="button" data-tirar="${esc(chave(m))}" title="Tirar da equipe" aria-label="Tirar ${esc(m.nome)} da equipe">✕</button></div>`).join("")
     : `<div class="vazio">${busca ? "Ninguém com esse nome." : "Equipe sem membros. Adicione abaixo."}</div>`;
   desenharAdd();

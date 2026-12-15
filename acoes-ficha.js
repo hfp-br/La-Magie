@@ -106,13 +106,13 @@
     });
     (Array.isArray(conteudo.magias)?conteudo.magias:[]).forEach(m=>{
       if(!m||typeof m!=='object')return;
-      const info=[m.level!=null&&m.level!==''?`${m.level}º nível`:'',m.castingTime,m.range].filter(Boolean).join(' · ');
+      const info=[m.level!=null&&m.level!==''?`${m.level}º nível`:'',m.castingTime,m.range].filter(Boolean).join(', ');
       push(m,'magia','Magia',m.name,m.description,m.quickText||info);
     });
     // ataques da aba Combate: Agredir é ação padrão (só na aba Ações, para poder enviar)
     if(ataques)(Array.isArray(conteudo.ataques)?conteudo.ataques:[]).forEach(at=>{
       if(!at||typeof at!=='object')return;
-      const info=[at.subtitle,at.die?`dano ${at.die}`:'',at.weaponRange?`alcance ${at.weaponRange}`:''].filter(Boolean).join(' · ');
+      const info=[at.subtitle,at.die?`dano ${at.die}`:'',at.weaponRange?`alcance ${at.weaponRange}`:''].filter(Boolean).join(', ');
       out.push({tipo:'padrao',nome:String(at.name||'').trim()||'Ataque',fonte:'Ataque',manual:false,resumo:info,texto:info});
     });
     (Array.isArray(conteudo.inventario)?conteudo.inventario:[]).forEach(i=>{
@@ -213,7 +213,7 @@
 #acoes .acf-cab h2{margin:0;font-size:1.3rem;color:var(--sand-5)}
 #acoes .acf-cab small{color:var(--muted);font-style:italic}
 #acoes .acf-grupo{margin:0 0 14px}
-#acoes .acf-titulo{margin:0 0 8px;font-size:1rem;color:var(--sand-5);border-left:5px solid var(--gold);padding-left:8px;display:flex;align-items:center;gap:6px}
+#acoes .acf-titulo{margin:0 0 8px;font-size:1rem;color:var(--sand-5);display:flex;align-items:center;gap:6px}
 #acoes .acf-titulo .ac-n{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:999px;background:var(--sand-1);font-size:.78em;text-align:center}
 #acoes .acf-vazio{color:var(--muted);font-style:italic;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0}
 #acoes .ac-cor-bonus{border-left-color:#4f7a73}

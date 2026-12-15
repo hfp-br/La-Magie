@@ -1607,7 +1607,7 @@ body.editing .attribute-score-value {
 
     background: var(--panel);
 
-    border-left: 4px solid var(--sand-3);
+    border:1px solid color-mix(in srgb,var(--sand-3) 55%,transparent);
     border-radius: 8px;
   }
 
@@ -2536,7 +2536,7 @@ body.editing
 
     background: var(--panel);
 
-    border-left: 4px solid var(--sand-3);
+    border:1px solid color-mix(in srgb,var(--sand-3) 55%,transparent);
     border-radius: 8px;
 }
 
@@ -4811,7 +4811,7 @@ body.editing
         data-gameplay="true"
       >
 
-      <small>Tibares · moeda principal</small>
+      <small>Tibares, a moeda principal</small>
     </div>
 
 
@@ -4918,7 +4918,7 @@ body.editing
       #acoes .ac-aba .ac-n{display:inline-block;min-width:1.4em;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.35);font-size:.8em}
       #acoes .ac-intro{margin:0 0 14px;color:var(--muted);font-style:italic}
       #acoes .ac-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
-      #acoes details.ac-card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:0;overflow:hidden;transition:box-shadow .2s ease,transform .2s ease;animation:acEntra .35s ease backwards}
+      #acoes details.ac-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;transition:box-shadow .2s ease,transform .2s ease;animation:acEntra .35s ease backwards}
       #acoes details.ac-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
       #acoes details.ac-card[open]{background:var(--panel-strong)}
       #acoes details.ac-card summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
@@ -5064,7 +5064,7 @@ body.editing
         e.preventDefault(); e.stopPropagation();
         const [tipo, nome, resumo, texto, , fonte] = A[Number(b.dataset.regraEnviar)] || [];
         const t = envioTipo(tipo); if (!t) return;
-        window.AcoesTurno.enviar({ tipo: t, nome, descricao: [resumo, texto].filter(Boolean).join("\n\n"), fonte: "Regra · " + fonte });
+        window.AcoesTurno.enviar({ tipo: t, nome, descricao: [resumo, texto].filter(Boolean).join("\n\n"), fonte: "Regra, " + fonte });
       });
       function desenhar() {
         abas.innerHTML = TIPOS.map(([id, nome]) =>
@@ -9849,7 +9849,7 @@ function getAttributeBreakdown(
 
         effects.forEach(effect => {
             let line =
-                `• ${effect.source || "Característica"}: ${fmt(Number(effect.bonus || 0))}`;
+                `${effect.source || "Característica"}: ${fmt(Number(effect.bonus || 0))}`;
 
             if (effect.text) {
                 line += ` — ${effect.text}`;
@@ -10773,7 +10773,7 @@ getAttackEffectDefinitions()
                 if (attack.conditionSave) fragments.push("Resistência: " + attack.conditionSave.toUpperCase());
                 if (cd !== null) fragments.push("CD " + cd);
                 if (attack.conditionNotes) fragments.push(attack.conditionNotes);
-                conditionLine.textContent = fragments.join(" • ");
+                conditionLine.textContent = fragments.join(", ");
                 element.appendChild(conditionLine);
             }
                         const critEl = element.querySelector(".attack-critical");
@@ -11847,7 +11847,7 @@ const attributeScore =
     lines.push("Habilidades:");
     effects.forEach(effect => {
       let line =
-        `• ${effect.source}`;
+        `${effect.source}`;
       if (effect.bonus) {
         line += `: ${fmt(effect.bonus)}`;
       }
@@ -12436,7 +12436,7 @@ effectsSlot.appendChild(
 
             const concentrationText =
                 spell.concentration
-                    ? " • Concentração"
+                    ? ", Concentração"
                     : "";
 
 
@@ -12461,7 +12461,7 @@ effectsSlot.appendChild(
             element.querySelector(
                 ".spell-meta"
             ).textContent =
-                `${spell.level || 0}º nível • ${spell.school || "—"} • ${spell.castingTime || "—"} • ${spell.range || "—"}${spell.duration ? " • Duração: " + spell.duration : ""}${concentrationText}`;
+                `${spell.level || 0}º nível, ${spell.school || "—"}, ${spell.castingTime || "—"}, ${spell.range || "—"}${spell.duration ? ", Duração: " + spell.duration : ""}${concentrationText}`;
 
 
             element.querySelector(
@@ -12520,7 +12520,7 @@ effectsSlot.appendChild(
                     ".spell-meta"
                 )
                 .textContent =
-                `${spell.castingTime || "—"} • ${spell.range || "—"}${spell.duration ? " • Duração: " + spell.duration : ""}`;
+                `${spell.castingTime || "—"}, ${spell.range || "—"}${spell.duration ? ", Duração: " + spell.duration : ""}`;
 
 
             quickElement
@@ -13585,7 +13585,7 @@ function getAcBreakdown(mods) {
             let detail = "Modificador de " + (nomeAtributos[stat] || stat);
             if (cap !== undefined && cap !== null && cap !== "") {
                 aplicado = Math.min(valor, Number(cap));
-                detail += ` · máximo ${fmt(Number(cap))}`;
+                detail += `, máximo ${fmt(Number(cap))}`;
             }
             if (aplicado !== 0) {
                 bonusRows.push({
@@ -13853,7 +13853,7 @@ function getHpBreakdown(level) {
             effect => {
 
                 lines.push(
-                    `• ${effect.source || "Característica"}: ${fmt(Number(effect.bonus || 0))} por nível após o 1º`
+                    `${effect.source || "Característica"}: ${fmt(Number(effect.bonus || 0))} por nível após o 1º`
                 );
 
             }
@@ -13874,7 +13874,7 @@ function getHpBreakdown(level) {
             effect => {
 
                 lines.push(
-                    `• ${effect.source || "Característica"}: ${fmt(Number(effect.bonus || 0))}`
+                    `${effect.source || "Característica"}: ${fmt(Number(effect.bonus || 0))}`
                 );
 
             }
@@ -14106,7 +14106,7 @@ function montarLinhasBaseAcerto(attack, hitStat, mods, level) {
         if (!valor) return;
         rows.push({
             label: effect.source || "Outro bônus",
-            detail: effect.requiresToggle ? `Bônus na perícia · Marcador: ${nomeMarcadorCombate(effect.requiresToggle)}` : `Bônus na perícia ${attack.skill}`,
+            detail: effect.requiresToggle ? `Bônus na perícia, Marcador: ${nomeMarcadorCombate(effect.requiresToggle)}` : `Bônus na perícia ${attack.skill}`,
             value: valor
         });
     });
@@ -18033,12 +18033,12 @@ function renderizarCompendioInventario() {
         const peso = Number(item.peso || 0);
         const preco = item.preco?.valor !== undefined ? `${item.preco.valor} ${item.preco.moeda || ''}`.trim() : '—';
         const effects = Array.isArray(item.efeitos) ? item.efeitos : (Array.isArray(item.effects) ? item.effects : []);
-        const effectText = effects.slice(0,3).map(e => descreverEfeitoItem(e).texto).join(' • ');
+        const effectText = effects.slice(0,3).map(e => descreverEfeitoItem(e).texto).join(', ');
         card.innerHTML = `<h4></h4><div class="compendium-result-meta"></div><div class="compendium-result-desc"></div><div class="compendium-result-foot"><small></small><button class="add-button compendium-add-button" type="button">Adicionar</button></div>`;
         card.querySelector('h4').textContent = item.nome || 'Item sem nome';
-        card.querySelector('.compendium-result-meta').textContent = [item.categoria,item.subtipo,(item.sistema || item.system),item.fonte].filter(Boolean).join(' • ');
+        card.querySelector('.compendium-result-meta').textContent = [item.categoria,item.subtipo,(item.sistema || item.system),item.fonte].filter(Boolean).join(', ');
         card.querySelector('.compendium-result-desc').textContent = item.descricao || effectText || 'Sem descrição.';
-        card.querySelector('small').textContent = `${peso.toFixed(2)} kg • ${preco}`;
+        card.querySelector('small').textContent = `${peso.toFixed(2)} kg, ${preco}`;
         card.querySelector('button').addEventListener('click', () => adicionarItemDoCompendio(item));
         container.appendChild(card);
     });
@@ -18481,7 +18481,7 @@ function renderizarInventario() {
 
                     const chip = document.createElement("span");
                     chip.className = `inventory-effect-chip ${info.mode === "conditional" ? "conditional" : ""}`;
-                    chip.textContent = `${info.texto} · ${info.sufixo}`;
+                    chip.textContent = `${info.texto}, ${info.sufixo}`;
                     row.appendChild(chip);
 
                     if (info.mode === "conditional") {
@@ -20061,7 +20061,7 @@ configurarTooltipsFicha();
     if (sub) {
       const bits = [item?.categoria, item?.subtipo].filter(Boolean);
       const estado = typeof motivoIndisponibilidadeItemV4 === "function" ? motivoIndisponibilidadeItemV4(item) : "";
-      sub.textContent = [bits.join(" • "), estado].filter(Boolean).join(" — ") || "Configure somente o que este item realmente precisa.";
+      sub.textContent = [bits.join(", "), estado].filter(Boolean).join(" — ") || "Configure somente o que este item realmente precisa.";
     }
   }
 
@@ -21143,7 +21143,7 @@ body.editing .inventory-compact-row{display:none!important}
     if(Number.isFinite(threat) && Number.isFinite(crit)){
       partes.push(`${threat < 20 ? `${threat}–20` : "20"}/×${crit}`);
     }
-    return partes.join(" • ");
+    return partes.join(", ");
   }
 
   function truncarV45(texto, limite=180){

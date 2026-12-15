@@ -179,7 +179,7 @@ li:hover .pin,.pin:focus-visible{opacity:1}
     </section>
   </div>
 
-  <footer class="rodape"><span>La Magie · Malkharya</span></footer>
+  <footer class="rodape"><span>La Magie, em Malkharya</span></footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -264,7 +264,7 @@ async function carregarHoje(){
     const h=tl.hoje,hoje=idx(+h.y,+h.m,+h.d);
     const f=window.LuaMalkharya?.fase(hoje);
     document.getElementById("tData").textContent=`${h.d} de ${MES[h.m][0]}`;
-    document.getElementById("subData").textContent=`${h.y} DE · ${MES[h.m][1]}${f?" · "+f.nome:""}`;
+    document.getElementById("subData").textContent=`${h.y} DE, ${MES[h.m][1]}${f?", "+f.nome:""}`;
     if(window.LuaMalkharya)document.getElementById("lua").append(LuaMalkharya.svg(hoje));
     document.getElementById("linkMes").href=linkDia(hoje);
 

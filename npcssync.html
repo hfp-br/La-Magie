@@ -697,7 +697,7 @@ dialog::backdrop{
 .utility-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;box-shadow:0 7px 18px rgba(60,40,20,.08)}
 .utility-card h2{margin:0 0 12px}.muted{color:var(--muted)}
 .calendar-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.calendar-toolbar .center{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.calendar-toolbar select,.calendar-toolbar input{width:auto;min-width:140px}
-.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-weekdays div{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:6px}.calendar-day{min-height:110px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.32);padding:7px;cursor:pointer;overflow:hidden;transition:.14s ease}.calendar-day:hover{background:rgba(112,82,51,.07);border-color:rgba(112,82,51,.50);transform:translateY(-1px)}.calendar-day.calendar-empty{visibility:hidden;min-height:110px;display:block}.calendar-day.today{outline:2px solid var(--sand-4)}.calendar-day-number{font-weight:bold;margin-bottom:5px}.calendar-event{font-size:11px;padding:5px 7px;margin-top:4px;border-radius:7px;background:rgba(112,82,51,.12);border-left:3px solid var(--sand-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calendar-event-more{color:var(--muted);border-left-color:transparent;background:rgba(112,82,51,.06)}.calendar-season{font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:12px}.calendar-lore{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);line-height:1.45;background:rgba(255,255,255,.18)}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-weekdays div{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:6px}.calendar-day{min-height:110px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.32);padding:7px;cursor:pointer;overflow:hidden;transition:.14s ease}.calendar-day:hover{background:rgba(112,82,51,.07);border-color:rgba(112,82,51,.50);transform:translateY(-1px)}.calendar-day.calendar-empty{visibility:hidden;min-height:110px;display:block}.calendar-day.today{outline:2px solid var(--sand-4)}.calendar-day-number{font-weight:bold;margin-bottom:5px}.calendar-event{font-size:11px;padding:5px 7px;margin-top:4px;border-radius:7px;background:rgba(112,82,51,.12);border:1px solid color-mix(in srgb,var(--sand-3) 55%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calendar-event-more{color:var(--muted);border-left-color:transparent;background:rgba(112,82,51,.06)}.calendar-season{font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:12px}.calendar-lore{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);line-height:1.45;background:rgba(255,255,255,.18)}
 
 /* painel de eventos do calendário */
 #calendarDayDialog{width:min(720px,calc(100% - 24px));max-height:min(82vh,760px);overflow:hidden}
@@ -728,28 +728,26 @@ dialog::backdrop{
 .calendar-delete-confirm.show{display:block}.calendar-delete-confirm p{margin:0 0 9px;line-height:1.4}.calendar-delete-confirm-actions{display:flex;justify-content:flex-end;gap:7px}
 /* conversor de moedas */
 .currency-card{padding:0;overflow:hidden}
-.currency-hero{padding:20px 20px 18px;background:linear-gradient(145deg,rgba(234,216,173,.34),rgba(255,255,255,.28));border-bottom:1px solid var(--line)}
+.currency-hero{padding:20px 20px 18px;border-bottom:1px solid var(--line)}
 .currency-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:17px}
 .currency-title-wrap h2{margin:0 0 5px}.currency-title-wrap p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
 .currency-emblem{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(112,82,51,.36);background:radial-gradient(circle at 35% 30%,#fff8df,var(--sand-1));box-shadow:inset 0 0 0 4px rgba(255,255,255,.24),0 5px 14px rgba(60,40,20,.12);font-weight:bold;font-size:18px;color:var(--sand-5)}
-.currency-input-panel{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;padding:14px;border:1px solid rgba(112,82,51,.24);border-radius:13px;background:rgba(255,255,255,.34)}
+.currency-input-panel{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px}
 .currency-field{display:grid;gap:6px}.currency-field label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:bold}
 .currency-field input,.currency-field select{height:48px;background:rgba(255,255,255,.62);font-size:17px}.currency-field input{font-size:22px;font-weight:bold;font-variant-numeric:tabular-nums}
 .currency-quick-values{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.currency-quick-values button{padding:6px 9px;font-size:11px;border-radius:99px;background:rgba(255,255,255,.36)}
 .currency-body{padding:18px 20px 20px}.currency-results-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:11px}.currency-results-head strong{font-size:14px}.currency-results-head span{font-size:11px;color:var(--muted)}
-.currency-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.currency-result{position:relative;min-height:108px;padding:13px 13px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.30);overflow:hidden;transition:.15s ease}
-.currency-result:hover{transform:translateY(-1px);border-color:rgba(112,82,51,.50);box-shadow:0 5px 13px rgba(60,40,20,.07)}
-.currency-result.source{background:rgba(112,82,51,.10);border-color:rgba(112,82,51,.48);box-shadow:inset 0 0 0 1px rgba(112,82,51,.08)}
-.currency-result.source::after{content:'origem';position:absolute;right:9px;top:9px;padding:2px 6px;border-radius:99px;background:var(--sand-4);color:var(--sand-0);font-size:9px;text-transform:uppercase;letter-spacing:.07em}
-.currency-code{display:flex;align-items:center;gap:8px;padding-right:48px}.currency-coin{width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;border-radius:50%;border:1px solid rgba(112,82,51,.30);background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(234,216,173,.48));font-weight:bold;font-size:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
-.currency-code-text b{display:block;font-size:13px}.currency-code-text small{display:block;color:var(--muted);font-size:10px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.currency-result strong{display:block;margin-top:14px;font-size:20px;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.currency-result .currency-eq{display:block;margin-top:5px;color:var(--muted);font-size:10px}
-.currency-note{margin-top:13px;padding:11px 12px;border:1px dashed rgba(112,82,51,.28);border-radius:10px;background:rgba(234,216,173,.12);color:var(--muted);font-size:11px;line-height:1.5}
+.currency-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.currency-table th,.currency-table td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:baseline}
+.currency-table tr:last-child td{border-bottom:1px solid var(--line)}
+.currency-table thead th{border-top:0;padding-top:0;color:var(--muted);font-size:12px;font-weight:normal}
+.currency-table .valor{font-size:20px;font-weight:bold;white-space:nowrap}
+.currency-table .rel{color:var(--muted);font-size:13px;text-align:right;white-space:nowrap}
+.currency-table .nome small{color:var(--muted);font-size:13px}
+.currency-table tr.source td{background:rgba(112,82,51,.10)}
+.currency-note{margin-top:13px;color:var(--muted);font-size:11px;line-height:1.5}
 .currency-note strong{color:var(--ink)}
-@media(max-width:850px){.currency-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.currency-input-panel{grid-template-columns:1fr}.calendar-weekdays,.calendar-grid{gap:3px}.calendar-day{min-height:88px;padding:5px}.master-tabs{padding:8px 12px}.currency-hero-top{align-items:center}.currency-grid{grid-template-columns:1fr}.currency-body,.currency-hero{padding-left:14px;padding-right:14px}}
+@media(max-width:700px){.currency-input-panel{grid-template-columns:1fr}.calendar-weekdays,.calendar-grid{gap:3px}.calendar-day{min-height:88px;padding:5px}.master-tabs{padding:8px 12px}.currency-hero-top{align-items:center}.currency-table .rel{display:none}.currency-body,.currency-hero{padding-left:14px;padding-right:14px}}
 
 </style>
 <link rel="stylesheet" href="encanto.css">
@@ -785,7 +783,7 @@ dialog::backdrop{
   <header class="topbar">
     <div class="brand">
       <h1>La Magie — NPCs</h1>
-      <small>Biblioteca privada do mestre • Supabase</small>
+      <small>Biblioteca privada do mestre</small>
     </div>
 
     <div class="top-actions">
@@ -906,12 +904,12 @@ dialog::backdrop{
     <div class="utility-grid">
       <div class="utility-card">
         <div class="calendar-toolbar">
-          <button id="calendarPrevBtn" type="button">← Mês anterior</button>
+          <button id="calendarPrevBtn" type="button">Mês anterior</button>
           <div class="center">
             <select id="calendarMonthSelect"></select>
             <input id="calendarYearInput" type="number" step="1" value="1" aria-label="Ano da campanha">
           </div>
-          <button id="calendarNextBtn" type="button">Próximo mês →</button>
+          <button id="calendarNextBtn" type="button">Próximo mês</button>
         </div>
         <h2 id="calendarTitle">Calendário de Arton</h2>
         <div id="calendarSeason" class="calendar-season"></div>
@@ -965,9 +963,8 @@ dialog::backdrop{
         <div class="currency-hero-top">
           <div class="currency-title-wrap">
             <h2>Conversor rápido de moedas</h2>
-            <p>Converta qualquer valor para todas as moedas de uma vez.</p>
+            <p>Digite um valor e veja quanto ele vale em cada moeda.</p>
           </div>
-          <div class="currency-emblem" aria-hidden="true">T$</div>
         </div>
 
         <div class="currency-input-panel">
@@ -1001,7 +998,7 @@ dialog::backdrop{
           <strong>Equivalências</strong>
           <span id="currencySummary">1 T$ em todas as moedas</span>
         </div>
-        <div id="currencyResults" class="currency-grid"></div>
+        <table class="currency-table"><thead><tr><th scope="col">Moeda</th><th scope="col">Valor</th><th scope="col" class="rel">Cotação</th></tr></thead><tbody id="currencyResults"></tbody></table>
         <div class="currency-note"><strong>Referência:</strong> 1 T$ = 10 PC = 1 PP = 0,2 PE = 0,1 PO = 0,01 PL. Também: 1 PE = 5 T$, 1 PO = 10 T$ e 1 PL = 100 T$.</div>
       </div>
     </div>
@@ -2990,7 +2987,7 @@ async function renderCalendar(){
   if(!monthSel.options.length){ monthSel.innerHTML=CALENDAR_MONTHS.map(m=>`<option value="${m.n}">${String(m.n).padStart(2,"0")} — ${m.name}</option>`).join(""); }
   monthSel.value=String(calendarState.month); yearInput.value=calendarState.year;
   document.getElementById("calendarTitle").textContent = `${month.name}, ano ${calendarState.year}`;
-  document.getElementById("calendarSeason").textContent = `${month.season} • 30 dias`;
+  document.getElementById("calendarSeason").textContent = `${month.season}, 30 dias`;
   document.getElementById("calendarLore").textContent = month.lore;
   document.getElementById("calendarWeekdays").innerHTML = WEEKDAYS.map(d=>`<div>${d}</div>`).join("");
   calendarEvents = await calendarGetAll();
@@ -3047,7 +3044,7 @@ function renderCalendarDayDialog(){
   const events = getSelectedDayEvents();
   document.getElementById("calendarDayDialogTitle").textContent = `Eventos — dia ${calendarSelectedDay}`;
   document.getElementById("calendarDaySummaryDate").textContent = `${calendarSelectedDay} de ${month.name}, ano ${calendarState.year}`;
-  document.getElementById("calendarDaySummarySeason").textContent = `${month.season} • ${events.length} ${events.length === 1 ? "evento" : "eventos"}`;
+  document.getElementById("calendarDaySummarySeason").textContent = `${month.season}, ${events.length} ${events.length === 1 ? "evento" : "eventos"}`;
 
   const list = document.getElementById("calendarEventList");
   list.innerHTML = "";
@@ -3179,14 +3176,7 @@ function renderCurrency(){
     const relation=unitInTibares===1
       ? `1 ${code} = 1 T$`
       : `1 ${code} = ${formatCurrencyNumber(unitInTibares)} T$`;
-    return `<div class="currency-result${code===from?' source':''}">
-      <div class="currency-code">
-        <span class="currency-coin">${code}</span>
-        <span class="currency-code-text"><b>${code}</b><small>${CURRENCY_LABELS[code]}</small></span>
-      </div>
-      <strong>${formatCurrencyNumber(value)} ${code}</strong>
-      <span class="currency-eq">${relation}</span>
-    </div>`;
+    return `<tr${code===from?' class="source"':''}><td class="nome">${CURRENCY_LABELS[code]} <small>(${code})</small></td><td class="valor">${formatCurrencyNumber(value)} ${code}</td><td class="rel">${relation}</td></tr>`;
   }).join("");
 }
 document.getElementById("currencyAmount")?.addEventListener("input",renderCurrency);

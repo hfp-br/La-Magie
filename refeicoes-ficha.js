@@ -88,7 +88,7 @@
       id: novoId(), nome: `Em efeito: ${prato.nome}`, peso: 0, estado: "normal",
       categoria: "outro", subtipo: "refeição em efeito", tags: ["refeicao em efeito", "cozinha do deserto"],
       fonte: prato.fonte || "", sistema: "tormenta20", preco: { valor: 0, moeda: "T$" },
-      descricao: `${partes.join(" · ")}${partes.length ? ". " : ""}Comido em ${quando}. ` +
+      descricao: `${partes.join(", ")}${partes.length ? ". " : ""}Comido em ${quando}. ` +
         "Só vale um bônus de alimentação por dia: clique em “Acabou” quando o efeito terminar.",
       effects: limparEfeitos(ref.efeitos).map(e => ({ ...e, source: prato.nome })),
       resources: [], defenses: { immunities: "", resistances: "" },
@@ -140,7 +140,7 @@
       await redesenharESalvar();
       const lembretes = [pv ? `${ref.pvTemp} PV temporários` : "",
         pm ? `${pmTemp} PM temporários` : (pmTemp > 0 && !window.PMFicha ? `some ${pmTemp} PM temporários` : "")].filter(Boolean);
-      avisar(`${item.nome}: bônus em efeito${lembretes.length ? ` · ${lembretes.join(" · ")}` : ""}.`);
+      avisar(`${item.nome}: bônus em efeito${lembretes.length ? `, ${lembretes.join(", ")}` : ""}.`);
     };
   }
 

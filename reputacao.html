@@ -46,7 +46,7 @@
 .form-rep .linha{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .hist summary{cursor:pointer;font:italic 15px var(--fell);color:var(--tinta-2)}
 .hist ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-.hist li{border-left:4px solid var(--c);background:rgba(255,250,240,.55);border-radius:0 8px 8px 0;padding:6px 10px;font-size:15px}
+.hist li{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:rgba(255,250,240,.55);border-radius:8px;padding:6px 10px;font-size:15px}
 .hist li.secreta{background:repeating-linear-gradient(135deg,rgba(155,44,34,.05) 0 10px,transparent 10px 20px),rgba(255,250,240,.55)}
 .hist .q{font:italic 13px var(--fell);color:var(--tinta-2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 /* panorama: facções × personagens */
@@ -156,7 +156,7 @@ function desenharCartas() {
     const hist = historico(f.id, E.ficha.id), atual = hist[0], nv = atual ? F.nivel(atual.nivel) : null;
     const aberto = E.aberto === f.id, escolhido = aberto ? E.escolhido : null;
     return `<article class="papel carta entra" data-carta="${f.id}" style="animation-delay:${Math.min(i, 10) * 40}ms">
-      <div class="cab">${F.escudo(f, 48)}<div><div class="tipo">${esc(F.TIPOS[f.tipo] || "")}${f.secreta ? ' · <span class="selo-secreto">secreta</span>' : ""}</div>
+      <div class="cab">${F.escudo(f, 48)}<div><div class="tipo">${esc(F.TIPOS[f.tipo] || "")}${f.secreta ? ', <span class="selo-secreto">secreta</span>' : ""}</div>
         <h3><a href="faccoes.html?f=${f.id}">${esc(f.nome)}</a></h3></div></div>
       <div class="estado" style="--c:${nv ? nv.cor : "#7d7262"}">${nv ? `${esc(E.ficha.nome)} acha que está <b>${esc(nv.nome)}</b>${atual.secreta ? ' <span class="selo-secreto">🔒 em segredo</span>' : ""}` : `<i>${esc(E.ficha.nome)} ainda não marcou.</i>`}</div>
       <div class="regua" role="group" aria-label="Reputação com ${esc(f.nome)}">
@@ -170,7 +170,7 @@ function desenharCartas() {
           <span><button class="btn leve peq" type="button" data-cancelar>Cancelar</button> <button class="btn peq" type="button" data-salvar="${f.id}">Marcar</button></span></div>
       </div>` : ""}
       ${hist.length ? `<details class="hist"${aberto ? " open" : ""}><summary>Histórico (${hist.length})</summary><ol>${hist.map(r => { const v = F.nivel(r.nivel);
-        return `<li class="${r.secreta ? "secreta" : ""}" style="--c:${v.cor}"><div class="q"><span><b>${esc(v.nome)}</b> · ${esc(r.autor_nome || "")} · ${F.dataReal(r.criado_em)}${r.jogo_data ? ` · ${esc(F.dataJogo(r.jogo_data))}` : ""}${r.secreta ? " · 🔒" : ""}</span>
+        return `<li class="${r.secreta ? "secreta" : ""}" style="--c:${v.cor}"><div class="q"><span><b>${esc(v.nome)}</b>, ${esc(r.autor_nome || "")}, ${F.dataReal(r.criado_em)}${r.jogo_data ? `, ${esc(F.dataJogo(r.jogo_data))}` : ""}${r.secreta ? ", 🔒" : ""}</span>
           ${F.podeMexer(r.autor) ? `<button class="btn perigo peq" type="button" data-apagar="${r.id}" title="Apagar este registro">✕</button>` : ""}</div>${r.motivo ? `<div>${F.textoRico(r.motivo)}</div>` : ""}</li>`; }).join("")}</ol></details>` : ""}
     </article>`;
   }).join("") || `<div class="vazio" style="grid-column:1/-1">Nenhuma facção com esse nome.</div>`;
