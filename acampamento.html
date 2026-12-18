@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="lm-mundo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de acampamentos — La Magie</title>
+<meta name="theme-color" content="#14120f">
+<link rel="stylesheet" href="tema-mundo.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--lm-bg);color:var(--lm-texto);font:17px/1.45 var(--lm-texto-fonte)}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
+aside{background:var(--lm-bg-2);border-right:1px solid var(--lm-linha);padding:22px 20px 90px;overflow:auto;max-height:100vh;position:sticky;top:0}
+h1{font:600 22px/1.15 var(--lm-display);letter-spacing:.03em;color:var(--lm-ouro-vivo);margin:0 0 4px}
+.sub{color:var(--lm-apagado);font-size:15px;margin:0 0 18px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend,.rot{font:600 12px var(--lm-display);letter-spacing:.14em;text-transform:uppercase;color:var(--lm-ouro);margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--lm-linha-forte);border-radius:999px;font-size:15px;color:var(--lm-texto-2);background:var(--lm-painel)}
+.chips input:checked+span{background:#d9b98226;border-color:var(--lm-ouro);color:var(--lm-ouro-vivo)}
+.chips input:focus-visible+span{outline:2px solid var(--lm-ouro-vivo);outline-offset:2px}
+.chips i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px #0006}
+.linha{display:flex;gap:10px;align-items:center}
+.linha+.linha{margin-top:8px}
+input[type=range]{flex:1;accent-color:var(--lm-ouro)}
+input[type=number],input[type=text],select{background:var(--lm-painel);color:var(--lm-texto);border:1px solid var(--lm-linha-forte);border-radius:8px;padding:7px 9px;font:inherit;font-size:15px;min-width:0}
+input[type=number]{width:72px}
+select{flex:1}
+input[type=color]{width:40px;height:32px;border:1px solid var(--lm-linha-forte);border-radius:8px;background:var(--lm-painel);padding:2px}
+.check{display:flex;gap:9px;align-items:center;font-size:15px;color:var(--lm-texto-2);cursor:pointer}
+.check input{accent-color:var(--lm-ouro);width:17px;height:17px}
+.check+.check{margin-top:7px}
+button{font:600 14px var(--lm-display);letter-spacing:.06em;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--lm-linha-forte);background:var(--lm-painel-2);color:var(--lm-texto)}
+button:hover{border-color:var(--lm-ouro)}
+button.ouro{background:var(--lm-ouro);color:#20170c;border-color:var(--lm-ouro)}
+button.ouro:hover{background:var(--lm-ouro-vivo)}
+button:disabled{opacity:.55;cursor:wait}
+.semente{display:flex;gap:6px}
+.semente input{flex:1}
+main{padding:22px 26px 90px;min-width:0}
+.topo{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.info{color:var(--lm-texto-2);font-size:15px}
+.info b{color:var(--lm-texto)}
+.aviso{color:var(--lm-aviso);font-size:15px;margin-top:4px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.palco{position:relative;border:1px solid var(--lm-linha);border-radius:10px;overflow:hidden;background:#0c0b09}
+.palco canvas{display:block;width:100%;height:auto}
+.palco.real{overflow:auto;max-height:calc(100vh - 140px)}
+.palco.real canvas{width:auto;max-width:none}
+.desenhando{position:absolute;inset:auto 12px 12px auto;background:#14120fcc;border:1px solid var(--lm-linha-forte);padding:5px 12px;border-radius:999px;font-size:14px;color:var(--lm-ouro-vivo)}
+.desenhando[hidden]{display:none}
+.dica{color:var(--lm-apagado);font-size:14px;margin-top:10px}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--lm-linha);padding-bottom:24px}
+  main{padding:16px 14px 90px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Acampamentos</h1>
+  <p class="sub">Escolha o lugar e o tamanho. O mapa se monta sozinho, pronto para a mesa.</p>
+
+  <fieldset><legend>Bioma</legend><div class="chips" id="biomas"></div></fieldset>
+
+  <fieldset>
+    <legend>Tendas</legend>
+    <div class="linha"><input type="range" id="tendas" min="1" max="60" value="15" aria-label="Número de tendas"><input type="number" id="tendasN" min="1" max="60" value="15" aria-label="Número de tendas"></div>
+    <div class="linha"><select id="mistura" aria-label="Tipos de tenda">
+      <option value="variado">Variadas (2, 4 e 8 pessoas)</option>
+      <option value="pequenas">Só pequenas (2 pessoas)</option>
+      <option value="grandes">Só grandes (4 e 8 pessoas)</option>
+    </select></div>
+    <div class="linha"><label class="check"><input type="checkbox" id="comando" checked> Tenda do comandante, com estandartes</label></div>
+  </fieldset>
+
+  <fieldset><legend>Arranjo</legend><div class="chips" id="arranjos">
+    <label><input type="radio" name="arranjo" value="roda" checked><span>Roda</span></label>
+    <label><input type="radio" name="arranjo" value="grupos"><span>Grupos</span></label>
+    <label><input type="radio" name="arranjo" value="militar"><span>Fileiras</span></label>
+    <label><input type="radio" name="arranjo" value="espalhado"><span>Espalhado</span></label>
+  </div></fieldset>
+
+  <fieldset><legend>Tamanho do mapa</legend><div class="chips" id="tamanhos">
+    <label><input type="radio" name="tamanho" value="auto" checked><span>Automático</span></label>
+    <label><input type="radio" name="tamanho" value="p"><span>P · 26×20</span></label>
+    <label><input type="radio" name="tamanho" value="m"><span>M · 34×26</span></label>
+    <label><input type="radio" name="tamanho" value="g"><span>G · 44×34</span></label>
+    <label><input type="radio" name="tamanho" value="gg"><span>GG · 58×44</span></label>
+  </div></fieldset>
+
+  <fieldset>
+    <legend>Terreno</legend>
+    <div class="linha"><span class="rot" style="margin:0;min-width:64px">Água</span><select id="agua">
+      <option value="auto">A do bioma</option><option value="nenhuma">Nenhuma</option><option value="rio">Rio</option><option value="riacho">Riacho</option><option value="lago">Lago</option><option value="mar">Mar (costa)</option><option value="pocas">Poças</option>
+    </select></div>
+    <div class="linha"><span class="rot" style="margin:0;min-width:64px">Mato</span><input type="range" id="vegetacao" min="0" max="2" step="0.1" value="1" aria-label="Quantidade de vegetação"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Extras</legend>
+    <label class="check"><input type="checkbox" id="carrocas" checked> Carroças e cavalos</label>
+    <label class="check"><input type="checkbox" id="palicada"> Paliçada em volta</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Lona</legend>
+    <div class="linha"><select id="lona" aria-label="Cor das tendas">
+      <option value="natural">Natural, crua</option><option value="colorida">Algumas tingidas</option><option value="equipe">Com a cor da equipe</option>
+    </select><input type="color" id="corEquipe" value="#7a2e2a" aria-label="Cor da equipe"></div>
+  </fieldset>
+
+  <fieldset><legend>Hora</legend><div class="chips">
+    <label><input type="radio" name="hora" value="dia" checked><span>Dia</span></label>
+    <label><input type="radio" name="hora" value="tarde"><span>Entardecer</span></label>
+    <label><input type="radio" name="hora" value="noite"><span>Noite</span></label>
+  </div></fieldset>
+
+  <fieldset><legend>Grade</legend><div class="chips">
+    <label><input type="radio" name="grade" value="0"><span>Sem</span></label>
+    <label><input type="radio" name="grade" value="0.16" checked><span>Leve</span></label>
+    <label><input type="radio" name="grade" value="0.35"><span>Forte</span></label>
+  </div></fieldset>
+
+  <fieldset>
+    <legend>Semente</legend>
+    <div class="semente"><input type="text" id="semente" aria-label="Semente do mapa" spellcheck="false"><button type="button" id="sortear" title="Outro mapa com as mesmas escolhas">Outro</button></div>
+    <p class="dica">A mesma semente com as mesmas escolhas sempre dá o mesmo mapa.</p>
+  </fieldset>
+</aside>
+
+<main>
+  <div class="topo">
+    <div><div class="info" id="info">Montando…</div><div class="aviso" id="aviso" hidden></div></div>
+    <div class="acoes">
+      <select id="px" aria-label="Pixels por quadrado no PNG">
+        <option value="50">50 px por quadrado</option><option value="70">70 px por quadrado</option><option value="100" selected>100 px por quadrado</option><option value="140">140 px por quadrado</option>
+      </select>
+      <button type="button" class="ouro" id="baixar">Baixar PNG</button>
+      <button type="button" id="link">Copiar link</button>
+      <button type="button" id="zoom" aria-pressed="false">Tamanho real</button>
+    </div>
+  </div>
+  <div class="palco" id="palco"><canvas id="mapa" aria-label="Mapa do acampamento"></canvas><div class="desenhando" id="desenhando">Desenhando…</div></div>
+  <p class="dica">1 quadrado = 1,5 m. No VTT, use o mesmo número de pixels por quadrado que você escolheu para baixar.</p>
+</main>
+</div>
+
+<script src="acampamento.js"></script>
+<script>
+(function(){
+const A=window.Acampamento,$=id=>document.getElementById(id);
+const PALAVRAS=["corvo","brasa","lobo","cinza","musgo","ambar","garoa","pinho","sal","trigo","bruma","ferro","raposa","junco","geada","seiva","duna","coruja","cobre","orvalho"];
+const novaSemente=()=>PALAVRAS[Math.random()*20|0]+"-"+PALAVRAS[Math.random()*20|0]+"-"+(10+Math.random()*90|0);
+
+$("biomas").innerHTML=Object.entries(A.BIOMAS).map(([k,b],i)=>`<label><input type="radio" name="bioma" value="${k}"${i?"":" checked"}><span><i style="background:${b.amostra}"></i>${b.nome}</span></label>`).join("");
+
+const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
+const setRadio=(n,v)=>{const e=document.querySelector(`input[name="${n}"][value="${CSS.escape(String(v))}"]`);if(e)e.checked=true};
+function ler(){return{bioma:radio("bioma"),tendas:+$("tendasN").value||1,mistura:$("mistura").value,comando:$("comando").checked,arranjo:radio("arranjo"),tamanho:radio("tamanho"),agua:$("agua").value,vegetacao:+$("vegetacao").value,carrocas:$("carrocas").checked,palicada:$("palicada").checked,lona:$("lona").value,corEquipe:$("corEquipe").value,hora:radio("hora"),grade:radio("grade"),semente:$("semente").value.trim()||"acampamento"}}
+function aplicar(o){
+  if(!o)return;
+  for(const n of["bioma","arranjo","tamanho","hora","grade"])if(o[n]!=null)setRadio(n,o[n]);
+  if(o.tendas){$("tendas").value=$("tendasN").value=o.tendas}
+  for(const k of["mistura","agua","lona","corEquipe","vegetacao","semente"])if(o[k]!=null)$(k).value=o[k];
+  for(const k of["comando","carrocas","palicada"])if(o[k]!=null)$(k).checked=o[k]===true||o[k]==="1"||o[k]==="true";
+}
+/* escolhas vindas do link, senão as últimas usadas neste navegador */
+const CHAVE="laMagie.acampamento";
+const q=new URLSearchParams(location.hash.slice(1));
+if([...q.keys()].length)aplicar(Object.fromEntries(q));
+else{try{aplicar(JSON.parse(localStorage.getItem(CHAVE)||"null"))}catch{}}
+if(!$("semente").value)$("semente").value=novaSemente();
+
+/* tamanho automático: o menor mapa em que cabem todas as tendas */
+function montarCerto(o){
+  if(o.tamanho!=="auto")return A.montar(o);
+  let M;
+  for(const t of["p","m","g","gg"]){M=A.montar({...o,tamanho:t});if(!M.naoCouberam&&Math.max(M.raio,(M.raioCerca||0)-1)+(o.palicada?2:0.5)<=Math.min(M.W,M.H)/2)return M}
+  return M;
+}
+let modelo=null,vez=0;
+const cv=$("mapa");
+function gerar(){
+  const minha=++vez;$("desenhando").hidden=false;
+  setTimeout(()=>{
+    if(minha!==vez)return;
+    const o=ler();try{localStorage.setItem(CHAVE,JSON.stringify(o))}catch{}
+    modelo=montarCerto(o);
+    const S=Math.max(18,Math.min(48,Math.floor(2200/modelo.W)));
+    const r=A.desenhar(modelo,cv,S);
+    const tipos={pequena:"pequenas",media:"médias",redonda:"redondas",comando:"do comando"};
+    $("info").innerHTML=`<b>${r.W}×${r.H}</b> quadrados (${(r.W*1.5).toFixed(0)}×${(r.H*1.5).toFixed(0)} m) · <b>${r.colocadas}</b> tendas · cabem <b>${r.pessoas}</b> pessoas<br>${Object.entries(r.porTipo).map(([k,v])=>`${v} ${tipos[k]}`).join(", ")}`;
+    const av=$("aviso");av.hidden=!modelo.naoCouberam;
+    av.textContent=modelo.naoCouberam?`Não couberam ${modelo.naoCouberam} tendas. Escolha um mapa maior ou menos tendas.`:"";
+    $("desenhando").hidden=true;
+  },30);
+}
+let t=0;const depois=()=>{clearTimeout(t);t=setTimeout(gerar,160)};
+document.querySelector("aside").addEventListener("input",e=>{
+  if(e.target.id==="tendas")$("tendasN").value=e.target.value;
+  if(e.target.id==="tendasN")$("tendas").value=e.target.value;
+  if(e.target.id==="corEquipe"&&$("lona").value==="natural")$("lona").value="equipe";
+  depois();
+});
+$("sortear").onclick=()=>{$("semente").value=novaSemente();gerar()};
+
+$("baixar").onclick=()=>{
+  if(!modelo)return;
+  const S=+$("px").value,bt=$("baixar");
+  if(modelo.W*modelo.H*S*S>60e6){alert("Esse tamanho fica grande demais para o navegador. Escolha menos pixels por quadrado.");return}
+  bt.disabled=true;bt.textContent="Preparando…";
+  setTimeout(()=>{
+    const c=document.createElement("canvas");A.desenhar(modelo,c,S);
+    c.toBlob(b=>{
+      const a=document.createElement("a"),o=ler();
+      a.href=URL.createObjectURL(b);a.download=`acampamento-${o.bioma}-${o.semente}-${modelo.W}x${modelo.H}-${S}px.png`;
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      bt.disabled=false;bt.textContent="Baixar PNG";
+    },"image/png");
+  },30);
+};
+$("link").onclick=async()=>{
+  const o=ler(),p=new URLSearchParams();for(const[k,v]of Object.entries(o))p.set(k,typeof v==="boolean"?(v?"1":"0"):v);
+  const url=location.href.split("#")[0]+"#"+p;
+  try{await navigator.clipboard.writeText(url);$("link").textContent="Link copiado"}catch{prompt("Copie o link:",url)}
+  setTimeout(()=>$("link").textContent="Copiar link",1800);
+};
+$("zoom").onclick=()=>{const on=$("palco").classList.toggle("real");$("zoom").setAttribute("aria-pressed",on);$("zoom").textContent=on?"Caber na tela":"Tamanho real"};
+gerar();
+})();
+</script>
+<script src="som.js"></script>
+<script src="portal-link.js"></script>
+<script src="tema-mundo.js"></script>
+</body>
+</html>

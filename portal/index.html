@@ -208,7 +208,8 @@ const GRUPOS=[
   {id:"jornais",icon:"pergaminho",title:"Jornais",desc:"As notícias que correm em Malkharya",url:raiz+"jornal.html"},
   {id:"investigacao",icon:"alfinete",title:"Quadro de investigação",desc:"Pistas, recortes e fios, de todo o grupo",url:raiz+"investigacao.html"}]},
  {id:"ferramentas",titulo:"Ferramentas",cor:"var(--lm-ferramentas)",itens:[
-  {id:"cambio",icon:"moedas",title:"Câmbio",desc:"Converta T$, PO, Yan e outras moedas",url:raiz+"Cambio.html"}]}
+  {id:"cambio",icon:"moedas",title:"Câmbio",desc:"Converta T$, PO, Yan e outras moedas",url:raiz+"Cambio.html"},
+  {id:"acampamento",icon:"acampamento",title:"Acampamentos",desc:"Gere o mapa de um acampamento",url:raiz+"acampamento.html",dono:true}]}
 ];
 const MESTRE=[
  {id:"npcs",icon:"npcs",title:"NPCs",desc:"Personagens não jogáveis",url:raiz+"npcssync.html"},
@@ -219,19 +220,22 @@ const MESTRE=[
  {id:"g-condicoes",icon:"codice",title:"Gerenciador de Condições",desc:"Aprovar e liberar condições",url:raiz+"gerenciador_condicoes.html"}
 ];
 const TODOS={};GRUPOS.forEach(g=>g.itens.forEach(i=>TODOS[i.id]=i));MESTRE.forEach(i=>TODOS[i.id]=i);
-let ehMestre=false;
+let ehMestre=false,ehDono=false;
+/* itens com dono:true só aparecem nas contas do dono (guardadas como hash, sem o login escrito aqui) */
+const DONOS=["a86a9c49c858afef3dfd93c97af8664abff2222fc45e3666006fb2656249a5ac","fdde10ab75b7e5de0fcdabd535cfe7fa312fbd32fb488dc9a76a72508de526e8"];
+async function contaDoDono(email){try{const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode((email||"").toLowerCase()));return DONOS.includes([...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join(""))}catch{return false}}
 
 /* ---------- fixados ---------- */
 const CHAVE_AT="laMagie.portal.atalhos";
 let fixados=[];try{fixados=JSON.parse(localStorage.getItem(CHAVE_AT)||"[]")}catch{}
 const salvarFix=()=>{try{localStorage.setItem(CHAVE_AT,JSON.stringify(fixados))}catch{}};
-const visivel=id=>TODOS[id]&&(ehMestre||!MESTRE.includes(TODOS[id]));
+const visivel=id=>TODOS[id]&&(ehMestre||!MESTRE.includes(TODOS[id]))&&(ehDono||!TODOS[id].dono);
 const estaFixo=id=>fixados.includes(id);
 const pin=id=>`<button class="pin" type="button" data-pin="${id}" aria-pressed="${estaFixo(id)}" aria-label="${estaFixo(id)?"Desafixar":"Fixar"} ${esc(TODOS[id].title)}" title="${estaFixo(id)?"Desafixar":"Fixar no topo"}">${ico("alfinete")}</button>`;
 const linha=i=>`<li><a class="destino" href="${i.url}">${ico(i.icon)}<span><b>${esc(i.title)}</b><span>${esc(i.desc)}</span></span></a>${pin(i.id)}</li>`;
 
 function desenharCaminhos(){
-  document.getElementById("grupos").innerHTML=GRUPOS.map(g=>`<section class="grupo" style="--cor:${g.cor}" aria-label="${esc(g.titulo)}"><h3>${esc(g.titulo)}</h3><ul class="destinos">${g.itens.map(linha).join("")}</ul></section>`).join("");
+  document.getElementById("grupos").innerHTML=GRUPOS.map(g=>`<section class="grupo" style="--cor:${g.cor}" aria-label="${esc(g.titulo)}"><h3>${esc(g.titulo)}</h3><ul class="destinos">${g.itens.filter(i=>visivel(i.id)).map(linha).join("")}</ul></section>`).join("");
   document.getElementById("destinosMestre").innerHTML=MESTRE.map(linha).join("");
 }
 function desenharFixados(){
@@ -302,7 +306,7 @@ async function carregarConta(){
     if(!session)return;
     const usuario=(session.user.email||"").split("@")[0];
     const [{data:m},{data:f}]=await Promise.all([sb.rpc("eh_mestre"),sb.from("fichas").select("nome_personagem").eq("owner_id",session.user.id).limit(1)]);
-    ehMestre=!!m;
+    ehMestre=!!m;ehDono=await contaDoDono(session.user.email);desenharCaminhos();
     const pers=f?.[0]?.nome_personagem;
     conta.innerHTML=`<span class="quem">${pers?`<b>${esc(pers)}</b>`:`<b>${esc(usuario)}</b>`}</span>${ehMestre?'<span class="selo-mestre">Mestre</span>':""}<a href="../index.html">${pers?"Sua ficha":"Fichas"}</a><button type="button" class="sair" id="sair">Sair</button>`;
     document.getElementById("sair").onclick=sair;
@@ -314,7 +318,7 @@ async function carregarConta(){
 async function sair(){
   const conta=document.getElementById("conta");
   try{await sb.auth.signOut()}catch(err){console.error(err)}
-  ehMestre=false;
+  ehMestre=false;ehDono=false;desenharCaminhos();
   document.getElementById("mestre").hidden=true;
   conta.innerHTML='<a href="../index.html">Entrar</a>';
   desenharFixados();
