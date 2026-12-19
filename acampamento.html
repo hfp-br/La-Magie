@@ -183,16 +183,18 @@ function montarCerto(o){
   for(const t of["p","m","g","gg"]){M=A.montar({...o,tamanho:t});if(!M.naoCouberam&&Math.max(M.raio,(M.raioCerca||0)-1)+(o.palicada?2:0.5)<=Math.min(M.W,M.H)/2)return M}
   return M;
 }
-let modelo=null,vez=0;
+let modelo=null,vez=0,rec=null;
 const cv=$("mapa");
 function gerar(){
   const minha=++vez;$("desenhando").hidden=false;
-  setTimeout(()=>{
+  setTimeout(async()=>{
     if(minha!==vez)return;
     const o=ler();try{localStorage.setItem(CHAVE,JSON.stringify(o))}catch{}
+    rec=null;
+    if(A.HQ_BIOMAS[o.bioma]){$("desenhando").textContent="Carregando texturas…";try{rec=await A.carregar(o.bioma)}catch(e){console.error(e)}$("desenhando").textContent="Desenhando…";if(minha!==vez)return}
     modelo=montarCerto(o);
     const S=Math.max(18,Math.min(48,Math.floor(2200/modelo.W)));
-    const r=A.desenhar(modelo,cv,S);
+    const r=A.desenhar(modelo,cv,S,rec);
     const tipos={pequena:"pequenas",media:"médias",redonda:"redondas",comando:"do comando"};
     $("info").innerHTML=`<b>${r.W}×${r.H}</b> quadrados (${(r.W*1.5).toFixed(0)}×${(r.H*1.5).toFixed(0)} m) · <b>${r.colocadas}</b> tendas · cabem <b>${r.pessoas}</b> pessoas<br>${Object.entries(r.porTipo).map(([k,v])=>`${v} ${tipos[k]}`).join(", ")}`;
     const av=$("aviso");av.hidden=!modelo.naoCouberam;
@@ -215,7 +217,7 @@ $("baixar").onclick=()=>{
   if(modelo.W*modelo.H*S*S>60e6){alert("Esse tamanho fica grande demais para o navegador. Escolha menos pixels por quadrado.");return}
   bt.disabled=true;bt.textContent="Preparando…";
   setTimeout(()=>{
-    const c=document.createElement("canvas");A.desenhar(modelo,c,S);
+    const c=document.createElement("canvas");A.desenhar(modelo,c,S,rec);
     c.toBlob(b=>{
       const a=document.createElement("a"),o=ler();
       a.href=URL.createObjectURL(b);a.download=`acampamento-${o.bioma}-${o.semente}-${modelo.W}x${modelo.H}-${S}px.png`;
