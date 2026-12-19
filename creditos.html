@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créditos — La Magie</title>
+<link rel="stylesheet" href="tema-mundo.css">
+<style>
+body{margin:0;min-height:100vh;background:var(--lm-bg);color:var(--lm-texto);font:400 17px/1.55 var(--lm-texto-fonte)}
+main{max-width:880px;margin:0 auto;padding:48px 24px 80px}
+.voltar{color:var(--lm-texto-2);font-size:15px}
+h1{font:700 34px var(--lm-display);letter-spacing:.08em;color:var(--lm-ouro-vivo);margin:24px 0 8px}
+.intro{color:var(--lm-texto-2);margin:0 0 36px;max-width:62ch}
+section{border-top:1px solid var(--lm-linha);padding:24px 0}
+h2{font:600 20px var(--lm-display);letter-spacing:.06em;color:var(--lm-ouro);margin:0 0 6px}
+.texto{color:var(--lm-apagado);margin:0 0 12px;font-size:15px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:baseline}
+.t{color:var(--lm-texto)}
+.a{color:var(--lm-texto-2);font-size:15px}
+.l{font-size:14px;white-space:nowrap}
+.l a,.t a{color:var(--lm-ouro)}
+.obs{grid-column:1/-1;color:var(--lm-aviso);font-size:14px}
+.estado{color:var(--lm-apagado)}
+@media(max-width:600px){li{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <a class="voltar" href="portal/index.html">← Portal</a>
+  <h1>Créditos</h1>
+  <p class="intro">Músicas, sons, desenhos, modelos, fontes e programas de outras pessoas usados nos sites da campanha, com a licença de cada um.</p>
+  <div id="secoes"><p class="estado">Carregando…</p></div>
+</main>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+fetch("data/creditos.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  const lic=d.licencas||{};
+  document.getElementById("secoes").innerHTML=d.secoes.filter(s=>s.itens?.length).map(s=>`
+    <section><h2>${esc(s.titulo)}</h2>${s.texto?`<p class="texto">${esc(s.texto)}</p>`:""}
+    <ul>${s.itens.map(i=>`<li>
+      <span class="t">${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.titulo)}</a>`:esc(i.titulo)}${i.autor?` <span class="a">· ${esc(i.autor)}</span>`:""}</span>
+      <span class="l">${i.licenca?(lic[i.licenca]?`<a href="${esc(lic[i.licenca])}" target="_blank" rel="noopener">${esc(i.licenca)}</a>`:esc(i.licenca)):""}</span>
+      ${i.obs?`<span class="obs">${esc(i.obs)}</span>`:""}</li>`).join("")}</ul></section>`).join("");
+}).catch(e=>{console.error(e);document.getElementById("secoes").innerHTML='<p class="estado">Não deu para ler a lista de créditos.</p>'});
+</script>
+<script src="som.js"></script>
+</body>
+</html>

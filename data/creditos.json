@@ -1,0 +1,181 @@
+{
+ "_como_usar": "Cada seção vira um bloco em creditos.html. Para acrescentar algo (música, modelo, desenho), ponha um item na seção certa: titulo, autor, licenca (chave de 'licencas'), link e, se quiser, obs.",
+ "licencas": {
+  "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "SIL OFL 1.1": "https://openfontlicense.org",
+  "BSD 2-Clause": "https://opensource.org/license/bsd-2-clause",
+  "MIT": "https://opensource.org/license/mit"
+ },
+ "secoes": [
+  {
+   "titulo": "Músicas",
+   "itens": [
+    {
+     "titulo": "codice-portal-mapa-timeline.mp3",
+     "autor": "",
+     "licenca": "",
+     "link": "",
+     "obs": "origem a informar"
+    },
+    {
+     "titulo": "gerenciadores.mp3",
+     "autor": "",
+     "licenca": "",
+     "link": "",
+     "obs": "origem a informar"
+    },
+    {
+     "titulo": "guilda-compendio-compras-cambio-cozinha.mp3",
+     "autor": "",
+     "licenca": "",
+     "link": "",
+     "obs": "origem a informar"
+    }
+   ]
+  },
+  {
+   "titulo": "Efeitos sonoros",
+   "itens": [
+    {
+     "titulo": "RPG Audio",
+     "autor": "Kenney",
+     "licenca": "CC0",
+     "link": "https://kenney.nl/assets/rpg-audio"
+    }
+   ]
+  },
+  {
+   "titulo": "Ícones e brasões",
+   "texto": "Desenhos de game-icons.net, alterados (fundo removido, cor dourada).",
+   "itens": [
+    {
+     "titulo": "barrel, bed, bread, camping-tent, castle, fleur-de-lys, horse-head, medieval-gate, old-wagon, pin, quiver, ring, spell-book, three-friends, two-coins, wooden-crate",
+     "autor": "Delapouite",
+     "licenca": "CC BY 3.0",
+     "link": "https://game-icons.net"
+    },
+    {
+     "titulo": "ankh, anvil, battle-axe, book-cover, breastplate, broadsword, candle-light, claw-hammer, cracked-shield, crossed-swords, crown, cut-diamond, dragon-head, eagle-emblem, eye-shield, hand, hood, hourglass, key, knapsack, lantern-flame, lion, locked-chest, lotus, lyre, magic-swirl, moon, potion-ball, quill-ink, raven, ringing-bell, roast-chicken, rose, scales, scroll-unfurled, skull-crossed-bones, snake, star-swirl, stone-tower, sun, swap-bag, tied-scroll, treasure-map, tree-branch, trident, visored-helm, wolf-head",
+     "autor": "Lorc",
+     "licenca": "CC BY 3.0",
+     "link": "https://game-icons.net"
+    },
+    {
+     "titulo": "cloak",
+     "autor": "Lucas (lucasms)",
+     "licenca": "CC BY 3.0",
+     "link": "https://game-icons.net"
+    },
+    {
+     "titulo": "round-shield",
+     "autor": "Willdabeast",
+     "licenca": "CC BY 3.0",
+     "link": "https://game-icons.net"
+    }
+   ]
+  },
+  {
+   "titulo": "Acampamento e battlemaps",
+   "texto": "Modelos 3D e texturas renderizados vistos de cima.",
+   "itens": [
+    {
+     "titulo": "Modelos e texturas",
+     "autor": "Poly Haven",
+     "licenca": "CC0",
+     "link": "https://polyhaven.com"
+    }
+   ]
+  },
+  {
+   "titulo": "Fontes",
+   "itens": [
+    {
+     "titulo": "IM Fell English",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/IM+Fell+English"
+    },
+    {
+     "titulo": "IM Fell English SC",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/IM+Fell+English+SC"
+    },
+    {
+     "titulo": "Cinzel",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Cinzel"
+    },
+    {
+     "titulo": "Alegreya",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Alegreya"
+    },
+    {
+     "titulo": "EB Garamond",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/EB+Garamond"
+    },
+    {
+     "titulo": "Pirata One",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Pirata+One"
+    },
+    {
+     "titulo": "Kalam",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Kalam"
+    },
+    {
+     "titulo": "Grenze Gotisch",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Grenze+Gotisch"
+    },
+    {
+     "titulo": "Figtree",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Figtree"
+    },
+    {
+     "titulo": "DM Sans",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/DM+Sans"
+    },
+    {
+     "titulo": "Caprasimo",
+     "autor": "Google Fonts",
+     "licenca": "SIL OFL 1.1",
+     "link": "https://fonts.google.com/specimen/Caprasimo"
+    }
+   ]
+  },
+  {
+   "titulo": "Programas",
+   "itens": [
+    {
+     "titulo": "Leaflet (mapa)",
+     "autor": "Volodymyr Agafonkin e colaboradores",
+     "licenca": "BSD 2-Clause",
+     "link": "https://leafletjs.com"
+    },
+    {
+     "titulo": "supabase-js",
+     "autor": "Supabase",
+     "licenca": "MIT",
+     "link": "https://github.com/supabase/supabase-js"
+    }
+   ]
+  }
+ ]
+}
