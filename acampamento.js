@@ -592,7 +592,7 @@
 
   function desenhar(M, cv, S, rec) {
     const { W, H, B, N } = M;
-    const HQ = !!(rec && rec.ok && rec.bioma === M.o.bioma);
+    const HQ = !!(rec && rec.ok && rec.bioma === M.o.bioma && rec.h);
     cv.width = Math.round(W * S); cv.height = Math.round(H * S);
     const g = cv.getContext('2d');
     const R = sorte(M.semente, 'pincel');            // só para o pincel: não muda a posição de nada
@@ -689,7 +689,11 @@
     /* --- 4. água --- */
     if (!HQ) for (const a of M.agua) aguaDesenho(g, a, M, R, caminho, pincel);
     /* juncos e lírios */
-    if (HQ) for (const j of M.juncos) sprite(g, rec, 'sam_' + 'abcd'[Math.floor(j.v * 4)], j.x, j.y, j.v * 40, 0.5 + j.s * 0.35);
+    if (HQ) {
+      const J = rec.h.juncos;
+      if (J.length) for (const j of M.juncos) sprite(g, rec, J[Math.floor(j.v * 997) % J.length], j.x, j.y, j.v * 40, 0.5 + j.s * 0.35);
+      for (const l of M.lirios) sprite(g, rec, l.flor ? 'lirio_a' : 'lirio_b', l.x, l.y, l.a, l.r / 0.3);
+    }
     for (const l of (HQ ? [] : M.lirios)) {
       g.fillStyle = tom('#4f7a35', R.entre(-0.15, 0.15)); g.beginPath(); g.moveTo(l.x, l.y);
       g.arc(l.x, l.y, l.r, l.a, l.a + TAU - 0.6); g.closePath(); g.fill();
@@ -735,7 +739,7 @@
     /* --- 6. sombras do que fica no chão --- */
     const sombra = (fn, al = 0.3) => { g.save(); g.translate(SOMBRA.x * 0.55, SOMBRA.y * 0.55); g.fillStyle = `rgba(10,8,4,${al})`; fn(); g.restore(); };
     if (HQ) {
-      const pedras = ['ped_a', 'ped_n', 'ped_m1', 'ped_m2', 'ped_m3', 'ped_m4', 'ped_m5', 'ped_m6', 'ped_m7b', 'ped_m8b', 'ped_m9b'];
+      const pedras = rec.h.ped;
       for (const p of M.pedras) { const nome = pedras[p.s % pedras.length], sp = rec.spr[nome]; sprite(g, rec, nome, p.x, p.y, p.s, 2 * p.r / (sp ? sp.d : 1.5) * 1.15); }
       for (const t of M.tocos) { sprite(g, rec, 'toco', t.x, t.y, t.s, 2 * t.r * 1.25); if (t.machado) sprite(g, rec, 'machado', t.x + t.r * 0.2, t.y - t.r * 0.1, t.s * 0.37, 1.1); }
     } else {
@@ -788,10 +792,10 @@
     /* --- 8. árvores e arbustos (sombras primeiro) --- */
     if (HQ) {
       const arvs = M.arbustos.map(a => Object.assign({ tipo: 'arbusto' }, a)).concat(M.arvores).sort((a, b) => a.r - b.r);
-      const nomes = { folhosa: ['fol_a', 'fol_b', 'fol_c', 'fol_d'], conifera: ['con_fa', 'con_fb', 'con_fc', 'con_pa', 'con_pb', 'con_pc'], arbusto: ['arb_small', 'arb_medium', 'arb_large', 'arb_2a', 'arb_2b', 'arb_3a', 'arb_3b', 'arb_4'] };
+      const nomes = Object.assign({ arbusto: rec.h.arb }, rec.h.arv);
       /* troncos caídos entre as árvores da borda */
       const Rt = sorte(M.semente, 'toras');
-      for (let k = 0, q = Math.round(M.arvores.length / 45); k < q; k++) { const a = Rt.um(M.arvores); sprite(g, rec, 'tora', a.x + Rt.entre(-1, 1) * a.r, a.y + Rt.entre(-1, 1) * a.r, Rt.entre(0, TAU), Rt.entre(0.8, 1.1)); }
+      if (rec.h.toras) for (let k = 0, q = Math.round(M.arvores.length / 45); k < q; k++) { const a = Rt.um(M.arvores); sprite(g, rec, rec.h.tora, a.x + Rt.entre(-1, 1) * a.r, a.y + Rt.entre(-1, 1) * a.r, Rt.entre(0, TAU), Rt.entre(0.8, 1.1)); }
       for (const a of arvs) {
         const l = nomes[a.tipo] || nomes.folhosa, nome = l[a.v % l.length], sp = rec.spr[nome];
         sprite(g, rec, nome, a.x, a.y, a.x * 7.3 + a.y * 3.1, 2 * a.r / (sp ? sp.d : 3) * (a.tipo === 'arbusto' ? 1.35 : 1.3));
@@ -856,7 +860,60 @@
   }
 
   /* ---------- modo com texturas e peças renderizadas ---------- */
-  const HQ_BIOMAS = { floresta: ['grama', 'grama2', 'musgo', 'mata', 'terra', 'estrada', 'lama'] };
+  /* o que cada bioma usa no modo realista: texturas do chão e listas de peças renderizadas */
+  const GR = ['gra_large_a', 'gra_mid_a', 'gra_tall_a', 'gra_small_a', 'gra_large_c', 'gra_2a', 'gra_2b', 'gra_2c'];
+  const GR_S = ['gra_large_a_s', 'gra_mid_a_s', 'gra_tall_a_s', 'gra_small_a_s', 'gra_2a_s', 'gra_2b_s'];
+  const FL = [['flo_ca', 'flo_cb', 'flo_cc'], ['flo_da', 'flo_db', 'flo_dc'], ['flo_p1', 'flo_p3', 'flo_p5'], ['flo_sa', 'flo_sb']];
+  const FL_D = [['flo_ga', 'flo_gb', 'flo_gc'], ['flo_ua', 'flo_ub']];
+  const ER = ['erv_nm', 'erv_ns', 'erv_wa', 'erv_wb'], SAM = ['sam_a', 'sam_b', 'sam_c', 'sam_d'];
+  const GAL = ['gal_a', 'gal_b', 'gal_c', 'cas_a', 'cas_b'], MUDAS = ['bro_fa', 'bro_fb', 'bro_pa'];
+  const ARB = ['arb_small', 'arb_medium', 'arb_large', 'arb_2a', 'arb_2b', 'arb_3a', 'arb_3b', 'arb_4'];
+  const PED = ['ped_a', 'ped_n', 'ped_m1', 'ped_m2', 'ped_m3', 'ped_m4', 'ped_m5', 'ped_m6', 'ped_m7b', 'ped_m8b', 'ped_m9b'];
+  const TROPICAL = ['tro_pa', 'tro_pb', 'tro_pc', 'tro_na', 'tro_nb'];
+  const ARV = {
+    folhosa: ['fol_a', 'fol_b', 'fol_c', 'fol_d'], conifera: ['con_fa', 'con_fb', 'con_fc', 'con_pa', 'con_pb', 'con_pc'],
+    palmeira: ['palmeira_a', 'palmeira_b', 'palmeira_c'], cacto: ['cacto_a', 'cacto_b', 'cacto_bola', 'ali_a', 'ali_b'],
+    salgueiro: ['fol_a_s', 'fol_b_s', 'fol_c_s', 'fol_d_s'], morta: ['morta_a', 'morta_b'], tropical: ['tro_b', 'tro_c', 'tro_d', 'fol_c'],
+    outono: ['a', 'b', 'c', 'd'].flatMap(l => ['o1', 'o2', 'o3'].map(o => `fol_${l}_${o}`)),
+  };
+  const CHAO = { base: 'grama', base2: 'grama2', manchas: 'musgo', mata: 'mata', terra: 'terra', estrada: 'estrada', margem: 'lama' };
+  const DET = { grama: GR, densGrama: 0.34, flores: FL, densFlor: 1, ervas: ER, galhos: GAL, mudas: MUDAS, pedrinha: 'ped_s' };
+  const HQ = {
+    floresta: {},
+    campos: { chao: { base: 'campos-base', base2: 'campos-base2', manchas: 'campos-manchas', mata: 'grama2' }, arb: ['arb_small', 'arb_medium', 'arb_large', 'arb_4'], det: { flores: [FL[1], FL[2], FL_D[0], FL_D[1]], densFlor: 1.4, mudas: [] }, toras: false },
+    neve: { chao: { base: 'neve-base', base2: 'neve-base2', manchas: 'neve-mata', mata: 'neve-mata', terra: 'neve-terra', estrada: 'neve-terra', margem: 'neve-base2' },
+      arv: { conifera: ARV.conifera.map(n => n + '_n') }, arb: ['arb_small_n', 'arb_medium_n', 'arb_large_n'], ped: ['ped_a_n', 'ped_n_n', 'ped_m1_n', 'ped_m3_n', 'ped_m5_n'],
+      det: { grama: GR_S, densGrama: 0.07, flores: [], ervas: [], galhos: ['gal_a_n', 'gal_b_n', 'gal_c_n'], mudas: [], pedrinha: 'ped_s_n' }, juncos: [] },
+    deserto: { chao: { base: 'deserto-base', base2: 'deserto-base2', manchas: 'deserto-manchas', mata: 'deserto-manchas', terra: 'deserto-terra', estrada: 'deserto-terra', margem: 'campos-base2', margem2: 'lama' },
+      arb: ['des_r0', 'des_r1', 'des_d', 'des_oa', 'des_ob'], ped: ['ped_d0', 'ped_d1', 'ped_d2', 'ped_d3', 'ped_n'], dunas: true, toras: false,
+      det: { grama: GR_S, densGrama: 0.1, flores: FL_D, densFlor: 0.25, ervas: ['suc_a', 'suc_b', 'suc_c'], galhos: ['gal_q'], mudas: ['cacto_bola'] }, juncos: SAM },
+    pantano: { chao: { base: 'pantano-manchas', base2: 'pantano-base', manchas: 'pantano-base2', terra: 'pantano-lama', estrada: 'pantano-lama', margem: 'pantano-lama' },
+      arb: ARB.concat(ER), det: { densGrama: 0.3, flores: [FL[0]], densFlor: 0.3, ervas: ER.concat(['gra_tall_a', 'gra_2a']) }, juncos: ['gra_tall_a', 'gra_2a', 'gra_2b', 'erv_nm'], tora: 'tora_s' },
+    selva: { chao: { base: 'selva-base', base2: 'selva-base2', manchas: 'pantano-base2', mata: 'selva-base2' },
+      arb: TROPICAL.concat(SAM, ['arb_2a']), det: { grama: SAM.concat(TROPICAL), densGrama: 0.32, flores: [FL[2], FL[3]], densFlor: 0.5, ervas: TROPICAL.concat(ER) } },
+    montanha: { chao: { base: 'montanha-base', base2: 'montanha-base2', manchas: 'montanha-manchas', terra: 'montanha-terra', estrada: 'montanha-estrada', margem: 'montanha-manchas' },
+      arb: ['arb_small', 'arb_medium', 'arb_4', 'bro_fa', 'bro_fb', 'bro_pa'], ped: PED.concat(['ped_r0', 'ped_d0', 'ped_d1']),
+      det: { grama: GR_S.concat(GR), densGrama: 0.2, flores: [FL[0]], densFlor: 0.4, pedrasSoltas: 0.12 } },
+    litoral: { chao: { base: 'grama', base2: 'litoral-base2', manchas: 'litoral-manchas', mata: 'grama2', margem: 'deserto-base', margem2: 'litoral-areia2' },
+      arb: ['arb_2a', 'arb_3a', 'arb_4', 'gel_a', 'gel_b'], ped: ['ped_c0', 'ped_c1', 'ped_d2', 'ped_a', 'ped_m7b'], praia: ['concha', 'ped_s', 'gel_a'], toras: false,
+      det: { flores: FL.concat([FL_D[0]]), densFlor: 0.8, ervas: ['gel_a', 'gel_b'].concat(ER), mudas: [] }, juncos: ['gra_2a', 'gra_2b'] },
+    outono: { chao: { base: 'outono-base', base2: 'outono-base2', manchas: 'outono-manchas', mata: 'outono-mata' },
+      arb: ['arb_small_o', 'arb_medium_o', 'arb_large_o', 'arb_4'], det: { grama: GR_S, densGrama: 0.25, flores: [], galhos: GAL.concat(GAL) } },
+  };
+  const hq = b => {
+    const h = HQ[b]; if (!h) return null;
+    return { chao: Object.assign({}, CHAO, h.chao), arv: Object.assign({}, ARV, h.arv), arb: h.arb || ARB, ped: h.ped || PED, det: Object.assign({}, DET, h.det),
+      juncos: h.juncos || SAM, dunas: !!h.dunas, toras: h.toras !== false, tora: h.tora || 'tora', praia: h.praia || null };
+  };
+  const COMUNS = ['pequena', 'media', 'piramide', 'redonda', 'comando', 'carroca', 'carroca_aberta', 'fogueira', 'fogueira_panela', 'tronco', 'lenha', 'estaca', 'caixote',
+    'esteira', 'esteira2', 'esteira3', 'saco', 'barril', 'balde', 'toco', 'machado', 'lirio_a', 'lirio_b'];
+  const pecasDo = b => {
+    const h = hq(b), d = h.det, l = new Set(COMUNS);
+    for (const v of Object.values(h.arv)) v.forEach(n => l.add(n));
+    [h.arb, h.ped, h.juncos, d.grama, d.ervas, d.galhos, d.mudas, h.praia || [], d.flores.flat(), [d.pedrinha, h.tora]].forEach(v => v.forEach(n => l.add(n)));
+    return l;
+  };
+  const HQ_BIOMAS = HQ;
   const _rec = {};
   /* duas versões das peças: leve (prévia na tela) e em alta (PNG para baixar) */
   function carregar(bioma, alta, base) {
@@ -867,14 +924,14 @@
     const img = src => new Promise((ok, erro) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => erro(new Error('não carregou ' + src)); i.src = src; });
     const pasta = base + (alta ? 'pecas/' : 'pecas-leve/');
     _rec[chave] = (async () => {
-      const meta = await (await fetch(base + 'pecas.json')).json(), tex = {}, spr = {};
-      await Promise.all(HQ_BIOMAS[bioma].map(async n => { tex[n] = await img(base + 'chao/' + n + '.webp'); }));
-      await Promise.all(Object.entries(meta).map(async ([n, m]) => {
+      const meta = await (await fetch(base + 'pecas.json')).json(), tex = {}, spr = {}, h = hq(bioma), quero = pecasDo(bioma);
+      await Promise.all([...new Set(Object.values(h.chao))].map(async n => { tex[n] = await img(base + 'chao/' + n + '.webp'); }));
+      await Promise.all(Object.entries(meta).filter(([n]) => quero.has(n)).map(async ([n, m]) => {
         const s = Object.assign({ masc: {} }, m); s.p = alta ? m.p : m.pl; s.img = await img(pasta + n + '.webp');
         for (const k of m.masc || []) s.masc[k] = await img(pasta + n + '_' + k + '.webp');
         spr[n] = s;
       }));
-      return { bioma, alta: !!alta, ok: true, tex, spr };
+      return { bioma, alta: !!alta, ok: true, tex, spr, h };
     })().catch(e => { delete _rec[chave]; throw e; });
     return _rec[chave];
   }
@@ -898,7 +955,7 @@
       let sb = s.somb.get(i);
       if (!sb) { sb = borrada(s.img, (i % s.c) * s.p, Math.floor(i / s.c) * s.p, s.p); s.somb.set(i, sb); }
       const d = q * 0.035;
-      g.globalAlpha = forca; g.drawImage(sb, x - q / 2 + d, y - q / 2 + d * 1.1, q, q); g.globalAlpha = 1;
+      g.globalAlpha = forca; g.drawImage(sb, x - q / 2 + d * 1.2, y - q / 2 + d * 0.6, q, q); g.globalAlpha = 1;
     }
     g.drawImage(img, sx, sy, s.p, s.p, x - q / 2, y - q / 2, q, q);
     return true;
@@ -915,26 +972,26 @@
   }
   /* flores, matinhos, galhos e mudas espalhados pelo chão */
   function detalhesHQ(g, M, rec) {
-    const { N } = M, R = sorte(M.semente, 'detalhes');
-    const GR = ['gra_large_a', 'gra_mid_a', 'gra_tall_a', 'gra_small_a', 'gra_large_c', 'gra_2a', 'gra_2b', 'gra_2c'];
-    const FL = [['flo_ca', 'flo_cb', 'flo_cc'], ['flo_da', 'flo_db', 'flo_dc'], ['flo_p1', 'flo_p3', 'flo_p5'], ['flo_sa', 'flo_sb']];
-    const ER = ['erv_nm', 'erv_ns', 'erv_wa', 'erv_wb'];
+    const { N } = M, R = sorte(M.semente, 'detalhes'), D = rec.h.det, um = l => l.length ? R.um(l) : null;
+    const GR = D.grama, FL = D.flores, ER = D.ervas, praia = rec.h.praia, ML = M.margemLarg || 1;
     /* grade para achar a árvore mais perto */
     const C = 4, grade = new Map(), k = (i, j) => i * 4096 + j;
     for (const a of M.arvores) { const c = k(Math.floor(a.x / C), Math.floor(a.y / C)); if (!grade.has(c)) grade.set(c, []); grade.get(c).push(a); }
     const perto = (x, y) => { let m = 1e9; const i0 = Math.floor(x / C), j0 = Math.floor(y / C); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const a of grade.get(k(i, j)) || []) m = Math.min(m, Math.hypot(a.x - x, a.y - y) / a.r); return m; };
     const lista = [];
     for (const m of M.miudos) {
-      if (m.p > 0.3) { if (m.v < 0.12) lista.push(['ped_s', m.x, m.y, m.v * 50, 0.5 + m.s * 0.4]); continue; }
-      const fl = N.fbm(m.x * 0.16 + 31, m.y * 0.16 - 7, 2), d = perto(m.x, m.y);
-      if (fl > 0.55 && m.v < Math.min(0.4, (fl - 0.55) * 2.2)) {
+      if (m.p > 0.3) { if (m.v < 0.12) lista.push([D.pedrinha, m.x, m.y, m.v * 50, 0.5 + m.s * 0.4]); continue; }
+      if (praia && M.temAgua && M.distAgua(m.x, m.y) < ML) { if (m.v < 0.1) lista.push([praia[Math.floor(m.v * 997) % praia.length], m.x, m.y, m.v * 90, 0.8 + m.s * 0.4]); continue; }
+      const fl = N.fbm(m.x * 0.16 + 31, m.y * 0.16 - 7, 2), d = perto(m.x, m.y), lim = 0.55 - (D.densFlor - 1) * 0.06;
+      if (FL.length && fl > lim && m.v < Math.min(0.4 * Math.min(1.5, D.densFlor), (fl - lim) * 2.2 * D.densFlor)) {
         const esp = FL[Math.floor(N.fbm(m.x * 0.05 + 70, m.y * 0.05 + 70, 2) * 7) % FL.length];
         lista.push([esp[Math.floor(m.v * 997) % esp.length], m.x, m.y, 0, m.s * 1.2]);
-      } else if (d < 2 && m.v < 0.3) lista.push([m.v < 0.02 ? R.um(['bro_fa', 'bro_fb', 'bro_pa']) : m.v < 0.06 ? R.um(['gal_a', 'gal_b', 'gal_c', 'cas_a', 'cas_b']) : R.um(ER), m.x, m.y, m.v * 80, m.s]);
-      else if (m.v < 0.34 - m.p) lista.push([GR[Math.floor(m.v * 9973) % GR.length], m.x, m.y, 0, m.s * (1 - m.p)]);
+      } else if (d < 2 && m.v < 0.3) { const n = m.v < 0.02 ? um(D.mudas) : m.v < 0.06 ? um(D.galhos) : um(ER); if (n) lista.push([n, m.x, m.y, m.v * 80, m.s]); }
+      else if (D.pedrasSoltas && m.v > 1 - D.pedrasSoltas) lista.push([D.pedrinha, m.x, m.y, m.v * 50, 0.6 + m.s * 0.6]);
+      else if (m.v < D.densGrama - m.p) lista.push([GR[Math.floor(m.v * 9973) % GR.length], m.x, m.y, 0, m.s * (1 - m.p)]);
     }
     /* galhos caídos debaixo das árvores */
-    for (const a of M.arvores) if (R() < 0.3) { const an = R.entre(0, TAU), dd = R.entre(0.6, 1.3) * a.r; lista.push([R.um(['gal_a', 'gal_b', 'gal_c']), a.x + Math.cos(an) * dd, a.y + Math.sin(an) * dd, R.entre(0, TAU), R.entre(0.8, 1.2)]); }
+    for (const a of M.arvores) if (D.galhos.length && R() < 0.3) { const an = R.entre(0, TAU), dd = R.entre(0.6, 1.3) * a.r; lista.push([R.um(D.galhos), a.x + Math.cos(an) * dd, a.y + Math.sin(an) * dd, R.entre(0, TAU), R.entre(0.8, 1.2)]); }
     lista.sort((a, b) => a[2] - b[2]);
     for (const [n, x, y, a, e] of lista) sprite(g, rec, n, x, y, a, e);
   }
@@ -962,7 +1019,7 @@
   }
   /* chão feito de fotos de textura, em camadas, cada uma com sua máscara */
   function chaoHQ(g, cv, S, M, rec) {
-    const { W, H, N } = M, G = 12, gw = W * G, gh = H * G, sm = suave;
+    const { W, H, N } = M, G = 12, gw = W * G, gh = H * G, sm = suave, T = rec.h.chao;
     const nova = () => { const c = document.createElement('canvas'); c.width = gw; c.height = gh; return c; };
     const masc = fn => {
       const c = nova(), x = c.getContext('2d'), im = x.createImageData(gw, gh), d = im.data;
@@ -980,10 +1037,10 @@
       if (mascara) { t.globalCompositeOperation = 'destination-in'; t.imageSmoothingEnabled = true; t.imageSmoothingQuality = 'high'; t.drawImage(mascara, 0, 0, tmp.width, tmp.height); }
       g.globalAlpha = alfa; g.drawImage(tmp, 0, 0); g.globalAlpha = 1;
     };
-    camada('grama', 3.3, null);
-    camada('grama', 4.7, masc((x, y) => sm(0.44, 0.6, N.fbm(x * 0.12 + 3, y * 0.12 - 8, 3))), 37, 1.3, 0.7);
-    camada('grama2', 6.5, masc((x, y) => sm(0.5, 0.64, N.fbm(x * 0.07 + 50, y * 0.07 + 20, 4)) * 0.85));
-    camada('musgo', 12, masc((x, y) => sm(0.57, 0.7, N.fbm(x * 0.05 - 40, y * 0.05 + 70, 4)) * 0.7));
+    camada(T.base, 3.3, null);
+    camada(T.base, 4.7, masc((x, y) => sm(0.44, 0.6, N.fbm(x * 0.12 + 3, y * 0.12 - 8, 3))), 37, 1.3, 0.7);
+    camada(T.base2, 6.5, masc((x, y) => sm(0.5, 0.64, N.fbm(x * 0.07 + 50, y * 0.07 + 20, 4)) * 0.85));
+    camada(T.manchas, 12, masc((x, y) => sm(0.57, 0.7, N.fbm(x * 0.05 - 40, y * 0.05 + 70, 4)) * 0.7));
     /* chão de mata perto das árvores */
     const mata = nova(), mx = mata.getContext('2d');
     for (const a of M.arvores) {
@@ -991,17 +1048,24 @@
       gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(0.55, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       mx.fillStyle = gr; mx.beginPath(); mx.arc(a.x * G, a.y * G, r, 0, TAU); mx.fill();
     }
-    camada('mata', 4.2, quebra(mata, 0.45, 0.3, 0.6));
+    camada(T.mata, 4.2, quebra(mata, 0.45, 0.3, 0.6));
     /* terra pisada em volta das tendas e fogueiras */
-    camada('terra', 3.6, masc((x, y) => { const T = M.pisoteado(x, y); if (T <= 0.01) return 0; return 0.85 * sm(0.36, 0.72, T * (0.7 + 0.9 * (N.fbm(x * 0.6 - 11, y * 0.6 + 5, 3) - 0.42)) + (N.fbm(x * 1.7, y * 1.7, 2) - 0.5) * 0.3); }));
+    camada(T.terra, 3.6, masc((x, y) => { const T = M.pisoteado(x, y); if (T <= 0.01) return 0; return 0.85 * sm(0.36, 0.72, T * (0.7 + 0.9 * (N.fbm(x * 0.6 - 11, y * 0.6 + 5, 3) - 0.42)) + (N.fbm(x * 1.7, y * 1.7, 2) - 0.5) * 0.3); }));
     /* estrada e trilhas */
     const est = nova(), ex = est.getContext('2d'), ponto = document.createElement('canvas'); ponto.width = ponto.height = 64;
     { const p = ponto.getContext('2d'), gr = p.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); p.fillStyle = gr; p.fillRect(0, 0, 64, 64); }
     const risca = (pts, r, al) => { ex.globalAlpha = al; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r * 0.3))); for (let k = 0; k < n; k++) { const q = k / n; ex.drawImage(ponto, (x0 + (x1 - x0) * q - r) * G, (y0 + (y1 - y0) * q - r) * G, 2 * r * G, 2 * r * G); } } ex.globalAlpha = 1; };
     risca(M.estrada, 1.2, 0.35);
     for (const tr of M.trilhas) { const pts = []; for (let k = 0; k <= 10; k++) pts.push(curva(tr, k / 10)); risca(pts, 0.5, 0.12); }
-    camada('estrada', 4.4, quebra(est, 0.8, 0.22, 0.5));
-    if (M.temAgua) camada('lama', 3.2, masc((x, y) => { const d = M.distAgua(x, y), L = M.margemLarg * (0.8 + 0.6 * N.fbm(x * 0.3, y * 0.3, 2)); return d < L ? sm(0, 1, 1 - d / L) * (0.8 + 0.5 * (N.fbm(x * 1.2, y * 1.2, 2) - 0.5)) : 0; }));
+    camada(T.estrada, 4.4, quebra(est, 0.8, 0.22, 0.5));
+    const borda = (k, f) => masc((x, y) => { const d = M.distAgua(x, y), L = M.margemLarg * k * (0.8 + 0.6 * N.fbm(x * 0.3, y * 0.3, 2)); return d < L ? sm(0, 1, (1 - d / L) * f) * (0.8 + 0.5 * (N.fbm(x * 1.2, y * 1.2, 2) - 0.5)) : 0; });
+    if (M.temAgua) { camada(T.margem, 3.2, borda(M.tipoAgua === 'mar' ? 1.7 : 1, M.tipoAgua === 'mar' ? 3 : 1)); if (T.margem2) camada(T.margem2, 3, borda(M.tipoAgua === 'mar' ? 0.35 : 0.45, 2)); }
+    /* dunas: faixas largas de luz e sombra na areia */
+    if (rec.h.dunas) for (const [cor, a, b, al] of [['#fff3dc', 0.62, 0.95, 0.16], ['#5a3a18', 0.05, 0.38, 0.16]]) {
+      const dm = masc((x, y) => { const v = 0.5 + 0.5 * Math.sin((x * 0.42 + y * 0.18) + N.fbm(x * 0.05, y * 0.05, 3) * 9); return v > a && v < b ? Math.sin(Math.PI * (v - a) / (b - a)) : 0; });
+      t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height); t.fillStyle = cor; t.fillRect(0, 0, tmp.width, tmp.height);
+      t.globalCompositeOperation = 'destination-in'; t.drawImage(dm, 0, 0, tmp.width, tmp.height); g.globalAlpha = al; g.drawImage(tmp, 0, 0); g.globalAlpha = 1;
+    }
     /* luz e sombra largas, para o chão não ficar uniforme */
     const luz = masc((x, y) => (N.fbm(x * 0.06 + 7, y * 0.06 + 7, 3) - 0.5) * 1.6 + 0.5);
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height); t.fillStyle = '#000'; t.fillRect(0, 0, tmp.width, tmp.height);
@@ -1012,7 +1076,7 @@
     const [fundoC, rasoC, espuma] = M.B.cores.agua, gelo = M.B.gelo;
     const prof = masc((x, y) => M.distAgua(x, y) > 0 ? 0 : (gelo ? 0.8 : 0.42 + 0.55 * sm(0, 1.4, M.fundo(x, y))));
     const so = masc((x, y) => (M.distAgua(x, y) > 0 ? 0 : 1));
-    camada('lama', 2.6, so);
+    camada(T.margem2 || T.margem, 2.6, so);
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height);
     const grd = t.createLinearGradient(0, 0, tmp.width * 0.4, tmp.height);
     grd.addColorStop(0, css(mix(fundoC, '#0c1a1c', 0.25))); grd.addColorStop(1, css(mix(fundoC, rasoC, 0.3)));
@@ -1021,8 +1085,8 @@
     g.drawImage(tmp, 0, 0);
     /* reflexos largos do céu */
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height); t.fillStyle = '#e8f4f6'; t.fillRect(0, 0, tmp.width, tmp.height);
-    t.globalCompositeOperation = 'destination-in'; t.drawImage(masc((x, y) => M.distAgua(x, y) > 0 ? 0 : sm(0.55, 0.85, N.fbm(x * 0.35 + 3, y * 0.12 + 1, 3)) * 0.5), 0, 0, tmp.width, tmp.height);
-    g.globalAlpha = 0.35; g.drawImage(tmp, 0, 0); g.globalAlpha = 1;
+    t.globalCompositeOperation = 'destination-in'; t.drawImage(masc((x, y) => M.distAgua(x, y) > 0 ? 0 : sm(0.58, 0.85, N.fbm(x * 0.09 + 3, y * 0.09 + 1, 4)) * 0.5), 0, 0, tmp.width, tmp.height);
+    g.globalAlpha = 0.22; g.drawImage(tmp, 0, 0); g.globalAlpha = 1;
     g.setTransform(S, 0, 0, S, 0, 0);
     const R = sorte(M.semente, 'agua-hq');
     g.lineCap = 'round';
