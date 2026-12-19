@@ -216,8 +216,10 @@ $("baixar").onclick=()=>{
   const S=+$("px").value,bt=$("baixar");
   if(modelo.W*modelo.H*S*S>60e6){alert("Esse tamanho fica grande demais para o navegador. Escolha menos pixels por quadrado.");return}
   bt.disabled=true;bt.textContent="Preparando…";
-  setTimeout(()=>{
-    const c=document.createElement("canvas");A.desenhar(modelo,c,S,rec);
+  setTimeout(async()=>{
+    let r=rec;
+    if(r&&S>60){bt.textContent="Baixando peças em alta…";try{r=await A.carregar(r.bioma,true)}catch(e){console.error(e)}bt.textContent="Preparando…"}
+    const c=document.createElement("canvas");A.desenhar(modelo,c,S,r);
     c.toBlob(b=>{
       const a=document.createElement("a"),o=ler();
       a.href=URL.createObjectURL(b);a.download=`acampamento-${o.bioma}-${o.semente}-${modelo.W}x${modelo.H}-${S}px.png`;
