@@ -6372,6 +6372,17 @@ function normalizarConteudo(dados) {
                 ? dados.cozinha
                 : undefined,
 
+        /* formas do personagem (formas-ficha.js): guardadas aqui, a ficha só preserva */
+        formas:
+            Array.isArray(dados?.formas) && dados.formas.length
+                ? dados.formas
+                : undefined,
+
+        formaAtivaId:
+            typeof dados?.formaAtivaId === "string"
+                ? dados.formaAtivaId
+                : undefined,
+
         inventario:
             Array.isArray(dados?.inventario)
                 ? dados.inventario
@@ -21888,6 +21899,7 @@ setInterval(atualizarLinkCozinha, 1500);
 <script src="salvar-status.js"></script>
 <script src="exportar-ficha.js"></script>
 <script src="vida-larga.js"></script>
+<script src="formas-ficha.js"></script>
 <script src="portal-link.js"></script>
 <script src="som.js"></script>
 <script src="tema-mundo.js"></script>
