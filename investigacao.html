@@ -80,6 +80,8 @@ dialog h2{margin:0 0 16px;font:600 21px var(--lm-display);color:var(--lm-ouro-vi
 dialog form{display:grid;gap:14px}
 .fim{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 #lerTexto{white-space:pre-wrap;margin:0 0 18px}
+#dlgVer{width:min(96vw,1040px);max-height:94vh}
+#verImagem{display:block;max-width:100%;margin:0 auto 14px}
 .gaveta{list-style:none;margin:0 0 16px;padding:0}
 .gaveta li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--lm-linha)}
 .gaveta span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -98,7 +100,7 @@ dialog form{display:grid;gap:14px}
   <h1>Quadro de investigação</h1>
   <div class="ferramentas" id="ferramentas" role="toolbar" aria-label="Ferramentas do quadro" hidden>
     <button class="btn" type="button" data-novo="nota">Nota</button>
-    <button class="btn" type="button" data-novo="foto">Imagem</button>
+    <button class="btn" type="button" data-novo="foto">Imagem ou PDF</button>
     <button class="btn" type="button" data-novo="etiqueta">Título</button>
     <span class="sep"></span>
     <button class="btn" type="button" data-modo="fio" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="5" r="2"/><circle cx="16" cy="15" r="2"/><path d="M5 7c1 8 8 2 9.500 6.500"/></svg>Ligar</button>
@@ -130,9 +132,11 @@ dialog form{display:grid;gap:14px}
 
 <dialog id="dlgPapel"><form id="formPapel">
   <h2 id="dlgTitulo"></h2>
-  <div id="pArquivo"><button class="btn" type="button" id="btnArquivo">Escolher imagem</button> <span class="dica" id="nomeArquivo"></span><input type="file" id="arquivo" accept="image/*" hidden></div>
+  <div id="pArquivo"><button class="btn" type="button" id="btnArquivo">Escolher arquivos</button> <span class="dica" id="nomeArquivo"></span><input type="file" id="arquivo" accept="image/*,application/pdf,.pdf" multiple hidden></div>
+  <label class="campo" id="pPaginasCampo" hidden>Páginas do PDF<input id="pPaginas" maxlength="120" placeholder="Todas" autocomplete="off"><span class="dica">Para escolher algumas: 1-3, 7</span></label>
   <label class="campo"><span id="rotTitulo">Título</span><input id="pTitulo" maxlength="300"></label>
   <label class="campo" id="pTextoCampo">Texto<textarea id="pTexto" rows="6" maxlength="1500"></textarea></label>
+  <p class="erro" id="erroPapel" role="alert" hidden></p>
   <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn ouro" type="submit">Pregar</button></div>
 </form></dialog>
 <dialog id="dlgFio"><form id="formFio">
@@ -141,6 +145,7 @@ dialog form{display:grid;gap:14px}
   <div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn ouro" type="submit">Guardar</button></div>
 </form></dialog>
 <dialog id="dlgLer"><h2 id="lerTitulo"></h2><p id="lerTexto"></p><div class="fim"><a class="btn" id="lerJornal">Abrir o jornal</a><button class="btn" type="button" data-fechar>Fechar</button></div></dialog>
+<dialog id="dlgVer"><h2 id="verTitulo"></h2><img id="verImagem" alt=""><div class="fim"><button class="btn" type="button" data-fechar>Fechar</button></div></dialog>
 <dialog id="dlgGaveta"><h2>Gaveta</h2><p class="dica" style="margin-top:0">O que saiu do quadro fica aqui, com os fios que tinha.</p><ul class="gaveta" id="listaGaveta"></ul><div class="fim"><button class="btn" type="button" data-fechar>Fechar</button></div></dialog>
 
 <script src="faccoes-comum.js"></script>
@@ -155,7 +160,7 @@ const FIOS = { vermelho: ["Vermelho", "#b3261a"], preto: ["Preto", "#1c1612"], a
 const TINTAS = { vermelho: ["Vermelho", "#a3200f"], preto: ["Preto", "#17110c"], azul: ["Azul", "#1f4f80"], branco: ["Giz branco", "#f6efe0"] };
 const itens = new Map(), fios = new Map(), riscos = new Map();
 const MAPAS = { quadro_itens: itens, quadro_fios: fios, quadro_riscos: riscos };
-const E = { v: { x: 0, y: 0, k: 1 }, modo: "mover", sel: null, selFio: null, ligar: null, tinta: "vermelho", editando: null, novoEm: null, arquivo: null, mexendo: null, pend: new Map(), desfazer: [] };
+const E = { v: { x: 0, y: 0, k: 1 }, modo: "mover", sel: null, selFio: null, ligar: null, tinta: "vermelho", editando: null, novoEm: null, arquivos: [], parar: false, mexendo: null, pend: new Map(), desfazer: [] };
 const SEM_IMAGEM = "id,tipo,titulo,texto,origem,x,y,giro,ordem,cor,riscado,guardado,autor,autor_nome,criado_em,atualizado_em";
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const fora = i => !i || i.guardado;
@@ -207,7 +212,7 @@ function chegou(t, m) {
   const limpo = Object.fromEntries(Object.entries(n).filter(([, v]) => v !== null && v !== undefined));
   mapa.set(n.id, { ...meu, ...limpo });
   if (t === "quadro_riscos") desenharRiscos(); else if (t === "quadro_fios") desenharFios(); else { desenharItem(n.id, true); desenharFios(); acoes(); vazio(); }
-  if (t === "quadro_itens" && !meu && n.imagem == null && (n.tipo === "foto" || n.tipo === "recorte")) carregar();
+  if (t === "quadro_itens" && !meu && n.imagem == null && (n.tipo === "foto" || n.tipo === "recorte")) { clearTimeout(chegou.t); chegou.t = setTimeout(carregar, 500); } // várias páginas seguidas: uma busca só
 }
 
 /* ---------- gravar ---------- */
@@ -262,8 +267,8 @@ function zoom(f, cx = palco.clientWidth / 2, cy = palco.clientHeight / 2) {
 const ponto = ev => { const r = palco.getBoundingClientRect(); return { x: (ev.clientX - r.left - E.v.x) / E.v.k, y: (ev.clientY - r.top - E.v.y) / E.v.k }; };
 const no = id => $("papeis").querySelector(`[data-id="${id}"]`);
 function centrar(i, k = Math.max(E.v.k, .85)) { E.v.k = k; E.v.x = palco.clientWidth / 2 - (i.x + LARG[i.tipo] / 2) * k; E.v.y = palco.clientHeight / 2 - (i.y + 110) * k; enquadrar(); }
-function verTudo() {
-  const l = [...itens.values()].filter(i => !fora(i));
+function verTudo(so) {
+  const l = (Array.isArray(so) ? so : [...itens.values()]).filter(i => !fora(i));
   let [x1, y1, x2, y2] = [1500, 1000, 2500, 1700];
   if (l.length) { x1 = Math.min(...l.map(i => i.x)); y1 = Math.min(...l.map(i => i.y)); x2 = Math.max(...l.map(i => i.x + LARG[i.tipo])); y2 = Math.max(...l.map(i => i.y + (no(i.id)?.offsetHeight || 200))); }
   const w = palco.clientWidth, h = palco.clientHeight;
@@ -332,7 +337,7 @@ function escolher(id, fio = null) {
 const tintas = (o, atual, nome) => `<div class="tintas" role="group" aria-label="Cor">${Object.entries(o).map(([k, [n, c]]) => `<button type="button" data-${nome}="${k}" style="--c:${c}" title="${n}" aria-label="${n}" aria-pressed="${k === atual}"></button>`).join("")}</div>`;
 function acoes() {
   const i = itens.get(E.sel), f = fios.get(E.selFio); let h = "";
-  if (i && !fora(i)) h = `${i.tipo === "recorte" ? `<button class="btn" type="button" data-a="ler">Ler</button>` : `<button class="btn" type="button" data-a="editar">Editar</button>`}<button class="btn" type="button" data-a="ligar">Ligar</button>
+  if (i && !fora(i)) h = `${i.tipo === "recorte" ? `<button class="btn" type="button" data-a="ler">Ler</button>` : `<button class="btn" type="button" data-a="editar">Editar</button>`}${i.tipo === "foto" ? `<button class="btn" type="button" data-a="ver">Ver grande</button>` : ""}<button class="btn" type="button" data-a="ligar">Ligar</button>
     <button class="btn" type="button" data-a="xis">${i.riscado ? "Tirar o risco" : "Riscar"}</button><button class="btn" type="button" data-a="girar">Girar</button>${i.tipo === "nota" || i.tipo === "etiqueta" ? tintas(CORES, i.cor, "cor") : ""}
     <button class="btn perigo" type="button" data-a="guardar">Tirar do quadro</button>${i.autor_nome ? `<span class="por">Pregado por ${esc(i.autor_nome)}</span>` : ""}`;
   else if (f) h = `<button class="btn" type="button" data-a="rotulo">${f.rotulo ? "Mudar o escrito" : "Escrever no fio"}</button>${tintas(FIOS, f.cor, "fiocor")}<button class="btn perigo" type="button" data-a="cortar">Cortar o fio</button>`;
@@ -344,6 +349,7 @@ $("acoes").onclick = ev => {
   if (d.cor) mudar("quadro_itens", i.id, { cor: d.cor });
   else if (d.fiocor) mudar("quadro_fios", f.id, { cor: d.fiocor });
   else if (d.a === "ler") lerRecorte(i);
+  else if (d.a === "ver") verGrande(i);
   else if (d.a === "editar") abrirPapel(i.tipo, i);
   else if (d.a === "ligar") { modo("fio"); comecarLigar(i.id); }
   else if (d.a === "xis") { mudar("quadro_itens", i.id, { riscado: !i.riscado }); window.Som?.tocar("papel", .5); }
@@ -353,6 +359,13 @@ $("acoes").onclick = ev => {
   else if (d.a === "rotulo") { $("fRotulo").value = f.rotulo; $("dlgFio").showModal(); }
 };
 async function tirar(id) { E.sel = null; if (await mudar("quadro_itens", id, { guardado: true })) F.avisar("Guardado na gaveta."); }
+function verGrande(i) {
+  if (!J.imagemOk(i.imagem)) return;
+  $("verTitulo").textContent = i.titulo; $("verTitulo").hidden = !i.titulo; $("verImagem").src = i.imagem; $("verImagem").alt = i.titulo || "Imagem do quadro";
+  $("dlgVer").showModal(); $("dlgVer").scrollTop = 0;
+}
+// toque duplo ou Enter: recorte e página de PDF abrem para ler, o resto abre para editar
+function abrirItem(i) { if (i.tipo === "recorte") lerRecorte(i); else if (i.tipo === "foto" && i.origem?.pdf) verGrande(i); else abrirPapel(i.tipo, i); }
 function lerRecorte(i) {
   $("lerTitulo").textContent = i.titulo; $("lerTexto").textContent = i.texto;
   const o = i.origem || {}; $("lerJornal").hidden = !o.edicao; $("lerJornal").href = `jornal.html?e=${encodeURIComponent(o.edicao || "")}&p=${encodeURIComponent(o.peca || "")}`;
@@ -445,7 +458,7 @@ function soltar(ev) {
   const duplo = ultimoToque && ev.timeStamp - ultimoToque.t < 380 && ultimoToque.id === (m.id || "") && Math.hypot(ev.clientX - ultimoToque.x, ev.clientY - ultimoToque.y) < 24;
   ultimoToque = duplo ? null : { t: ev.timeStamp, id: m.id || "", x: ev.clientX, y: ev.clientY };
   if (m.id) {
-    escolher(m.id); if (duplo) { const i = itens.get(m.id); i.tipo === "recorte" ? lerRecorte(i) : abrirPapel(i.tipo, i); }
+    escolher(m.id); if (duplo) abrirItem(itens.get(m.id));
   } else if (m.fio && E.modo === "mover") escolher(null, m.fio);
   else if (E.modo === "mover") { escolher(null); if (duplo) abrirPapel("nota", null, ponto(ev)); }
 }
@@ -461,7 +474,7 @@ addEventListener("keydown", ev => {
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); return desfazer(); }
   if (ev.key === "Escape") { modo("mover"); return escolher(null); }
   const i = itens.get(E.sel || ev.target.closest(".item")?.dataset.id), botao = ev.target.closest("button,a"); if (!i || fora(i) || botao) return;
-  if (ev.key === "Enter") { ev.preventDefault(); if (E.modo === "fio") tocarParaLigar(ev.target.closest(".item")?.dataset.id || i.id); else i.tipo === "recorte" ? lerRecorte(i) : abrirPapel(i.tipo, i); }
+  if (ev.key === "Enter") { ev.preventDefault(); if (E.modo === "fio") tocarParaLigar(ev.target.closest(".item")?.dataset.id || i.id); else abrirItem(i); }
   else if (ev.key === "Delete") tirar(i.id);
   else {
     const s = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!s) return;
@@ -475,38 +488,118 @@ addEventListener("keydown", ev => {
 
 /* ---------- pregar e editar ---------- */
 document.querySelectorAll("[data-novo]").forEach(b => (b.onclick = () => abrirPapel(b.dataset.novo)));
-const NOMES = { nota: ["Nova nota", "Editar nota"], foto: ["Nova imagem", "Editar legenda"], etiqueta: ["Novo título", "Editar título"] };
-function abrirPapel(tipo, i = null, em = null, arquivo = null) {
-  modo("mover"); E.editando = { tipo, i }; E.novoEm = em; E.arquivo = arquivo;
-  $("dlgTitulo").textContent = NOMES[tipo][i ? 1 : 0]; $("pArquivo").hidden = tipo !== "foto" || !!i; $("nomeArquivo").textContent = arquivo ? "Imagem colada" : "";
+const NOMES = { nota: ["Nova nota", "Editar nota"], foto: ["Nova imagem ou PDF", "Editar legenda"], etiqueta: ["Novo título", "Editar título"] };
+function abrirPapel(tipo, i = null, em = null, arquivos = []) {
+  modo("mover"); E.editando = { tipo, i }; E.novoEm = em; E.arquivos = arquivos; $("pPaginas").value = "";
+  $("dlgTitulo").textContent = NOMES[tipo][i ? 1 : 0]; $("pArquivo").hidden = tipo !== "foto" || !!i; mostrarArquivos();
   $("rotTitulo").textContent = { nota: "Título", foto: "Legenda", etiqueta: "Escrito" }[tipo]; $("pTextoCampo").hidden = tipo !== "nota";
   $("pTitulo").value = i?.titulo || ""; $("pTexto").value = i?.texto || ""; $("formPapel").querySelector("[type=submit]").textContent = i ? "Guardar" : "Pregar";
-  $("dlgPapel").showModal(); if (tipo !== "foto" || i || arquivo) $("pTitulo").focus();
+  $("dlgPapel").showModal(); if (tipo !== "foto" || i || arquivos.length) $("pTitulo").focus();
 }
 $("btnArquivo").onclick = () => { $("arquivo").value = ""; $("arquivo").click(); };
-$("arquivo").onchange = () => { E.arquivo = $("arquivo").files[0] || E.arquivo; $("nomeArquivo").textContent = E.arquivo?.name || ""; };
+$("arquivo").onchange = () => { if ($("arquivo").files.length) { E.arquivos = [...$("arquivo").files]; $("pPaginas").value = ""; } mostrarArquivos(); };
+// dentro da janela: o aviso de baixo fica escondido atrás dela
+function erroPapel(t) { $("erroPapel").textContent = t || ""; $("erroPapel").hidden = !t; }
+const ehPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""), serve = f => ehPdf(f) || f.type.startsWith("image/");
+function mostrarArquivos() {
+  erroPapel();
+  const l = E.arquivos; $("nomeArquivo").textContent = l.length > 1 ? `${l.length} arquivos` : l[0]?.name || "";
+  $("pPaginasCampo").hidden = !(l.length === 1 && ehPdf(l[0]));
+}
+
+/* ---------- PDF e vários arquivos ---------- */
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/", MAX_FOLHAS = 40;
+async function abrirPdf(arquivo) {
+  let lib;
+  try { lib = await import(PDFJS + "legacy/build/pdf.min.mjs"); } catch { throw new Error("Não deu para carregar o leitor de PDF. Confira a internet e tente de novo."); }
+  lib.GlobalWorkerOptions.workerSrc = PDFJS + "legacy/build/pdf.worker.min.mjs";
+  try { return await lib.getDocument({ data: await arquivo.arrayBuffer(), cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/", isEvalSupported: false }).promise; }
+  catch (e) { throw new Error(e?.name === "PasswordException" ? `"${arquivo.name}" tem senha. Tire a senha do PDF e tente de novo.` : `Não deu para abrir "${arquivo.name}". O PDF pode estar com defeito.`); }
+}
+// "1-3, 7" vira [1, 2, 3, 7]; em branco, todas
+function lerPaginas(t, total) {
+  if (!t.trim()) return Array.from({ length: total }, (_, k) => k + 1);
+  const s = new Set();
+  for (const p of t.split(/[,;]/).map(x => x.trim()).filter(Boolean)) {
+    const m = p.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/), a = +m?.[1], b = +(m?.[2] || a);
+    if (!m || a < 1 || b < a || b > total) throw new Error(`Não entendi as páginas "${p}". O PDF vai de 1 a ${total}.`);
+    for (let k = a; k <= b; k++) s.add(k);
+  }
+  if (!s.size) throw new Error("Escreva as páginas assim: 1-3, 7");
+  return [...s].sort((a, b) => a - b);
+}
+async function paginaImagem(pdf, n) {
+  const pag = await pdf.getPage(n), v1 = pag.getViewport({ scale: 1 }), viewport = pag.getViewport({ scale: 1400 / Math.max(v1.width, v1.height) }), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(viewport.width)); c.height = Math.max(1, Math.round(viewport.height));
+  await pag.render({ canvasContext: c.getContext("2d"), viewport }).promise; pag.cleanup();
+  const blob = await new Promise(ok => c.toBlob(ok, "image/png")); c.width = c.height = 0;
+  if (!blob) throw new Error(`Não deu para desenhar a página ${n}.`);
+  return (await J.prepararImagem(blob, { lado: 1400, limite: 195000 })).src;
+}
+// prega tudo em fileiras no meio da tela; devolve false se nada entrou
+async function pregarFolhas(arquivos, legenda, paginas, progresso) {
+  const pdfs = [], folhas = [], feitas = [];
+  try {
+    for (const f of arquivos) {
+      if (!ehPdf(f)) { folhas.push({ origem: null, src: async () => (await J.prepararImagem(f, { lado: 560, limite: 110000 })).src }); continue; }
+      const pdf = await abrirPdf(f); pdfs.push(pdf);
+      lerPaginas(paginas, pdf.numPages).forEach(n => folhas.push({ origem: { pdf: f.name.slice(0, 120), pagina: n }, src: () => paginaImagem(pdf, n) }));
+    }
+    if (folhas.length > MAX_FOLHAS) throw new Error(`São ${folhas.length} folhas, e cabem ${MAX_FOLHAS} por vez. ${arquivos.length === 1 ? `Escolha as páginas, por exemplo 1-${MAX_FOLHAS}.` : "Mande menos arquivos."}`);
+    const n = folhas.length, cols = Math.min(8, Math.ceil(Math.sqrt(n * 1.4))), passo = LARG.foto + 40, larg = cols * passo - 40, alt = Math.ceil(n / cols) * 390;
+    const c = E.novoEm || { x: (palco.clientWidth / 2 - E.v.x) / E.v.k, y: (palco.clientHeight / 2 - E.v.y) / E.v.k };
+    const x0 = lim(c.x - larg / 2, 0, L - larg), y0 = lim(c.y - alt / 2, 0, Math.max(0, A - alt)), fundo = Array(cols).fill(y0);
+    for (let k = 0; k < n && !E.parar; k++) {
+      progresso(`Pregando ${k + 1} de ${n}`);
+      const f = folhas[k], col = k % cols, imagem = await f.src(); if (E.parar) break;
+      const r = await criar("quadro_itens", { tipo: "foto", titulo: legenda && n > 1 ? `${legenda.slice(0, 285)} (${f.origem && arquivos.length === 1 ? f.origem.pagina : k + 1})` : legenda, texto: "", imagem, origem: f.origem,
+        x: Math.round(x0 + col * passo), y: Math.round(lim(fundo[col], 0, A - 120)), giro: +(Math.random() * 3 - 1.5).toFixed(1), ordem: Date.now(), cor: "papel", autor_nome: conta.nome.slice(0, 120) }, { volta: false });
+      if (!r) break;
+      feitas.push(r.id); const e = no(r.id); await e?.querySelector("img")?.decode().catch(() => {}); fundo[col] += (e?.offsetHeight || 350) + 30;
+    }
+  } finally {
+    pdfs.forEach(p => p.destroy());
+    if (feitas.length) {
+      lembrar(async () => { for (const id of feitas) await mudar("quadro_itens", id, { guardado: true }, { volta: false }); });
+      verTudo(feitas.map(id => itens.get(id)).filter(Boolean)); window.Som?.tocar("papel", .5);
+      if (feitas.length < folhas.length) F.avisar(`Entraram ${feitas.length} de ${folhas.length} folhas.`, true);
+    }
+  }
+  return feitas.length > 0;
+}
+$("dlgPapel").addEventListener("close", () => (E.parar = true));
 $("formPapel").onsubmit = async ev => {
   ev.preventDefault();
   const { tipo, i } = E.editando, titulo = $("pTitulo").value.trim(), texto = tipo === "nota" ? $("pTexto").value.trim() : "", ok = ev.submitter || $("formPapel").querySelector("[type=submit]");
-  if (tipo !== "foto" && !titulo && !texto) { F.avisar("Escreva alguma coisa primeiro.", true); return; }
-  if (tipo === "foto" && !i && !E.arquivo) { F.avisar("Escolha a imagem primeiro.", true); return; }
-  ok.disabled = true;
+  if (tipo !== "foto" && !titulo && !texto) { erroPapel("Escreva alguma coisa primeiro."); return; }
+  if (tipo === "foto" && !i && !E.arquivos.length) { erroPapel("Escolha a imagem ou o PDF primeiro."); return; }
+  const rotulo = ok.textContent; ok.disabled = $("btnArquivo").disabled = true; E.parar = false; erroPapel();
   try {
-    if (i) { if (!(await mudar("quadro_itens", i.id, { titulo, texto }))) return; }
+    if (tipo === "foto" && !i && (E.arquivos.length > 1 || ehPdf(E.arquivos[0]))) { ok.textContent = "Abrindo"; if (!(await pregarFolhas(E.arquivos, titulo, $("pPaginasCampo").hidden ? "" : $("pPaginas").value, t => (ok.textContent = t)))) return; }
+    else if (i) { if (!(await mudar("quadro_itens", i.id, { titulo, texto }))) return; }
     else {
-      const imagem = tipo === "foto" ? (await J.prepararImagem(E.arquivo, { lado: 560, limite: 110000 })).src : null;
+      const imagem = tipo === "foto" ? (await J.prepararImagem(E.arquivos[0], { lado: 560, limite: 110000 })).src : null;
       const c = E.novoEm || { x: (palco.clientWidth / 2 - E.v.x) / E.v.k + Math.random() * 90 - 45, y: (palco.clientHeight / 2 - E.v.y) / E.v.k - 90 + Math.random() * 70 - 35 };
       const r = await criar("quadro_itens", { tipo, titulo, texto, imagem, x: Math.round(lim(c.x - LARG[tipo] / 2, 0, L - LARG[tipo])), y: Math.round(lim(c.y - 14, 0, A - 120)),
         giro: +(Math.random() * 5 - 2.5).toFixed(1), ordem: Date.now(), cor: tipo === "nota" ? "amarelo" : "papel", autor_nome: conta.nome.slice(0, 120) });
       if (!r) return; escolher(r.id); window.Som?.tocar("papel", .5);
     }
     $("dlgPapel").close();
-  } catch (e) { F.avisar(e.message, true); } finally { ok.disabled = false; }
+  } catch (e) { if ($("dlgPapel").open) erroPapel(e.message); else F.avisar(e.message, true); } finally { ok.disabled = $("btnArquivo").disabled = false; if (ok.textContent !== rotulo) ok.textContent = rotulo; }
 };
 addEventListener("paste", ev => {
-  const f = [...(ev.clipboardData?.files || [])].find(x => x.type.startsWith("image/"));
-  if (!f || palco.hidden || document.querySelector("dialog[open]")) return;
-  ev.preventDefault(); abrirPapel("foto", null, null, f);
+  const l = [...(ev.clipboardData?.files || [])].filter(serve);
+  if (!l.length || palco.hidden || document.querySelector("dialog[open]")) return;
+  ev.preventDefault(); abrirPapel("foto", null, null, l);
+});
+// arrastar arquivos do computador para cima do quadro
+const trazArquivo = ev => [...(ev.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragover", ev => { if (trazArquivo(ev)) ev.preventDefault(); });
+addEventListener("drop", ev => {
+  if (!trazArquivo(ev)) return; ev.preventDefault();
+  if (palco.hidden || document.querySelector("dialog[open]")) return;
+  const l = [...ev.dataTransfer.files].filter(serve); if (!l.length) { F.avisar("Aqui entram imagens e PDFs.", true); return; }
+  abrirPapel("foto", null, ponto(ev), l);
 });
 
 /* ---------- gaveta ---------- */
