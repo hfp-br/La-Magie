@@ -712,6 +712,7 @@
 
     /* --- 5. tufos de grama, neve, samambaias, flores --- */
     if (HQ) detalhesHQ(g, M, rec);
+    if (HQ) detritosHQ(g, M, rec);
     for (const m of (HQ ? [] : M.miudos)) {
       if (B.tufo === 'duna') continue;
       const lim = m.p > 0.3 ? 0.4 : 1;
@@ -846,6 +847,9 @@
       for (let k = 0, q = W * H * 0.03; k < q; k++) { const x = Rn.entre(0, W), y = Rn.entre(0, H); if (Math.hypot(x - M.C.x, y - M.C.y) < M.raio + 3) continue; carimbo(x, y, 0.22, '#e8f28a', 0.35); g.fillStyle = 'rgba(250,255,190,.9)'; g.beginPath(); g.arc(x, y, 0.025, 0, TAU); g.fill(); }
     }
 
+    /* --- 9b. acabamento --- */
+    if (HQ) acabamento(g, cv);
+
     /* --- 10. grade --- */
     const gr = +M.o.grade || 0;
     if (gr > 0) {
@@ -857,6 +861,27 @@
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
     return M.resumo;
+  }
+
+  /* sombras frias e luzes quentes, contraste leve e vinheta: o mesmo acabamento do gerador de battlemaps */
+  function acabamento(g, cv) {
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    const w = cv.width, h = cv.height, faixa = 256;
+    for (let y0 = 0; y0 < h; y0 += faixa) {
+      const hh = Math.min(faixa, h - y0), im = g.getImageData(0, y0, w, hh), d = im.data;
+      for (let k = 0; k < d.length; k += 4) {
+        let r = d[k] / 255, gg = d[k + 1] / 255, b = d[k + 2] / 255;
+        const Y = r * 0.3 + gg * 0.59 + b * 0.11, ws = Y < 0.45 ? 1 - Y / 0.45 : 0, wl = Y > 0.5 ? (Y - 0.5) / 0.5 : 0;
+        r *= 1 + 0.5 * (ws * -0.08 + wl * 0.06); gg *= 1 + 0.5 * (ws * -0.03); b *= 1 + 0.5 * (ws * 0.08 + wl * -0.08);
+        r = (r - 0.5) * 1.06 + 0.5; gg = (gg - 0.5) * 1.06 + 0.5; b = (b - 0.5) * 1.06 + 0.5;
+        d[k] = r * 255; d[k + 1] = gg * 255; d[k + 2] = b * 255;
+      }
+      g.putImageData(im, 0, y0);
+    }
+    const v = g.createRadialGradient(w / 2, h / 2, Math.hypot(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) * 0.55);
+    v.addColorStop(0, 'rgba(20,14,8,0)'); v.addColorStop(1, 'rgba(20,14,8,.32)');
+    g.fillStyle = v; g.fillRect(0, 0, w, h);
+    g.restore();
   }
 
   /* ---------- modo com texturas e peças renderizadas ---------- */
@@ -948,6 +973,15 @@
       img = c; sx = 0; sy = 0;
     }
     const q = s.q * esc;
+    /* terra da cor da peça em volta da base: a peça parece assentada no chão, não colada por cima */
+    const pe = peDe(nome);
+    if (pe > 0) {
+      s.pe = s.pe || new Map();
+      let pc = s.pe.get(i);
+      if (!pc) { pc = terraPe(s.img, (i % s.c) * s.p, Math.floor(i / s.c) * s.p, s.p); s.pe.set(i, pc); }
+      const e = q * 1.1;
+      g.globalAlpha = pe; g.drawImage(pc, x - e / 2, y - e / 2, e, e); g.globalAlpha = 1;
+    }
     /* sombra suave de contato, embaixo e puxada para baixo-direita (o sol vem de cima-esquerda) */
     const forca = sombraDe(nome);
     if (forca > 0) {
@@ -959,6 +993,21 @@
     }
     g.drawImage(img, sx, sy, s.p, s.p, x - q / 2, y - q / 2, q, q);
     return true;
+  }
+  const peDe = n => /^(flo|gra|erv|sam|fol|con|arb|bro|tro|palm|salg|morta|cacto|ali|des_|ped_s|gal|cas|gel|concha|suc)/.test(n) ? 0 : 0.5;
+  /* silhueta borrada pintada com a cor média da peça, escurecida (a terra que a peça levanta em volta) */
+  function terraPe(img, sx, sy, p) {
+    const n = Math.max(8, Math.round(p / 6)), a = document.createElement('canvas'); a.width = a.height = n;
+    const x = a.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(img, sx, sy, p, p, 0, 0, n, n);
+    const d = x.getImageData(0, 0, n, n).data; let r = 0, gg = 0, b = 0, w = 0;
+    for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200 && d[k] + d[k + 1] + d[k + 2] > 60) { r += d[k]; gg += d[k + 1]; b += d[k + 2]; w++; }
+    const cor = w ? [r / w * 0.62, gg / w * 0.62, b / w * 0.62] : [70, 55, 38];
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = css(mix(cor, [92, 72, 48], 0.45)); x.fillRect(0, 0, n, n);
+    const c = document.createElement('canvas'); c.width = c.height = n * 3; const y = c.getContext('2d');
+    y.imageSmoothingEnabled = true; y.imageSmoothingQuality = 'high'; y.filter = 'blur(' + Math.max(1, n * 0.05).toFixed(1) + 'px)';
+    y.drawImage(a, n * 0.1, n * 0.1, n * 2.8, n * 2.8);
+    return c;
   }
   const sombraDe = n => /^(flo|gra|erv|sam)_/.test(n) ? 0 : /^(fol|con|arb|bro)_/.test(n) ? 0.22 : /^(ped|toco|tora|gal|cas)/.test(n) ? 0.5 : 0.38;
   /* silhueta preta borrada: reduz muito e amplia de novo (funciona em todo navegador, sem ctx.filter) */
@@ -994,6 +1043,24 @@
     for (const a of M.arvores) if (D.galhos.length && R() < 0.3) { const an = R.entre(0, TAU), dd = R.entre(0.6, 1.3) * a.r; lista.push([R.um(D.galhos), a.x + Math.cos(an) * dd, a.y + Math.sin(an) * dd, R.entre(0, TAU), R.entre(0.8, 1.2)]); }
     lista.sort((a, b) => a[2] - b[2]);
     for (const [n, x, y, a, e] of lista) sprite(g, rec, n, x, y, a, e);
+  }
+  /* sujeira de acampamento: galhos, lascas e pedrinhas em volta das tendas, da fogueira e na beira da estrada */
+  function detritosHQ(g, M, rec) {
+    const R = sorte(M.semente, 'detritos'), D = rec.h.det, gal = D.galhos || [], ped = D.pedrinha, l = [];
+    const solta = (x, y, raio, q) => {
+      for (let k = 0; k < q; k++) {
+        const a = R.entre(0, TAU), d = raio * Math.sqrt(R.entre(0.55, 1.25)), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+        if (px < 0.3 || py < 0.3 || px > M.W - 0.3 || py > M.H - 0.3) continue;
+        if (M.temAgua && M.distAgua && M.distAgua(px, py) < 0.4) continue;
+        if (gal.length && R() < 0.18) l.push([R.um(gal), px, py, R.entre(0, TAU), R.entre(0.3, 0.5)]);
+        else if (ped) l.push([ped, px, py, R.entre(0, TAU), R.entre(0.25, 0.5)]);
+      }
+    };
+    for (const t of M.tendas) solta(t.x, t.y, (t.rr || 2) * 0.95 + 0.3, R.int(3, 6));
+    for (const f of M.fogueiras) solta(f.x, f.y, f.grande ? 2.4 : 1.8, R.int(4, 8));
+    for (const c of M.carrocas) solta(c.x, c.y, 1.6, R.int(2, 4));
+    l.sort((a, b) => a[2] - b[2]);
+    for (const [n, x, y, a, e] of l) sprite(g, rec, n, x, y, a, e);
   }
   /* o pano foi renderizado branco: aqui ele ganha a cor da lona e das faixas, mantendo luz, sombra e dobras */
   function tingir(s, sx, sy, tintas) {
