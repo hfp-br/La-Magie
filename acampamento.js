@@ -1141,8 +1141,14 @@
     /* água: leito de lama, por cima a água mais funda no meio, reflexo do céu e espuma na beira */
     if (!M.temAgua) return;
     const [fundoC, rasoC, espuma] = M.B.cores.agua, gelo = M.B.gelo;
-    const prof = masc((x, y) => M.distAgua(x, y) > 0 ? 0 : (gelo ? 0.8 : 0.42 + 0.55 * sm(0, 1.4, M.fundo(x, y))));
-    const so = masc((x, y) => (M.distAgua(x, y) > 0 ? 0 : 1));
+    /* a borda da água vem do contorno (vetor, com antisserrilhado), não da grade de distâncias: senão sai em degraus */
+    const recorta = c => {
+      const x = c.getContext('2d'); x.save(); x.globalCompositeOperation = 'destination-in'; x.setTransform(G, 0, 0, G, 0, 0);
+      x.beginPath(); for (const a of M.agua) { a.pol.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.closePath(); }
+      x.fillStyle = '#fff'; x.fill(); x.restore(); return c;
+    };
+    const prof = recorta(masc((x, y) => (gelo ? 0.8 : 0.42 + 0.55 * sm(0, 1.4, M.fundo(x, y)))));
+    const so = recorta(masc(() => 1));
     camada(T.margem2 || T.margem, 2.6, so);
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height);
     const grd = t.createLinearGradient(0, 0, tmp.width * 0.4, tmp.height);
@@ -1152,7 +1158,7 @@
     g.drawImage(tmp, 0, 0);
     /* reflexos largos do céu */
     t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmp.width, tmp.height); t.fillStyle = '#e8f4f6'; t.fillRect(0, 0, tmp.width, tmp.height);
-    t.globalCompositeOperation = 'destination-in'; t.drawImage(masc((x, y) => M.distAgua(x, y) > 0 ? 0 : sm(0.58, 0.85, N.fbm(x * 0.09 + 3, y * 0.09 + 1, 4)) * 0.5), 0, 0, tmp.width, tmp.height);
+    t.globalCompositeOperation = 'destination-in'; t.drawImage(recorta(masc((x, y) => sm(0.58, 0.85, N.fbm(x * 0.09 + 3, y * 0.09 + 1, 4)) * 0.5)), 0, 0, tmp.width, tmp.height);
     g.globalAlpha = 0.22; g.drawImage(tmp, 0, 0); g.globalAlpha = 1;
     g.setTransform(S, 0, 0, S, 0, 0);
     const R = sorte(M.semente, 'agua-hq');
@@ -1172,6 +1178,12 @@
       g.beginPath(); a.pol.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath();
       g.strokeStyle = css(espuma, 0.12); g.lineWidth = 0.22; g.stroke();
       g.strokeStyle = css(espuma, 0.35); g.lineWidth = 0.05; g.stroke();
+    }
+    /* gelo: borda nítida, com a neve um pouco escura por fora e uma linha clara de gelo por dentro */
+    if (gelo) for (const a of M.agua) {
+      g.beginPath(); a.pol.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath();
+      g.strokeStyle = 'rgba(60,80,100,.18)'; g.lineWidth = 0.16; g.stroke();
+      g.strokeStyle = 'rgba(245,250,255,.7)'; g.lineWidth = 0.05; g.stroke();
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
