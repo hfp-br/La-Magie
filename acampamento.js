@@ -1009,7 +1009,8 @@
     y.drawImage(a, n * 0.1, n * 0.1, n * 2.8, n * 2.8);
     return c;
   }
-  const sombraDe = n => /^(flo|gra|erv|sam)_/.test(n) ? 0 : /^(fol|con|arb|bro)_/.test(n) ? 0.22 : /^(ped|toco|tora|gal|cas)/.test(n) ? 0.5 : 0.38;
+  /* galhos, cascas e mudas ficam rentes ao chão: quase sem sombra de contato */
+  const sombraDe = n => /^(flo|gra|erv|sam|suc)_/.test(n) ? 0 : /^(gal|cas|bro)_/.test(n) ? 0.12 : /^(fol|con|arb)_/.test(n) ? 0.22 : /^(ped|toco|tora)/.test(n) ? 0.5 : 0.38;
   /* silhueta preta borrada: reduz muito e amplia de novo (funciona em todo navegador, sem ctx.filter) */
   function borrada(img, sx, sy, p) {
     const n = Math.max(8, Math.round(p / 7)), a = document.createElement('canvas'); a.width = a.height = n;
