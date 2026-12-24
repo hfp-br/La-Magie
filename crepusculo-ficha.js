@@ -92,9 +92,10 @@
   function desenhar() {
     const s = secao(), est = E.est; if (!s || !est) return;
     const minha = E.ajudas.find(a => a.ficha_id === ficha())?.frente;
-    const setores = C.SETORES.map(([id, nome]) => {
+    const cen = C.cenarioDe(est.setores);
+    const setores = cen.setores.map(([id, nome, efeito]) => {
       const n = Math.max(0, Math.min(2, Number(est.setores?.[id]) || 0));
-      return `<li class="crep-n${n}"><b>${nome}</b><strong>${C.ESTADOS[n]}</strong><span>${C.EFEITO[id][n]}</span></li>`;
+      return `<li class="crep-n${n}"><b>${nome}</b><strong>${C.ESTADOS[n]}</strong><span>${efeito[n]}</span></li>`;
     }).join("");
     const frentes = C.FRENTES.map(([id, nome, dica]) => {
       const r = est.resultado?.[id], quem = E.ajudas.filter(a => a.frente === id).map(a => esc(a.nome || "Alguém")).join(", ");
@@ -109,7 +110,7 @@
       ${dono() ? `<p>Abra mão de parte ou de toda a sua ação para dar vantagem a uma frente nesta rodada.</p>` : ""}
       <ul class="crep-frentes">${frentes}</ul>
       <p class="crep-erro" role="alert">${esc(E.erro)}</p>
-      <h3>O navio</h3><ul class="crep-setores">${setores}</ul>
+      ${setores ? `<h3>${cen.titulo}</h3><ul class="crep-setores">${setores}</ul>` : ""}
       ${ehNpc ? `<p><a href="crepusculo.html">Abrir o painel do Mestre</a></p>` : ""}</div>`;
     if (html === E.html) return; // nada mudou: não mexe no foco
     const foco = document.activeElement?.dataset?.crepAjudar;

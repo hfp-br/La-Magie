@@ -9,13 +9,23 @@
    Com "reduzir movimento" no sistema, não há sangue escorrendo nem pulso. */
 (function () {
   if (window.CrepusculoCena) return;
-  const SETORES = [["canhoes", "Canhões"], ["leme", "Leme"], ["casco", "Casco"], ["mastro", "Mastro e velas"]];
-  const EFEITO = {
-    canhoes: ["Operacionais.", "O apoio ao Ataque caiu.", "Fora de uso até o reparo."],
-    leme: ["O navio responde.", "Manobras prejudicadas.", "Navio quase sem direção."],
-    casco: ["Firme.", "Água entrando.", "Risco de afundar."],
-    mastro: ["Navegando normalmente.", "Navio mais lento.", "Quase sem navegação."]
+  // Cenários do Crepúsculo. Cada setor: [id, nome, [efeito Estável, Danificado, Destruído]].
+  // Cenário com "setores" vazio aparece no seletor como "em breve"; basta preencher para liberar.
+  // Os ids (de cenário e de setor) vão para o banco: não renomear.
+  const CENARIOS = {
+    barco: { nome: "Barco", titulo: "O navio", setores: [
+      ["canhoes", "Canhões", ["Operacionais.", "O apoio ao Ataque caiu.", "Fora de uso até o reparo."]],
+      ["leme", "Leme", ["O navio responde.", "Manobras prejudicadas.", "Navio quase sem direção."]],
+      ["casco", "Casco", ["Firme.", "Água entrando.", "Risco de afundar."]],
+      ["mastro", "Mastro e velas", ["Navegando normalmente.", "Navio mais lento.", "Quase sem navegação."]]
+    ] },
+    cidade: { nome: "Cidade", titulo: "A cidade", setores: [] },
+    casa: { nome: "Casa", titulo: "A casa", setores: [] },
+    fortaleza: { nome: "Fortaleza", titulo: "A fortaleza", setores: [] },
+    acampamento: { nome: "Acampamento", titulo: "O acampamento", setores: [] }
   };
+  // o cenário fica junto dos setores: { "cenario": "barco", "leme": 0, ... }; sem ele, é barco
+  const cenarioDe = setores => CENARIOS[setores?.cenario] || CENARIOS.barco;
   const ESTADOS = ["Estável", "Danificado", "Destruído"];
   const FRENTES = [
     ["ataque", "Ataque", "Elimina ou contém os inimigos."],
@@ -405,5 +415,5 @@ html.crep-outra::view-transition-new(root){animation:crepSome 2.2s 1s ease-out r
 @media print{#crepSangue,#crepTitulo,#crepVeu{display:none}}`;
   document.head.append(css);
 
-  window.CrepusculoCena = { iniciar, encerrar, ativa: () => ativa, tocando: () => !!vozes, SETORES, EFEITO, ESTADOS, FRENTES, _trilha: { montarTrilha, batida, sino } };
+  window.CrepusculoCena = { iniciar, encerrar, ativa: () => ativa, tocando: () => !!vozes, CENARIOS, cenarioDe, ESTADOS, FRENTES, _trilha: { montarTrilha, batida, sino } };
 })();

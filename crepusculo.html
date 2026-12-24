@@ -44,13 +44,13 @@ th{font-size:14px;color:var(--lm-texto-2)}td input{width:80px}
   <div id="tudo" hidden>
     <section class="painel">
       <h2 id="situacao"></h2>
-      <div class="linha"><button type="button" id="btnEvento"></button><button type="button" id="btnPrevia">Ver a prévia (só nesta tela)</button></div>
+      <div class="linha"><label>Cenário<select id="cenario"></select></label><button type="button" id="btnEvento"></button><button type="button" id="btnPrevia">Ver a prévia (só nesta tela)</button></div>
       <p class="mudo" id="ajudaEvento"></p><p id="aviso" role="status"></p>
     </section>
     <section class="painel" id="blocoRodada"><div class="linha" style="justify-content:space-between;margin-bottom:10px"><h2 id="tituloRodada" style="margin:0"></h2><button type="button" id="btnRodada">Próxima rodada</button></div>
       <p class="mudo">Teste: 1d20 + soma dos bônus da frente. Os jogadores veem o total e se a frente resistiu, mas não a CD.</p>
       <div class="grade" id="frentes"></div></section>
-    <section class="painel" id="blocoNavio"><h2>O navio</h2><p class="mudo">Os jogadores veem o estado de cada setor. Destruído volta primeiro para Danificado.</p><div class="grade" id="setores"></div></section>
+    <section class="painel" id="blocoNavio"><h2 id="tituloCenario"></h2><p class="mudo">Os jogadores veem o estado de cada setor. Destruído volta primeiro para Danificado.</p><div class="grade" id="setores"></div></section>
     <section class="painel"><h2>Tropa</h2><p class="mudo">Bônus de cada um nas três frentes, e onde está nesta rodada. Dá para preparar antes de o Crepúsculo começar.</p>
       <form class="linha" id="incluir"><label>Personagem<select name="p" required></select></label><button>Incluir</button></form>
       <form class="linha" id="entrarNpc" hidden style="margin-top:10px"><p class="mudo" style="flex-basis:100%">Para incluir NPCs, entre no banco de NPCs:</p>
@@ -137,10 +137,11 @@ async function gravar(mudanca) {
 }
 
 /* ---------- evento ---------- */
+$("cenario").innerHTML = Object.entries(C.CENARIOS).map(([id, c]) => `<option value="${id}"${c.setores.length ? "" : " disabled"}>${c.nome}${c.setores.length ? "" : " (em breve)"}</option>`).join("");
 $("btnEvento").onclick = async () => {
   if (E.est.ativo) { if (confirm("Encerrar o Crepúsculo? As fichas voltam ao normal.")) await gravar({ ativo: false }); return; }
-  if (!confirm("Iniciar o Crepúsculo?\n\nTodas as fichas abertas vão sangrar em até 5 segundos.")) return;
-  await gravar({ ativo: true, evento: crypto.randomUUID(), rodada: 1, resultado: {}, setores: Object.fromEntries(C.SETORES.map(([id]) => [id, 0])) });
+  if (!confirm(`Iniciar o Crepúsculo?\n\nCenário: ${C.CENARIOS[$("cenario").value].nome}.\nTodas as fichas abertas vão sangrar em até 5 segundos.`)) return;
+  await gravar({ ativo: true, evento: crypto.randomUUID(), rodada: 1, resultado: {}, setores: { cenario: $("cenario").value, ...Object.fromEntries(C.CENARIOS[$("cenario").value].setores.map(([id]) => [id, 0])) } });
 };
 $("btnPrevia").onclick = () => { if (C.ativa()) C.encerrar(); else C.iniciar(); desenhar(); };
 $("btnRodada").onclick = () => {
@@ -184,7 +185,7 @@ function desenhar() {
   $("btnEvento").textContent = est.ativo ? "Encerrar o Crepúsculo" : "Iniciar o Crepúsculo";
   $("btnEvento").classList.toggle("fim", est.ativo); $("btnEvento").disabled = E.ocupado;
   $("btnPrevia").textContent = C.ativa() ? "Parar a prévia" : "Ver a prévia (só nesta tela)";
-  $("ajudaEvento").textContent = est.ativo ? "As fichas estão vermelhas e com a aba Crepúsculo." : "Ao iniciar, todas as fichas abertas são tomadas pelo Crepúsculo. O navio começa inteiro, na rodada 1.";
+  $("ajudaEvento").textContent = est.ativo ? "As fichas estão carmesim e com a aba Crepúsculo. Para trocar de cenário, encerre e inicie de novo." : "Ao iniciar, todas as fichas abertas são tomadas pelo Crepúsculo. O cenário começa inteiro, na rodada 1.";
   $("blocoRodada").hidden = $("blocoNavio").hidden = !est.ativo;
   $("tituloRodada").textContent = `Rodada ${est.rodada}`; $("btnRodada").disabled = E.ocupado;
   const dis = E.ocupado ? " disabled" : "";
@@ -198,9 +199,12 @@ function desenhar() {
       <button type="button" data-rolar="${id}"${dis}>${r ? "Rolar de novo" : "Rolar"}</button>
       ${r ? `<strong>${r.ok ? "Resistiu" : "Cedeu"}: ${esc(r.total)}</strong><span class="mudo">${esc(E.rasc.conta[id] || "")}</span>` : ""}</div>`;
   }).join("");
-  const nav = C.SETORES.map(([id, nome]) => {
+  const cen = C.cenarioDe(est.setores); $("tituloCenario").textContent = cen.titulo;
+  $("cenario").disabled = est.ativo || E.ocupado;
+  if (est.ativo) $("cenario").value = est.setores.cenario || "barco";
+  const nav = cen.setores.map(([id, nome, efeito]) => {
     const n = Number(est.setores[id]) || 0;
-    return `<div class="cartao n${n}"><b>${nome}</b><strong>${C.ESTADOS[n]}</strong><span class="mudo">${C.EFEITO[id][n]}</span>
+    return `<div class="cartao n${n}"><b>${nome}</b><strong>${C.ESTADOS[n]}</strong><span class="mudo">${efeito[n]}</span>
       <div class="linha"><button type="button" data-setor="${id}" data-passo="1"${n > 1 ? " disabled" : dis}>Danificar</button><button type="button" data-setor="${id}" data-passo="-1"${n < 1 ? " disabled" : dis}>Reparar</button></div></div>`;
   }).join("");
   if (html + nav === ultimo) return;
