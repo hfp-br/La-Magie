@@ -1,7 +1,5 @@
 -- Confronto de Guerra (Projeto Players): pontuações de guerra por personagem.
 -- Uma linha por ficha de jogador ou NPC:
---   ataque, defesa, reparos: bônus individual nas três frentes do Crepúsculo.
---     O teste da frente é 1d20 + soma dos bônus dos NPCs alocados nela.
 --   aspectos: { "<id do aspecto>": { "pontos": inteiro ou null, "texto": "..." } }
 --     (a lista de aspectos fica em guerra-ficha.js)
 -- Só o Mestre (eh_mestre) escreve. O dono lê a própria ficha de jogador.
@@ -12,9 +10,6 @@ create table public.guerra_fichas (
   alvo_tipo text not null check (alvo_tipo in ('jogador', 'npc')),
   alvo_id text not null check (char_length(alvo_id) between 1 and 100),
   alvo_nome text not null default '' check (char_length(alvo_nome) <= 120),
-  ataque integer not null default 0 check (ataque between -999 and 999),
-  defesa integer not null default 0 check (defesa between -999 and 999),
-  reparos integer not null default 0 check (reparos between -999 and 999),
   aspectos jsonb not null default '{}'::jsonb
     check (jsonb_typeof(aspectos) = 'object' and pg_column_size(aspectos) <= 200000),
   atualizado_em timestamptz not null default now(),

@@ -1,8 +1,6 @@
 /* Aba "Confronto de Guerra" nas fichas: jogador (index.html) e NPC (npcsync.html).
 
-   - Frentes do Crepúsculo: bônus individual em Ataque, Defesa e Reparos/Controle.
-     Teste da frente: 1d20 + soma dos bônus dos NPCs alocados nela.
-   - Aspectos de guerra: pontuação + anotação em cada um.
+   Nove aspectos de guerra, cada um com pontuação e anotação.
    Fica na tabela guerra_fichas do Projeto Players. Só o Mestre escreve; o dono
    lê a própria ficha; as de NPC só o Mestre vê (o banco confere).
    Nada é gravado na ficha nem muda os números dela. */
@@ -10,11 +8,6 @@
   const URL_PLAYERS = "https://drkcfrhjgkztdtneuofr.supabase.co";
   const KEY_PLAYERS = "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY";
   const LIMITE = 999;
-  const FRENTES = [
-    ["ataque", "Ataque", "Elimina ou contém os inimigos."],
-    ["defesa", "Defesa", "Impede que a ameaça cause novos danos."],
-    ["reparos", "Reparos/Controle", "Recupera danos que já ocorreram."]
-  ];
   // os ids vão para o banco: não renomear
   const ASPECTOS = [
     ["pericias", "Perícias de atuação militar"],
@@ -29,13 +22,12 @@
   ];
   const ehNpc = typeof NPC_ID !== "undefined" && !!NPC_ID;
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const sinal = n => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
 
   // situacao: carregando | entrar | semAcesso | erro | pronto
   const E = { alvo: null, situacao: "carregando", erro: "", mestre: false, dados: null, sujo: false, salvando: false, pedido: 0 };
   let cli = null;
 
-  const vazio = () => ({ ataque: 0, defesa: 0, reparos: 0, aspectos: {} });
+  const vazio = () => ({ aspectos: {} });
   const secao = () => document.getElementById("guerra");
   const alvoAtual = () => {
     if (ehNpc) return { tipo: "npc", id: String(NPC_ID) };
@@ -76,7 +68,7 @@
       else {
         const [m, r] = await Promise.all([
           c.rpc("eh_mestre"),
-          c.from("guerra_fichas").select("ataque,defesa,reparos,aspectos").eq("alvo_tipo", alvo.tipo).eq("alvo_id", alvo.id).maybeSingle()
+          c.from("guerra_fichas").select("aspectos").eq("alvo_tipo", alvo.tipo).eq("alvo_id", alvo.id).maybeSingle()
         ]);
         const falha = m.error || r.error;
         if (falha) throw new Error(falha.message);
@@ -98,10 +90,6 @@
     if (E.situacao === "entrar") return login();
 
     const d = E.dados, ed = E.mestre;
-    const frentes = FRENTES.map(([id, nome, dica]) => `<div class="gf-frente gf-${id}">
-        <label for="gf-${id}">${nome}</label>
-        ${ed ? `<input id="gf-${id}" type="number" step="1" min="-${LIMITE}" max="${LIMITE}" value="${esc(d[id])}" data-gf-frente="${id}">` : `<output id="gf-${id}">${sinal(d[id])}</output>`}
-        <small>${dica}</small></div>`).join("");
     const aspectos = ASPECTOS.map(([id, nome]) => {
       const a = d.aspectos?.[id] || {}, pts = a.pontos ?? "";
       if (!ed) return `<div class="gf-aspecto"><h3>${nome}</h3><output>${pts === "" ? "–" : esc(pts)}</output>
@@ -110,10 +98,7 @@
         <input type="number" step="1" min="-${LIMITE}" max="${LIMITE}" value="${esc(pts)}" placeholder="–" aria-label="Pontuação: ${nome}" data-gf-pontos="${id}">
         <textarea rows="2" maxlength="4000" aria-label="Anotação: ${nome}" placeholder="O que conta aqui" data-gf-texto="${id}">${esc(a.texto)}</textarea></div>`;
     }).join("");
-    return `<div class="gf-bloco"><h2>Frentes do Crepúsculo</h2>
-        <p class="gf-mudo">Bônus deste personagem em cada frente. Teste da frente: 1d20 + soma dos bônus de quem foi alocado nela.</p>
-        <div class="gf-frentes">${frentes}</div></div>
-      <div class="gf-bloco"><h2>Atuação em guerra</h2><div class="gf-aspectos">${aspectos}</div></div>
+    return `<div class="gf-bloco"><h2>Atuação em guerra</h2><div class="gf-aspectos">${aspectos}</div></div>
       ${ed ? `<div class="gf-salvar"><button type="button" class="gf-btn gf-pri" data-gf-salvar>Salvar</button><span data-gf-aviso role="status"></span></div>` : ""}`;
   }
   function login() {
@@ -141,7 +126,6 @@
     const invalido = [...s.querySelectorAll("input[type=number]")].find(i => !i.checkValidity());
     if (invalido) { invalido.reportValidity(); return null; }
     const d = { aspectos: { ...(E.dados?.aspectos || {}) } };
-    s.querySelectorAll("[data-gf-frente]").forEach(i => { d[i.dataset.gfFrente] = Number(i.value || 0); });
     for (const [id] of ASPECTOS) {
       const p = s.querySelector(`[data-gf-pontos="${id}"]`).value, texto = s.querySelector(`[data-gf-texto="${id}"]`).value.trim();
       if (p === "" && !texto) delete d.aspectos[id];
@@ -199,7 +183,7 @@
       else if (ev.target.closest("[data-gf-tentar]")) carregar();
     });
     s.addEventListener("input", ev => {
-      if (!ev.target.matches("[data-gf-frente],[data-gf-pontos],[data-gf-texto]")) return;
+      if (!ev.target.matches("[data-gf-pontos],[data-gf-texto]")) return;
       E.sujo = true; estado();
     });
     s.addEventListener("submit", ev => { if (ev.target.matches("[data-gf-login]")) { ev.preventDefault(); entrar(ev.target); } });
@@ -220,12 +204,8 @@
 #guerra h2{margin:0 0 8px;font-size:1.2rem;color:var(--sand-5,#3d2b1d)}
 #guerra h3{margin:0;font-size:1rem;color:var(--sand-5,#3d2b1d)}
 #guerra p{margin:6px 0}
-#guerra .gf-mudo,#guerra small{color:var(--muted,#7d684d);font-size:.92rem}
+#guerra .gf-mudo{color:var(--muted,#7d684d);font-size:.92rem}
 #guerra .gf-erro{color:#8e2a1f}
-#guerra .gf-frentes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
-#guerra .gf-frente{display:grid;gap:6px;align-content:start;background:var(--panel-strong,#fbf3e2);border:1px solid var(--line,#c9a96b);border-radius:12px;padding:12px 14px}
-#guerra .gf-frente label{font-weight:bold;color:var(--sand-5,#3d2b1d)}
-#guerra .gf-frente input,#guerra .gf-frente output{font-size:1.7rem;font-weight:bold;width:100%}
 #guerra .gf-aspectos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 #guerra .gf-aspecto{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center;align-content:start;background:var(--panel-strong,#fbf3e2);border:1px solid var(--line,#c9a96b);border-radius:12px;padding:12px 14px}
 #guerra .gf-aspecto > :is(textarea,p){grid-column:1/-1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
