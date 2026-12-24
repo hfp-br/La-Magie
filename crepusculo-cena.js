@@ -2,7 +2,7 @@
    Usada pelas fichas (crepusculo-ficha.js) e pelo painel do Mestre (prévia).
 
      CrepusculoCena.iniciar({ animar })  animar=false: já entra vermelho, sem o sangue
-     CrepusculoCena.encerrar()
+     CrepusculoCena.encerrar({ aoTrocar })
 
    A música é sintetizada aqui (Web Audio), sem arquivo. Segue o volume e o mudo
    do painel de Som. O navegador só solta o som depois do primeiro clique.
@@ -26,6 +26,25 @@
   let ativa = false, quadro = 0, tela = null, titulo = null;
 
   /* ---------- sangue ---------- */
+  // massa de sangue presa no alto, com a borda de baixo ondulada
+  function massa(L, borda) {
+    let d = `M-20 -40V${borda(-20).toFixed(1)}`;
+    for (let x = -12; x <= L + 20; x += 8) d += `L${x} ${borda(x).toFixed(1)}`;
+    return d + "V-40Z";
+  }
+  // um filete: sai da massa em curva, afina no gargalo e termina numa gota redonda
+  function gota(x, borda, compr, w) {
+    const f = v => v.toFixed(1), aba = w * 2.8, y0 = borda(x), ponta = y0 + compr;
+    const e = borda(x - aba), d = borda(x + aba);
+    // a curva sai na mesma inclinação da borda, senão fica uma quina na emenda
+    const alca = aba * .55, ie = e + (borda(x - aba + 2) - e) / 2 * alca, id = d + (borda(x + aba - 2) - d) / 2 * alca;
+    const r = Math.min(w, compr * .5), g = r * .58; // gota e gargalo
+    const ombro = y0 + Math.min(compr * .45, w * 4), colo = Math.max(ombro, ponta - r * 3.4), meio = ponta - r;
+    return `M${f(x - aba)} ${f(e)}C${f(x - aba + alca)} ${f(ie)} ${f(x - g)} ${f(y0 + (ombro - y0) * .3)} ${f(x - g)} ${f(ombro)}V${f(colo)}`
+      + `C${f(x - g)} ${f(colo + r * 1.1)} ${f(x - r)} ${f(meio - r * .9)} ${f(x - r)} ${f(meio)}A${f(r)} ${f(r)} 0 0 0 ${f(x + r)} ${f(meio)}`
+      + `C${f(x + r)} ${f(meio - r * .9)} ${f(x + g)} ${f(colo + r * 1.1)} ${f(x + g)} ${f(colo)}V${f(ombro)}`
+      + `C${f(x + g)} ${f(y0 + (ombro - y0) * .3)} ${f(x + aba - alca)} ${f(id)} ${f(x + aba)} ${f(d)}V${f(Math.min(e, d) - 30)}H${f(x - aba)}Z`;
+  }
   const T_DESCE = 5200, T_COBRE = 2600, T_ESCOA = 4200;
   function sangue(aoCobrir) {
     pararSangue();
@@ -33,67 +52,60 @@
     tela.id = "crepSangue"; tela.setAttribute("aria-hidden", "true");
     document.body.append(tela);
     const c = tela.getContext("2d");
-    const L = innerWidth, A = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const L = innerWidth, A = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
     tela.width = L * dpr; tela.height = A * dpr; c.scale(dpr, dpr);
 
     // cada filete: posição, largura, quando começa a descer e a pressa
-    const n = Math.max(12, Math.round(L / 34));
+    const n = Math.max(10, Math.round(L / 44));
     const filetes = Array.from({ length: n }, (_, i) => ({
-      x: ((i + .5 + (Math.random() - .5) * .9) / n) * L,
-      w: 10 + Math.random() ** 2 * 18,
-      atraso: Math.random() * .42, forca: .55 + Math.random() * .75, fase: Math.random() * 6.28
+      x: ((i + .5 + (Math.random() - .5) * .8) / n) * L,
+      w: 5 + Math.random() ** 2 * 11,
+      atraso: Math.random() * .42, forca: .55 + Math.random() * .75
     }));
-    const passo = 2, colunas = Math.ceil(L / passo) + 1;
     const lento = k => k * k * (3 - 2 * k);
-    // borda do sangue em cada coluna, para um avanço k de 0 a 1
-    function borda(k, folga) {
-      const h = new Float32Array(colunas), base = lento(k) ** 2.2 * (A + 160);
-      for (let i = 0; i < colunas; i++) { const x = i * passo; h[i] = base + Math.sin(x * .011 + 1) * 9 + Math.sin(x * .031) * 5 - 14; }
+    // desenho do sangue para um avanço k de 0 a 1: a massa e os filetes que saem dela
+    function forma(k) {
+      const base = lento(k) ** 2.2 * (A + 160) - 16;
+      const borda = x => base + Math.sin(x * .011 + 1) * 9 + Math.sin(x * .027) * 6;
+      const p = new Path2D(massa(L, borda)), pontas = [];
       for (const f of filetes) {
-        const p = Math.max(0, (k - f.atraso * folga) / (1 - f.atraso * folga));
-        const compr = p ** 1.6 * A * f.forca * 1.15;
-        if (compr <= 0) continue;
-        const largo = f.w * 2.6, de = Math.max(0, Math.floor((f.x - largo) / passo)), ate = Math.min(colunas - 1, Math.ceil((f.x + largo) / passo));
-        for (let i = de; i <= ate; i++) {
-          const d = Math.abs(i * passo - f.x) / f.w;
-          // corpo fino com ponta redonda, abrindo em curva onde encontra a massa
-          const corpo = d < 1 ? compr * (.86 + .14 * Math.sqrt(1 - d * d)) : 0;
-          const colo = Math.min(compr, 46) * Math.exp(-((d / 1.25) ** 2));
-          h[i] += Math.max(corpo, colo);
-        }
+        const a = Math.max(0, (k - f.atraso) / (1 - f.atraso)), compr = a ** 1.6 * A * f.forca * 1.15;
+        if (compr < 1) continue;
+        p.addPath(new Path2D(gota(f.x, borda, compr, f.w)));
+        pontas.push([f, borda(f.x), borda(f.x) + compr]);
       }
-      return h;
+      return { p, pontas };
     }
-    function pintar(topo, baixo) {
-      c.clearRect(0, 0, L, A);
-      const g = c.createLinearGradient(0, 0, 0, A);
-      g.addColorStop(0, "#2a0003"); g.addColorStop(.5, "#5c0208"); g.addColorStop(1, "#8d0710");
-      c.beginPath();
-      for (let i = 0; i < colunas; i++) c.lineTo(i * passo, topo ? topo[i] : -20);
-      for (let i = colunas - 1; i >= 0; i--) c.lineTo(i * passo, baixo ? baixo[i] : A + 20);
-      c.closePath(); c.fillStyle = g; c.fill();
-      // brilho molhado: um fio claro à esquerda de cada filete e na ponta
-      if (!baixo) return;
-      c.save(); c.clip(); c.lineCap = "round";
-      for (const f of filetes) {
-        const y = baixo[Math.min(colunas - 1, Math.round(f.x / passo))];
-        if (y < 30) continue;
-        const b = c.createLinearGradient(0, y - 260, 0, y);
-        b.addColorStop(0, "rgba(255,120,110,0)"); b.addColorStop(1, "rgba(255,120,110,.42)");
-        c.strokeStyle = b; c.lineWidth = Math.max(1.2, f.w * .16);
-        c.beginPath(); c.moveTo(f.x - f.w * .45, y - 260); c.lineTo(f.x - f.w * .45, y - f.w * .9); c.stroke();
-        c.fillStyle = "rgba(255,170,160,.5)";
-        c.beginPath(); c.ellipse(f.x - f.w * .3, y - f.w * .8, f.w * .13, f.w * .3, .3, 0, 6.3); c.fill();
+    const g = c.createLinearGradient(0, 0, 0, A);
+    g.addColorStop(0, "#2a0003"); g.addColorStop(.5, "#5c0208"); g.addColorStop(1, "#8d0710");
+    function pintar(k, escoando) {
+      c.clearRect(0, 0, L, A); c.fillStyle = g;
+      if (escoando) { // o mesmo desenho, agora abrindo a tela de cima para baixo
+        c.fillRect(0, 0, L, A);
+        c.globalCompositeOperation = "destination-out"; c.fillStyle = "#000"; c.fill(forma(k).p); c.globalCompositeOperation = "source-over";
+        return;
       }
-      c.restore();
+      const { p, pontas } = forma(k);
+      c.fill(p);
+      // brilho molhado: um fio claro à esquerda de cada filete e um reflexo na ponta
+      c.lineCap = "round";
+      for (const [f, de, ate] of pontas) {
+        if (ate - de < f.w * 4) continue;
+        const cima = Math.max(de, ate - 240), b = c.createLinearGradient(0, cima, 0, ate);
+        b.addColorStop(0, "rgba(255,110,100,0)"); b.addColorStop(1, "rgba(255,110,100,.4)");
+        c.strokeStyle = b; c.lineWidth = Math.max(1, f.w * .2);
+        c.beginPath(); c.moveTo(f.x - f.w * .3, cima); c.lineTo(f.x - f.w * .3, ate - f.w * 2.6); c.stroke();
+        c.fillStyle = "rgba(255,175,165,.5)";
+        c.beginPath(); c.ellipse(f.x - f.w * .42, ate - f.w * 1.15, f.w * .16, f.w * .38, .25, 0, 6.3); c.fill();
+      }
     }
     const t0 = performance.now(); let cobriu = false;
     const cobrir = () => { if (!cobriu) { cobriu = true; aoCobrir(); mostrarTitulo("O Crepúsculo chegou", T_COBRE + 1500); } };
     function animar(t) {
       const d = t - t0;
-      if (d < T_DESCE) pintar(null, borda(d / T_DESCE, 1));
-      else if (d < T_DESCE + T_COBRE) { cobrir(); pintar(null, null); }
-      else if (d < T_DESCE + T_COBRE + T_ESCOA) { cobrir(); pintar(borda((d - T_DESCE - T_COBRE) / T_ESCOA, 1), null); }
+      if (d < T_DESCE) pintar(d / T_DESCE);
+      else if (d < T_DESCE + T_COBRE) { cobrir(); c.fillStyle = g; c.fillRect(0, 0, L, A); }
+      else if (d < T_DESCE + T_COBRE + T_ESCOA) { cobrir(); pintar((d - T_DESCE - T_COBRE) / T_ESCOA, true); }
       else { pararSangue(); return; }
       quadro = requestAnimationFrame(animar);
     }
@@ -242,21 +254,25 @@
     let v = document.getElementById("crepVeu");
     if (sim && !v) {
       v = document.createElement("div"); v.id = "crepVeu"; v.setAttribute("aria-hidden", "true");
-      v.innerHTML = "<b></b>" + `<svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path fill="#4a0207" d="${franja()}"/></svg>`;
+      v.innerHTML = "<b></b>"; franja(v);
       document.body.append(v);
       requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add("on")));
     } else if (!sim && v) { v.classList.remove("on"); setTimeout(() => { if (!ativa) v.remove(); }, 2600); }
   }
-  // sangue que ficou preso no alto da tela
-  function franja() {
-    let d = "M0 0H1200V10";
-    for (let x = 1200; x > 0;) {
-      const vao = 14 + Math.random() * 46, w = 5 + Math.random() * 8, h = 18 + Math.random() ** 2 * 62;
-      d += `Q${x - vao / 2} ${4 + Math.random() * 5} ${x - vao} 10V${h}a${w / 2} ${w / 2} 0 0 1 ${-w} 0V10`;
-      x -= vao + w;
+  // sangue que ficou preso no alto da tela, desenhado no tamanho real (esticar deforma as gotas)
+  function franja(v) {
+    v.querySelector("svg")?.remove();
+    const L = innerWidth, borda = x => 6 + Math.sin(x * .013) * 2.5 + Math.sin(x * .031 + 2) * 1.8;
+    let d = massa(L, borda), luz = "";
+    for (let x = 10 + Math.random() * 20; x < L; x += 22 + Math.random() * 54) {
+      const w = 2.6 + Math.random() ** 2 * 4, compr = 7 + Math.random() ** 2.2 * 34;
+      d += gota(x, borda, compr, w);
+      if (compr > w * 3) luz += `<ellipse cx="${(x - w * .38).toFixed(1)}" cy="${(borda(x) + compr - w * 1.15).toFixed(1)}" rx="${(w * .17).toFixed(2)}" ry="${(w * .4).toFixed(2)}"/>`;
     }
-    return d + "H0Z";
+    v.insertAdjacentHTML("beforeend", `<svg width="${L}" height="60" viewBox="0 0 ${L} 60"><defs><linearGradient id="crepTinta" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="46"><stop stop-color="#3a0005"/><stop offset="1" stop-color="#a30b16"/></linearGradient></defs><path fill="url(#crepTinta)" d="${d}"/><g fill="#ffb3a8" opacity=".55">${luz}</g></svg>`);
   }
+  let medida = 0;
+  addEventListener("resize", () => { clearTimeout(medida); medida = setTimeout(() => { const v = document.getElementById("crepVeu"); if (v && v.querySelector("svg")?.getAttribute("width") !== String(innerWidth)) franja(v); }, 200); });
 
   /* ---------- música ---------- */
   let ctx = null, mestre = null, vozes = null, relogio = 0, espera = null;
@@ -341,9 +357,27 @@
     else if (calmo()) { chegar(); mostrarTitulo("O Crepúsculo chegou", 3500); }
     else sangue(chegar);
   }
-  function encerrar() {
+  // aoTrocar: o que mais muda na página junto com as cores (a ficha tira a aba)
+  // outraTela: o conteúdo também muda, então passa pelo escuro em vez de sobrepor os textos
+  function encerrar({ aoTrocar, outraTela } = {}) {
     if (!ativa) return;
-    ativa = false; pararSangue(); avermelhar(false); calar(); mostrarTitulo("O Crepúsculo passou", 2600);
+    ativa = false; calar();
+    const trocar = () => {
+      if (!ativa) { pararSangue(); avermelhar(false); document.getElementById("crepVeu")?.remove(); aoTrocar?.(); mostrarTitulo("O Crepúsculo passou", 2600); }
+    };
+    // o navegador funde a página carmesim com a normal (degradês inclusive);
+    // sem esse recurso, uma cortina escura cobre a troca
+    if (document.startViewTransition && !document.hidden) {
+      document.documentElement.classList.add("crep-saindo", ...(outraTela ? ["crep-outra"] : []));
+      const t = document.startViewTransition(trocar);
+      t.ready.catch(() => {});
+      t.finished.catch(() => {}).then(() => document.documentElement.classList.remove("crep-saindo", "crep-outra"));
+      return;
+    }
+    const cortina = document.createElement("div"); cortina.id = "crepCortina"; document.body.append(cortina);
+    cortina.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: "forwards" }).finished.then(() => {
+      trocar(); return cortina.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1800, easing: "ease-in-out", fill: "forwards" }).finished;
+    }).catch(trocar).then(() => cortina.remove());
   }
 
   const css = document.createElement("style"); css.id = "crepCenaCss";
@@ -354,11 +388,18 @@
 #crepTitulo.sai{animation:crepDesfaz 2.6s ease-in forwards}
 @keyframes crepDesfaz{0%{opacity:1;color:#f7d9d2;filter:blur(0);transform:none}40%{opacity:.95;color:#d3271f;filter:blur(.5px);transform:translateY(6px) scaleY(1.04)}100%{opacity:0;color:#5c0208;filter:blur(14px);transform:translateY(70px) scaleY(1.35)}}
 @keyframes crepSurge{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:.06em}}
+html.crep-saindo::view-transition{pointer-events:none}
+html.crep-saindo::view-transition-old(root),html.crep-saindo::view-transition-new(root){animation-duration:3.2s;animation-timing-function:ease-in-out}
+html.crep-outra::view-transition{background:#1c0205}
+html.crep-outra::view-transition-old(root){animation:crepSome 1.2s ease-in both;mix-blend-mode:normal}
+html.crep-outra::view-transition-new(root){animation:crepSome 2.2s 1s ease-out reverse both;mix-blend-mode:normal}
+@keyframes crepSome{to{opacity:0}}
+#crepCortina{position:fixed;inset:0;z-index:199999;background:#1c0205;pointer-events:none}
 #crepVeu,#crepVeu>*{position:fixed;inset:0;pointer-events:none}
 #crepVeu{z-index:190000;opacity:0;transition:opacity 2.4s}
 #crepVeu.on{opacity:1}
 #crepVeu>b{background:radial-gradient(ellipse at 50% 45%,transparent 62%,#7a000a38 88%,#a8000f70 112%);animation:crepPulso 1.5s ease-in-out infinite}
-#crepVeu>svg{inset:0 0 auto;width:100%;height:26px}
+#crepVeu>svg{inset:0 auto auto 0;filter:drop-shadow(0 2px 2px #0007)}
 @keyframes crepPulso{0%,45%,100%{opacity:.72}12%{opacity:1}28%{opacity:.86}}
 @media(prefers-reduced-motion:reduce){#crepVeu>b,#crepTitulo{animation:none}#crepTitulo.sai{animation:none;opacity:0;transition:opacity 2s}}
 @media print{#crepSangue,#crepTitulo,#crepVeu{display:none}}`;

@@ -41,7 +41,7 @@
       if (est.ativo && !C.ativa()) {
         let visto = ""; try { visto = localStorage.getItem(VISTO) || ""; localStorage.setItem(VISTO, est.evento); } catch {}
         C.iniciar({ animar: visto !== est.evento, aoCobrir: criarAba });
-      } else if (!est.ativo && C.ativa()) { C.encerrar(); tirarAba(); }
+      } else if (!est.ativo && C.ativa()) C.encerrar({ aoTrocar: tirarAba, outraTela: !!secao()?.classList.contains("active") });
       desenhar();
     } catch (e) { console.warn("crepúsculo:", e); }
     finally { E.lendo = false; }
