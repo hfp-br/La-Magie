@@ -117,7 +117,7 @@
     if (foco) s.querySelector(`[data-crep-ajudar="${foco}"]`)?.focus();
   }
 
-  const css = document.createElement("style");
+  const css = document.createElement("style"); css.id = "crepFichaCss";
   css.textContent = `
 .tabs .tab-button.crep-aba{background:#180104!important;color:#ffb3a6!important;border-color:#ff3b2f!important;animation:crepAba 1.5s ease-in-out infinite}
 @keyframes crepAba{0%,50%,100%{box-shadow:0 0 6px #ff1e12}14%{box-shadow:0 0 26px 5px #ff1e12}30%{box-shadow:0 0 14px 2px #ff1e12}}

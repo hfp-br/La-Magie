@@ -1,4 +1,4 @@
-/* Cena do Crepúsculo: sangue que cobre a tela, véu vermelho e música.
+/* Cena do Crepúsculo: sangue que cobre a tela, tema carmesim e música.
    Usada pelas fichas (crepusculo-ficha.js) e pelo painel do Mestre (prévia).
 
      CrepusculoCena.iniciar({ animar })  animar=false: já entra vermelho, sem o sangue
@@ -112,13 +112,137 @@
     setTimeout(() => el.remove(), dura + 2700);
   }
 
-  /* ---------- véu ---------- */
+  /* ---------- tema carmesim ----------
+     Cada ficha tem o tema que o jogador escolheu, mais cores fixas no CSS. Em vez de
+     um filtro por cima, lê as regras de cor da página e gera as mesmas regras em
+     carmesim, valendo só com html.crepusculo: fundo vira escuro, texto vira claro,
+     borda vira vinho ou ouro. Sair do evento é só tirar a folha gerada. */
+  const FAMILIA = /^(color|background|border|outline|box-shadow|text-shadow|caret-color|-webkit-text-fill-color|--)/;
+  const COR = /#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^()]*\)|\b(?:white|black|ivory|beige|gray|grey|red)\b/gi;
+  const FUNDOS = /^--(page-bg|texture|sand-[0-2]|panel|shadow|bg|papel|paper|fundo|lm-(bg|painel|papel))/;
+  const lapis = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const memoria = new Map();
+  function hsla(txt) {
+    if (memoria.has(txt)) return memoria.get(txt);
+    let v = null;
+    if (txt && CSS.supports("color", txt)) {
+      lapis.clearRect(0, 0, 1, 1); lapis.fillStyle = "#000"; lapis.fillStyle = txt;
+      const n = lapis.fillStyle; // "#rrggbb" ou "rgba(r, g, b, a)"
+      const q = n[0] === "#" ? [1, 3, 5].map(i => parseInt(n.slice(i, i + 2), 16)) : n.match(/[\d.]+/g).map(Number);
+      const [R, G, B] = q.map(x => x / 255), a = q[3] ?? 1, M = Math.max(R, G, B), m = Math.min(R, G, B), d = M - m, l = (M + m) / 2;
+      const h = !d ? 0 : M === R ? ((G - B) / d + 6) % 6 : M === G ? (B - R) / d + 2 : (R - G) / d + 4;
+      v = { h: h * 60, s: d ? d / (1 - Math.abs(2 * l - 1)) : 0, l, a };
+    }
+    memoria.set(txt, v); return v;
+  }
+  const PAPEL = {
+    fundo({ h, s, l, a }) {
+      if (l < .12) return `hsla(352,60%,3%,${a})`;
+      if (l > .5) return `hsla(352,72%,${(9.5 + (1 - l) * 15).toFixed(1)}%,${a})`;
+      const fria = s > .2 && h > 60 && h < 320; // verde, azul e roxo continuam reconhecíveis
+      return fria ? `hsla(${h.toFixed(0)},32%,17%,${a})` : `hsla(353,${s > .4 ? 74 : 58}%,${(19 + Math.min(9, s * 14)).toFixed(1)}%,${a})`;
+    },
+    texto({ h, s, l, a }) {
+      const op = a > 0 ? Math.max(a, .8) : 0, claro = (l < .5 ? 93 - l * 42 : 90).toFixed(1);
+      if (s > .3 && l > .15 && l < .85) {
+        if (h < 14 || h > 335) return `hsla(4,92%,76%,${op})`;
+        if (h > 60) return `hsla(${h.toFixed(0)},48%,76%,${op})`;
+        if (s > .45) return `hsla(38,78%,74%,${op})`;
+      }
+      return `hsla(14,42%,${claro}%,${op})`;
+    },
+    borda({ h, s, a }) {
+      if (a < .04) return `hsla(354,50%,36%,${a})`;
+      return s > .38 && h > 22 && h < 55 ? `hsla(36,52%,46%,${Math.max(a, .6)})` : `hsla(354,52%,36%,${Math.max(a, .6)})`;
+    }
+  };
+  // cor de base do tema do personagem (azul, verde...): fica só a claridade dela
+  const ACENTO = /^--(green|red|gold|danger)$/;
+  const semMatiz = (nome, v) => v && v.h > 60 && !ACENTO.test(nome) ? { ...v, h: 20, s: Math.min(v.s, .15) } : v;
+  const papelDe = prop => prop.startsWith("--") ? (FUNDOS.test(prop) ? "fundo" : /^--(line|linha|borda|border)/.test(prop) ? "borda" : "texto")
+    : /^(color|caret|-webkit-text)/.test(prop) ? "texto" : /^(border|outline)/.test(prop) ? "borda" : "fundo";
+  // corta em "sep" só fora de parênteses e aspas
+  function partes(txt, sep) {
+    const o = []; let n = 0, asp = "", ini = 0;
+    for (let i = 0; i < txt.length; i++) {
+      const c = txt[i];
+      if (c === "\\") { i++; continue; }
+      if (asp) { if (c === asp) asp = ""; } else if (c === '"' || c === "'") asp = c;
+      else if (c === "(" || c === "[") n++; else if (c === ")" || c === "]") n--;
+      else if (c === sep && !n) { o.push(txt.slice(ini, i)); ini = i + 1; }
+    }
+    o.push(txt.slice(ini)); return o.map(x => x.trim()).filter(Boolean);
+  }
+  function traduzir(declaracoes, raiz) {
+    const saida = [];
+    for (const d of partes(declaracoes, ";")) {
+      const i = d.indexOf(":"), prop = d.slice(0, i).trim(); let valor = d.slice(i + 1).trim();
+      if (!FAMILIA.test(prop)) continue;
+      const papel = PAPEL[papelDe(prop)];
+      // a mesma variável serve de fundo aqui e de texto ali: troca pelo valor antes de traduzir
+      if (!prop.startsWith("--")) for (let n = 0; n < 4 && valor.includes("var("); n++) {
+        valor = valor.replace(/var\(\s*(--[\w-]+)\s*(?:,[^()]*(?:\([^()]*\)[^()]*)*)?\)/g, (tudo, nome) => {
+          const v = semMatiz(nome, hsla(raiz.getPropertyValue(nome).trim()));
+          return v ? `hsla(${v.h.toFixed(1)},${(v.s * 100).toFixed(1)}%,${(v.l * 100).toFixed(1)}%,${v.a})` : tudo.replace("var(", "var\u0001(");
+        });
+      }
+      valor = valor.replaceAll("\u0001", "");
+      const novo = partes(valor, " ").some(x => /^url\(/.test(x)) && !COR.test(valor.replace(/url\([^)]*\)/g, "")) ? valor
+        : valor.replace(/url\([^)]*\)|"[^"]*"/g, m => m.replace(/#/g, "\u0002")).replace(COR, c => { const v = hsla(c); return v ? papel(v) : c; }).replaceAll("\u0002", "#");
+      COR.lastIndex = 0;
+      saida.push(`${prop}:${novo}`);
+    }
+    return saida.join(";");
+  }
+  const prefixar = sel => partes(sel, ",").map(x => /^html\b/.test(x) ? x.replace(/^html/, "html.crepusculo") : /^(:root|\.lm-mundo)\b/.test(x) ? "html.crepusculo" + x : "html.crepusculo " + x).join(",");
+  function regras(lista, raiz) {
+    let o = "";
+    for (const g of lista) {
+      if (g.selectorText !== undefined) { const t = traduzir(g.style.cssText, raiz); if (t) o += `${prefixar(g.selectorText)}{${t}}\n`; }
+      else if (g.styleSheet) { try { o += regras(g.styleSheet.cssRules, raiz); } catch {} }
+      else if (g.media || g instanceof CSSSupportsRule) {
+        const dentro = regras(g.cssRules, raiz);
+        if (dentro) o += `@${g.media ? "media" : "supports"} ${g.media ? g.media.mediaText : g.conditionText}{${dentro}}\n`;
+      }
+    }
+    return o;
+  }
+  let vigia = null, refazer = 0;
+  function tingir(sim) {
+    document.getElementById("crepTema")?.remove();
+    clearTimeout(refazer);
+    if (!sim) { vigia?.disconnect(); vigia = null; return; }
+    const raiz = getComputedStyle(document.documentElement);
+    let css = "";
+    for (const f of document.styleSheets) {
+      if (/^crep/.test(f.ownerNode?.id || "") || f.media.mediaText === "print") continue;
+      try { css += regras(f.cssRules, raiz); } catch {} // folha de outro site (fontes)
+    }
+    // variáveis: o tema do personagem fica escrito direto no <html>, por isso o !important
+    const vars = [...document.documentElement.style].filter(n => n.startsWith("--"))
+      .map(n => [n, semMatiz(n, hsla(document.documentElement.style.getPropertyValue(n).trim()))]).filter(x => x[1])
+      .map(([n, v]) => `${n}:${PAPEL[papelDe(n)](v)}!important`).join(";");
+    const el = document.createElement("style"); el.id = "crepTema"; el.media = "screen";
+    el.textContent = `html.crepusculo{color-scheme:dark;${vars}}\n:where(html.crepusculo) :where(input,select,textarea,button){background-color:#1d0408;color:#f3ddd6;border:1px solid #8c2c36}\n${css}\nhtml.crepusculo .edit-mode-control input + *{background-color:#5e1019}html.crepusculo .edit-mode-control input + *::before{background-color:#f3d3a0}`;
+    document.head.append(el);
+    // janelas da ficha que só criam o próprio estilo ao abrir
+    if (!vigia) {
+      vigia = new MutationObserver(ms => {
+        if (ms.some(m => [...m.addedNodes].some(n => /^(STYLE|LINK)$/.test(n.nodeName) && !/^crep/.test(n.id)))) { clearTimeout(refazer); refazer = setTimeout(() => ativa && tingir(true), 150); }
+      });
+      vigia.observe(document.head, { childList: true }); vigia.observe(document.body, { childList: true });
+    }
+  }
+
+  /* ---------- borda da tela ---------- */
   function avermelhar(sim) {
+    tingir(false); // lê as cores originais antes de trocar
+    if (sim) tingir(true);
     document.documentElement.classList.toggle("crepusculo", sim);
     let v = document.getElementById("crepVeu");
     if (sim && !v) {
       v = document.createElement("div"); v.id = "crepVeu"; v.setAttribute("aria-hidden", "true");
-      v.innerHTML = "<i></i><b></b>" + `<svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path fill="#4a0207" d="${franja()}"/></svg>`;
+      v.innerHTML = "<b></b>" + `<svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path fill="#4a0207" d="${franja()}"/></svg>`;
       document.body.append(v);
       requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add("on")));
     } else if (!sim && v) { v.classList.remove("on"); setTimeout(() => { if (!ativa) v.remove(); }, 2600); }
@@ -222,7 +346,7 @@
     ativa = false; pararSangue(); avermelhar(false); calar(); mostrarTitulo("O Crepúsculo passou", 2600);
   }
 
-  const css = document.createElement("style");
+  const css = document.createElement("style"); css.id = "crepCenaCss";
   css.textContent = `
 #crepSangue{position:fixed;inset:0;width:100%;height:100%;z-index:200000;pointer-events:none}
 #crepTitulo{position:fixed;inset:0;z-index:200001;display:grid;place-items:center;padding:24px;pointer-events:none;text-align:center;
@@ -231,12 +355,10 @@
 @keyframes crepDesfaz{0%{opacity:1;color:#f7d9d2;filter:blur(0);transform:none}40%{opacity:.95;color:#d3271f;filter:blur(.5px);transform:translateY(6px) scaleY(1.04)}100%{opacity:0;color:#5c0208;filter:blur(14px);transform:translateY(70px) scaleY(1.35)}}
 @keyframes crepSurge{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:.06em}}
 #crepVeu,#crepVeu>*{position:fixed;inset:0;pointer-events:none}
-/* multiplicar deixa vermelho qualquer tema de ficha, com foto e tudo, sem apagar o texto */
-#crepVeu{z-index:190000;mix-blend-mode:multiply;opacity:0;transition:opacity 2.4s}
+#crepVeu{z-index:190000;opacity:0;transition:opacity 2.4s}
 #crepVeu.on{opacity:1}
-#crepVeu>i{background:#f4483a}
-#crepVeu>b{background:radial-gradient(ellipse at 50% 45%,transparent 52%,#7a0a10b0 92%,#2a0004 125%);animation:crepPulso 1.5s ease-in-out infinite}
-#crepVeu>svg{inset:0 0 auto;width:100%;height:38px}
+#crepVeu>b{background:radial-gradient(ellipse at 50% 45%,transparent 62%,#7a000a38 88%,#a8000f70 112%);animation:crepPulso 1.5s ease-in-out infinite}
+#crepVeu>svg{inset:0 0 auto;width:100%;height:26px}
 @keyframes crepPulso{0%,45%,100%{opacity:.72}12%{opacity:1}28%{opacity:.86}}
 @media(prefers-reduced-motion:reduce){#crepVeu>b,#crepTitulo{animation:none}#crepTitulo.sai{animation:none;opacity:0;transition:opacity 2s}}
 @media print{#crepSangue,#crepTitulo,#crepVeu{display:none}}`;
