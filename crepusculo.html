@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="lm-mundo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crepúsculo: painel do Mestre — La Magie</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="tema-mundo.css">
+<style>
+#tudo{display:grid;gap:18px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:24px 16px 90px;color:var(--lm-texto);font:17px/1.5 var(--lm-texto-fonte);background:linear-gradient(180deg,#2a1210 0,var(--lm-bg) 420px)}
+main{max-width:1120px;margin:auto;display:grid;gap:18px}
+h1,h2{font-family:var(--lm-display);font-weight:600;margin:0;color:var(--lm-ouro-vivo)}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:20px;margin-bottom:10px}
+p{margin:4px 0}.mudo{color:var(--lm-texto-2);font-size:15px}.erro{color:#ffb2a6}
+button,input,select{font:inherit;color:inherit}
+button{min-height:42px;padding:6px 16px;border-radius:10px;border:1px solid #6b5640;background:var(--lm-painel-2);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--lm-ouro)}button:disabled{opacity:.45;cursor:default}
+input,select{min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid #6b5640;background:var(--lm-bg);max-width:100%}
+.painel{background:var(--lm-painel);border:1px solid #5e4c36;border-radius:14px;padding:18px}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:3px;font-size:14px;color:var(--lm-texto-2)}
+#btnEvento{font:700 18px var(--lm-display);padding:14px 26px;background:#7d1210;border-color:#e0554a;color:#fff0ec}
+#btnEvento.fim{background:var(--lm-painel-2);border-color:var(--lm-ouro);color:var(--lm-ouro-vivo)}
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.cartao{display:grid;gap:8px;align-content:start;padding:14px;border-radius:10px;border:1px solid #5e4c36;background:var(--lm-bg-2)}
+.cartao b{font-size:18px}.cartao.n1{border-color:#d9803f}.cartao.n2,.cartao.falha{border-color:#e0554a;background:#351110}.cartao.ok{border-color:var(--lm-ok)}
+.cartao .linha>button{flex:1}
+.cheque{display:flex;gap:8px;align-items:center;font-size:15px}.cheque input{min-height:0;width:18px;height:18px}
+.rolagem{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #5e4c3666}
+th{font-size:14px;color:var(--lm-texto-2)}td input{width:80px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Crepúsculo</h1><p class="mudo">Painel do Mestre. O que está aqui os jogadores não veem, a não ser onde estiver escrito.</p></header>
+
+  <form class="painel" id="entrar" hidden><h2>Entrar como Mestre</h2>
+    <div class="linha"><label>Usuário<input name="u" autocomplete="username" required></label>
+    <label>Senha<input name="s" type="password" autocomplete="current-password" required></label><button>Entrar</button></div>
+    <p class="erro" id="erroEntrar" role="alert"></p></form>
+  <p class="painel" id="naoMestre" hidden>Esta conta não é de Mestre. <button type="button" id="btnSair">Trocar de conta</button></p>
+
+  <div id="tudo" hidden>
+    <section class="painel">
+      <h2 id="situacao"></h2>
+      <div class="linha"><button type="button" id="btnEvento"></button><button type="button" id="btnPrevia">Ver a prévia (só nesta tela)</button></div>
+      <p class="mudo" id="ajudaEvento"></p><p id="aviso" role="status"></p>
+    </section>
+    <section class="painel" id="blocoRodada"><div class="linha" style="justify-content:space-between;margin-bottom:10px"><h2 id="tituloRodada" style="margin:0"></h2><button type="button" id="btnRodada">Próxima rodada</button></div>
+      <p class="mudo">Teste: 1d20 + soma dos bônus da frente. Os jogadores veem o total e se a frente resistiu, mas não a CD.</p>
+      <div class="grade" id="frentes"></div></section>
+    <section class="painel" id="blocoNavio"><h2>O navio</h2><p class="mudo">Os jogadores veem o estado de cada setor. Destruído volta primeiro para Danificado.</p><div class="grade" id="setores"></div></section>
+    <section class="painel"><h2>Tropa</h2><p class="mudo">Bônus de cada um nas três frentes, e onde está nesta rodada. Dá para preparar antes de o Crepúsculo começar.</p>
+      <form class="linha" id="incluir"><label>Personagem<select name="p" required></select></label><button>Incluir</button></form>
+      <form class="linha" id="entrarNpc" hidden style="margin-top:10px"><p class="mudo" style="flex-basis:100%">Para incluir NPCs, entre no banco de NPCs:</p>
+        <label>Usuário<input name="u" autocomplete="username" required></label><label>Senha<input name="s" type="password" autocomplete="current-password" required></label><button>Entrar</button><span class="erro" role="alert"></span></form>
+      <div class="rolagem" style="margin-top:12px"><table><thead><tr><th>Nome</th><th>Ataque</th><th>Defesa</th><th>Reparos</th><th>Frente</th><th></th></tr></thead><tbody id="tropa"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<script src="portal-link.js"></script><script src="som.js"></script><script src="tema-mundo.js"></script>
+<script src="crepusculo-cena.js"></script>
+<script>
+"use strict";
+const C = CrepusculoCena;
+const sbP = supabase.createClient("https://drkcfrhjgkztdtneuofr.supabase.co", "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY");
+const sbM = supabase.createClient("https://deugjkzscsbmpahlrlpr.supabase.co", "sb_publishable_WZiiRJhBAqPU_Ea3aEgamg_17v0qKXS");
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const E = { est: null, tropa: [], ajudas: [], pessoas: [], ocupado: false, rasc: { cd: {}, vant: {}, conta: {} } };
+const chaveRasc = () => `laMagie.crepusculo.rodada.${E.est.evento}.${E.est.rodada}`;
+const salvarRasc = () => { try { localStorage.setItem(chaveRasc(), JSON.stringify(E.rasc)); } catch {} };
+const lerRasc = () => { try { E.rasc = JSON.parse(localStorage.getItem(chaveRasc())) || { cd: {}, vant: {}, conta: {} }; } catch { E.rasc = { cd: {}, vant: {}, conta: {} }; } };
+function avisar(t, erro) { $("aviso").textContent = t; $("aviso").className = erro ? "erro" : ""; }
+
+async function logar(cli, form, sufixos) {
+  const n = form.u.value.trim().toLowerCase();
+  for (const email of n.includes("@") ? [n] : sufixos.map(s => n + s)) if (!(await cli.auth.signInWithPassword({ email, password: form.s.value })).error) return true;
+  return false;
+}
+$("entrar").onsubmit = async ev => {
+  ev.preventDefault(); const f = ev.target;
+  if (!await logar(sbP, f, ["@mestre.rpg", "@players.rpg"])) { $("erroEntrar").textContent = "Usuário ou senha incorretos."; return; }
+  if (!(await sbM.auth.getSession()).data?.session) await logar(sbM, f, ["@mestre.rpg"]);
+  abrir();
+};
+$("entrarNpc").onsubmit = async ev => {
+  ev.preventDefault();
+  if (await logar(sbM, ev.target, ["@mestre.rpg"])) { await carregarPessoas(); desenharTropa(); }
+  else ev.target.querySelector(".erro").textContent = "Usuário ou senha incorretos.";
+};
+$("btnSair").onclick = async () => { await sbP.auth.signOut(); location.reload(); };
+
+async function abrir() {
+  const { data } = await sbP.auth.getSession();
+  $("entrar").hidden = !!data?.session; if (!data?.session) return;
+  const m = await sbP.rpc("eh_mestre");
+  if (m.error) { $("entrar").hidden = false; $("erroEntrar").textContent = "Não deu para conferir a conta: " + m.error.message; return; }
+  $("naoMestre").hidden = !!m.data; if (!m.data) return;
+  $("tudo").hidden = false;
+  const t = await sbP.from("crepusculo_tropa").select("*").order("nome");
+  if (t.error) avisar("Não deu para ler a tropa: " + t.error.message, true);
+  E.tropa = t.data || [];
+  await Promise.all([carregarPessoas(), ler()]);
+  desenharTropa();
+  setInterval(() => { if (!document.hidden) ler(); }, 5000);
+}
+async function carregarPessoas() {
+  const s = (await sbM.auth.getSession()).data?.session;
+  $("entrarNpc").hidden = !!s;
+  const [f, n] = await Promise.all([sbP.from("fichas").select("id,nome,nome_personagem"), s ? sbM.from("npcs").select("id,nome").order("nome") : { data: [] }]);
+  E.pessoas = [...(n.data || []).map(x => ({ tipo: "npc", id: String(x.id), nome: x.nome || "NPC sem nome" })),
+    ...(f.data || []).map(x => ({ tipo: "jogador", id: String(x.id), nome: (x.nome_personagem || "").trim() || x.nome || x.id }))];
+}
+async function ler() {
+  if (E.ocupado) return;
+  const r = await sbP.from("crepusculo_estado").select("*").single();
+  if (E.ocupado) return;
+  if (r.error) { avisar("Não deu para ler o evento: " + r.error.message, true); return; }
+  await receber(r.data);
+}
+async function receber(est) {
+  const outra = !E.est || E.est.evento !== est.evento || E.est.rodada !== est.rodada;
+  E.est = est; if (outra) lerRasc();
+  const a = est.ativo ? await sbP.from("crepusculo_ajudas").select("nome,frente").eq("evento", est.evento).eq("rodada", est.rodada) : { data: [] };
+  if (!a.error) E.ajudas = a.data;
+  desenhar();
+}
+async function gravar(mudanca) {
+  if (E.ocupado) return false;
+  E.ocupado = true; desenhar();
+  const { data, error } = await sbP.from("crepusculo_estado").update({ ...mudanca, atualizado_em: new Date().toISOString() }).eq("id", true).select("*");
+  E.ocupado = false;
+  if (error || !data?.length) { avisar("Não deu para salvar: " + (error?.message || "sem permissão."), true); desenhar(); return false; }
+  avisar(""); await receber(data[0]); return true;
+}
+
+/* ---------- evento ---------- */
+$("btnEvento").onclick = async () => {
+  if (E.est.ativo) { if (confirm("Encerrar o Crepúsculo? As fichas voltam ao normal.")) await gravar({ ativo: false }); return; }
+  if (!confirm("Iniciar o Crepúsculo?\n\nTodas as fichas abertas vão sangrar em até 5 segundos.")) return;
+  await gravar({ ativo: true, evento: crypto.randomUUID(), rodada: 1, resultado: {}, setores: Object.fromEntries(C.SETORES.map(([id]) => [id, 0])) });
+};
+$("btnPrevia").onclick = () => { if (C.ativa()) C.encerrar(); else C.iniciar(); desenhar(); };
+$("btnRodada").onclick = () => {
+  const faltam = C.FRENTES.filter(([id]) => !E.est.resultado[id]).map(f => f[1]);
+  if (faltam.length && !confirm(`Ainda não rolou: ${faltam.join(", ")}. Passar de rodada mesmo assim?`)) return;
+  gravar({ rodada: E.est.rodada + 1, resultado: {} });
+};
+
+/* ---------- frentes ---------- */
+const d20 = () => { const b = new Uint32Array(1); do crypto.getRandomValues(b); while (b[0] >= 4294967280); return b[0] % 20 + 1; };
+const naFrente = id => E.tropa.filter(t => t.frente === id);
+const soma = id => naFrente(id).reduce((s, t) => s + t[id], 0);
+const ajudando = id => E.ajudas.filter(a => a.frente === id);
+async function rolar(id) {
+  const cd = E.rasc.cd[id];
+  if (cd === undefined || cd === "" || !Number.isFinite(+cd)) { avisar("Defina a CD dessa frente antes de rolar.", true); document.querySelector(`[data-cd=${id}]`).focus(); return; }
+  if (E.est.resultado[id] && !confirm("Essa frente já rolou nesta rodada. Rolar de novo?")) return;
+  await ler(); // pega ajuda que chegou agora
+  const vant = ajudando(id).length > 0 || !!E.rasc.vant[id], dados = vant ? [d20(), d20()] : [d20()];
+  const bonus = soma(id), total = Math.max(...dados) + bonus, ok = total >= +cd;
+  const conta = `d20: ${dados.join(" e ")}; bônus ${bonus}; total ${total}; CD ${cd}; margem ${total - cd}`;
+  if (await gravar({ resultado: { ...E.est.resultado, [id]: { ok, total } } })) { E.rasc.conta[id] = conta; salvarRasc(); desenhar(); }
+}
+$("frentes").addEventListener("click", ev => { const b = ev.target.closest("[data-rolar]"); if (b) rolar(b.dataset.rolar); });
+$("frentes").addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.cd) E.rasc.cd[t.dataset.cd] = t.value;
+  if (t.dataset.vant) E.rasc.vant[t.dataset.vant] = t.checked;
+  salvarRasc();
+});
+$("setores").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-setor]"); if (!b) return;
+  const id = b.dataset.setor, n = Math.max(0, Math.min(2, (Number(E.est.setores[id]) || 0) + Number(b.dataset.passo)));
+  gravar({ setores: { ...E.est.setores, [id]: n } });
+});
+
+let ultimo = "";
+function desenhar() {
+  const est = E.est; if (!est) return;
+  $("situacao").textContent = est.ativo ? "O Crepúsculo está acontecendo" : "Tudo calmo";
+  $("btnEvento").textContent = est.ativo ? "Encerrar o Crepúsculo" : "Iniciar o Crepúsculo";
+  $("btnEvento").classList.toggle("fim", est.ativo); $("btnEvento").disabled = E.ocupado;
+  $("btnPrevia").textContent = C.ativa() ? "Parar a prévia" : "Ver a prévia (só nesta tela)";
+  $("ajudaEvento").textContent = est.ativo ? "As fichas estão vermelhas e com a aba Crepúsculo." : "Ao iniciar, todas as fichas abertas são tomadas pelo Crepúsculo. O navio começa inteiro, na rodada 1.";
+  $("blocoRodada").hidden = $("blocoNavio").hidden = !est.ativo;
+  $("tituloRodada").textContent = `Rodada ${est.rodada}`; $("btnRodada").disabled = E.ocupado;
+  const dis = E.ocupado ? " disabled" : "";
+  const html = C.FRENTES.map(([id, nome]) => {
+    const r = est.resultado[id], gente = naFrente(id), aj = ajudando(id);
+    return `<div class="cartao ${r ? (r.ok ? "ok" : "falha") : ""}"><b>${nome}</b>
+      <span>${gente.length} na frente, bônus ${soma(id)}</span><span class="mudo">${gente.map(g => esc(g.nome)).join(", ") || "Ninguém alocado."}</span>
+      <label>CD (secreta)<input type="number" data-cd="${id}" value="${esc(E.rasc.cd[id] ?? "")}"></label>
+      <label class="cheque"><input type="checkbox" data-vant="${id}"${E.rasc.vant[id] ? " checked" : ""}> Vantagem por ação de jogador</label>
+      ${aj.length ? `<span>Vantagem: ${aj.map(a => esc(a.nome || "jogador")).join(", ")} ajudando</span>` : ""}
+      <button type="button" data-rolar="${id}"${dis}>${r ? "Rolar de novo" : "Rolar"}</button>
+      ${r ? `<strong>${r.ok ? "Resistiu" : "Cedeu"}: ${esc(r.total)}</strong><span class="mudo">${esc(E.rasc.conta[id] || "")}</span>` : ""}</div>`;
+  }).join("");
+  const nav = C.SETORES.map(([id, nome]) => {
+    const n = Number(est.setores[id]) || 0;
+    return `<div class="cartao n${n}"><b>${nome}</b><strong>${C.ESTADOS[n]}</strong><span class="mudo">${C.EFEITO[id][n]}</span>
+      <div class="linha"><button type="button" data-setor="${id}" data-passo="1"${n > 1 ? " disabled" : dis}>Danificar</button><button type="button" data-setor="${id}" data-passo="-1"${n < 1 ? " disabled" : dis}>Reparar</button></div></div>`;
+  }).join("");
+  if (html + nav === ultimo) return;
+  // a leitura de 5 em 5 s não pode roubar o foco de quem digita a CD
+  const f = document.activeElement?.dataset || {}, sel = f.cd ? `[data-cd=${f.cd}]` : f.vant ? `[data-vant=${f.vant}]` : f.rolar ? `[data-rolar=${f.rolar}]` : f.setor ? `[data-setor=${f.setor}][data-passo="${f.passo}"]` : "";
+  ultimo = html + nav; $("frentes").innerHTML = html; $("setores").innerHTML = nav;
+  if (sel) document.querySelector(sel)?.focus();
+}
+
+/* ---------- tropa ---------- */
+const chave = t => `${t.alvo_tipo}:${t.alvo_id}`;
+function desenharTropa() {
+  const ja = new Set(E.tropa.map(chave)), op = (t, r) => `<optgroup label="${r}">${E.pessoas.filter(p => p.tipo === t && !ja.has(`${p.tipo}:${p.id}`)).map(p => `<option value="${esc(`${p.tipo}:${p.id}`)}">${esc(p.nome)}</option>`).join("")}</optgroup>`;
+  $("incluir").p.innerHTML = `<option value="">Escolha</option>${op("npc", "NPCs")}${op("jogador", "Jogadores")}`;
+  $("tropa").innerHTML = E.tropa.map(t => `<tr data-k="${esc(chave(t))}"><td>${esc(t.nome)}</td>
+    ${C.FRENTES.map(([id, n]) => `<td><input type="number" step="1" min="-999" max="999" required value="${t[id]}" data-campo="${id}" aria-label="${n} de ${esc(t.nome)}"></td>`).join("")}
+    <td><select data-campo="frente" aria-label="Frente de ${esc(t.nome)}"><option value="">Nenhuma</option>${C.FRENTES.map(([id, n]) => `<option value="${id}"${t.frente === id ? " selected" : ""}>${n}</option>`).join("")}</select></td>
+    <td><button type="button" data-tirar>Tirar</button></td></tr>`).join("") || `<tr><td colspan="6" class="mudo">Ninguém na tropa ainda.</td></tr>`;
+}
+$("incluir").onsubmit = async ev => {
+  ev.preventDefault();
+  const p = E.pessoas.find(x => `${x.tipo}:${x.id}` === ev.target.p.value); if (!p) return;
+  const { data, error } = await sbP.from("crepusculo_tropa").insert({ alvo_tipo: p.tipo, alvo_id: p.id, nome: p.nome.slice(0, 120) }).select("*").single();
+  if (error) { avisar("Não deu para incluir: " + error.message, true); return; }
+  avisar(""); E.tropa.push(data); desenharTropa(); desenhar();
+};
+$("tropa").addEventListener("change", async ev => {
+  const el = ev.target, k = el.closest("tr")?.dataset.k, t = E.tropa.find(x => chave(x) === k); if (!t) return;
+  if (!el.reportValidity()) return;
+  const campo = el.dataset.campo, valor = campo === "frente" ? el.value || null : Number(el.value);
+  const { data, error } = await sbP.from("crepusculo_tropa").update({ [campo]: valor }).eq("alvo_tipo", t.alvo_tipo).eq("alvo_id", t.alvo_id).select("alvo_id");
+  if (error || !data?.length) { el.value = t[campo] ?? ""; avisar("Não deu para salvar: " + (error?.message || "sem permissão."), true); return; }
+  avisar(""); t[campo] = valor; desenhar();
+});
+$("tropa").addEventListener("click", async ev => {
+  if (!ev.target.closest("[data-tirar]")) return;
+  const k = ev.target.closest("tr").dataset.k, t = E.tropa.find(x => chave(x) === k);
+  if (!confirm(`Tirar ${t.nome} da tropa? Os bônus dessa pessoa são apagados.`)) return;
+  const { data, error } = await sbP.from("crepusculo_tropa").delete().eq("alvo_tipo", t.alvo_tipo).eq("alvo_id", t.alvo_id).select("alvo_id");
+  if (error || !data?.length) { avisar("Não deu para tirar: " + (error?.message || "sem permissão."), true); return; }
+  avisar(""); E.tropa = E.tropa.filter(x => x !== t); desenharTropa(); desenhar();
+});
+abrir();
+</script>
+</body>
+</html>
