@@ -286,7 +286,7 @@
 
   /* ---------- som ----------
      Três partes, todas sintetizadas:
-     - abertura: presa aos tempos do sangue (desce, cobre, escoa). Segue o volume de Efeitos.
+     - abertura: presa aos tempos do sangue (desce, cobre). Segue o volume de Efeitos.
      - fundo: sem laço. Acordes, coração, sinos, lamentos, rangidos e gotas têm hora sorteada.
        Segue o volume de Música.
      - fecho: na volta ao normal. Volume de Efeitos.
@@ -348,17 +348,14 @@
 
     /* T = instante, no relógio do áudio, em que o sangue começou a descer.
        Quem liberou o som atrasado entra no ponto certo e perde só o que já passou. */
-    function abertura(T, tCobre, tEscoa, dEscoa) {
-      const agora = c.currentTime, cobre = T + tCobre, escoa = T + tEscoa, e = abre;
+    function abertura(T, tCobre) {
+      const agora = c.currentTime, cobre = T + tCobre, e = abre;
       if (agora < T + .8 && tCobre > 2) {
         const t = Math.max(T, agora);
-        // baque surdo no primeiro filete, e a subida que cresce até cobrir
+        // baque surdo no primeiro filete
         tom({ t, dur: 1.4, freq: [[t, 95], [t + .9, 30]], vol: [[t, 0], [t + .01, .75], [t + 1.3, 0]], destino: e, molhado: .4 });
-        sopro({ t, dur: cobre - t + .05, tipo: "lowpass", freq: [[t, 90], [cobre - .8, 700], [cobre, 2600]], q: 2, vol: [[t, 0], [t + 1.5, .22], [cobre - .6, .7], [cobre - .05, 1], [cobre, 0]], destino: e });
-        for (const [m, p] of [[1, -.4], [1.06, .4], [1.414, 0]]) tom({ t, dur: cobre - t + .05, tipo: "sawtooth", freq: [[t, 46 * m], [cobre, 185 * m]], vol: [[t, 0], [t + 2, .05], [cobre - .1, .2], [cobre, 0]], corte: [[t, 120], [cobre, 1500]], destino: e, pan: p });
         // coração que dispara
         for (let h = t + .7, passo = .95; h < cobre - .45; h += passo, passo = Math.max(.4, passo * .84)) coracao(h, .5 + .4 * (h - t) / tCobre, e);
-        for (let n = 0; n < 9; n++) pingo(t + sorte(.4, tCobre - .6), sorte(.05, .12), e);
       }
       if (agora < cobre + .4) {
         // a tela fecha: pancada, acorde torto e sino junto com o título
@@ -367,13 +364,6 @@
         sopro({ t, dur: 1.6, tipo: "lowpass", freq: [[t, 3800], [t + 1.3, 110]], vol: [[t, 0], [t + .006, 1], [t + .3, .4], [t + 1.5, 0]], destino: e, molhado: .7 });
         for (const [f, p] of [[110, -.6], [116.5, .6], [155.6, -.2], [233, .3], [311, 0]]) tom({ t, dur: 4.6, tipo: "sawtooth", freq: [[t, f], [t + 4.4, f * .94]], vol: [[t, 0], [t + .02, .13], [t + 1.2, .06], [t + 4.5, 0]], corte: [[t, 2400], [t + 3, 260]], destino: e, pan: p, molhado: .6 });
         sino(t + .06, 98, .3, e);
-      }
-      if (agora < escoa + .8 && dEscoa) {
-        // o sangue escoa: tudo escorre para o grave
-        const t = Math.max(escoa, agora), f = escoa + dEscoa;
-        sopro({ t, dur: f - t, tipo: "lowpass", freq: [[t, 1500], [f, 110]], q: 3, vol: [[t, 0], [t + .7, .5], [f - 1, .25], [f - .05, 0]], destino: e, molhado: .3 });
-        for (const p of [-.5, .5]) tom({ t, dur: f - t, tipo: "triangle", freq: [[t, 208 + p * 9], [f, 52 + p]], vol: [[t, 0], [t + .8, .1], [f - .05, 0]], destino: e, pan: p, molhado: .6 });
-        for (let n = 0; n < 8; n++) pingo(sorte(t + .3, f), sorte(.05, .11), e);
       }
     }
 
@@ -459,8 +449,8 @@
     // converte o começo da cena para o relógio do áudio, descontando o atraso da caixa de som
     const T = ctx.currentTime + (cena.t0 - performance.now()) / 1000 - Math.min(.3, ctx.outputLatency || 0), agora = ctx.currentTime;
     if (cena.cobre !== null) {
-      som.abertura(T, cena.cobre / 1000, cena.escoa / 1000, cena.dura / 1000);
-      som.comecarFundo(Math.max(agora, T + cena.escoa / 1000 + .4), 6);
+      som.abertura(T, cena.cobre / 1000);
+      som.comecarFundo(Math.max(agora, T + cena.cobre / 1000 + 1.2), 6);
     } else som.comecarFundo(agora, 4);
     relogio = setInterval(() => { ajustarVolume(.3); som.agendar(ctx.currentTime + 2.5); }, 400);
     som.agendar(agora + 2.5);
@@ -484,7 +474,7 @@
     const chegar = () => { if (ativa) { avermelhar(true); aoCobrir?.(); } };
     // os tempos que o som segue; sem sangue, a pancada vem na hora
     const sangra = animar && !calmo();
-    cena = { t0: performance.now(), cobre: sangra ? T_DESCE : animar ? 0 : null, escoa: sangra ? T_DESCE + T_COBRE : 1500, dura: sangra ? T_ESCOA : 0 };
+    cena = { t0: performance.now(), cobre: sangra ? T_DESCE : animar ? 0 : null };
     tocar();
     if (!animar) chegar();
     else if (calmo()) { chegar(); mostrarTitulo("O Crepúsculo chegou", 3500); }
