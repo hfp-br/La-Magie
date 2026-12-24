@@ -109,7 +109,7 @@
     el.id = "crepTitulo"; el.setAttribute("role", "status"); el.textContent = texto;
     document.body.append(el);
     setTimeout(() => el.classList.add("sai"), dura);
-    setTimeout(() => el.remove(), dura + 1500);
+    setTimeout(() => el.remove(), dura + 2700);
   }
 
   /* ---------- véu ---------- */
@@ -227,7 +227,8 @@
 #crepSangue{position:fixed;inset:0;width:100%;height:100%;z-index:200000;pointer-events:none}
 #crepTitulo{position:fixed;inset:0;z-index:200001;display:grid;place-items:center;padding:24px;pointer-events:none;text-align:center;
   font:700 clamp(34px,8vw,104px)/1.1 'Cinzel',Georgia,serif;letter-spacing:.06em;color:#f7d9d2;text-shadow:0 0 34px #000,0 3px 12px #000;animation:crepSurge 1.8s ease both}
-#crepTitulo.sai{opacity:0;transition:opacity 1.4s}
+#crepTitulo.sai{animation:crepDesfaz 2.6s ease-in forwards}
+@keyframes crepDesfaz{0%{opacity:1;color:#f7d9d2;filter:blur(0);transform:none}40%{opacity:.95;color:#d3271f;filter:blur(.5px);transform:translateY(6px) scaleY(1.04)}100%{opacity:0;color:#5c0208;filter:blur(14px);transform:translateY(70px) scaleY(1.35)}}
 @keyframes crepSurge{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:.06em}}
 #crepVeu,#crepVeu>*{position:fixed;inset:0;pointer-events:none}
 /* multiplicar deixa vermelho qualquer tema de ficha, com foto e tudo, sem apagar o texto */
@@ -237,7 +238,7 @@
 #crepVeu>b{background:radial-gradient(ellipse at 50% 45%,transparent 52%,#7a0a10b0 92%,#2a0004 125%);animation:crepPulso 1.5s ease-in-out infinite}
 #crepVeu>svg{inset:0 0 auto;width:100%;height:38px}
 @keyframes crepPulso{0%,45%,100%{opacity:.72}12%{opacity:1}28%{opacity:.86}}
-@media(prefers-reduced-motion:reduce){#crepVeu>b,#crepTitulo{animation:none}}
+@media(prefers-reduced-motion:reduce){#crepVeu>b,#crepTitulo{animation:none}#crepTitulo.sai{animation:none;opacity:0;transition:opacity 2s}}
 @media print{#crepSangue,#crepTitulo,#crepVeu{display:none}}`;
   document.head.append(css);
 
