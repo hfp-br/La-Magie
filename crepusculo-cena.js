@@ -4,7 +4,7 @@
      CrepusculoCena.iniciar({ animar })  animar=false: já entra vermelho, sem o sangue
      CrepusculoCena.encerrar({ aoTrocar })
 
-   A música é sintetizada aqui (Web Audio), sem arquivo. Segue o volume e o mudo
+   O som é sintetizado aqui (Web Audio), sem arquivo, e segue os volumes e o mudo
    do painel de Som. O navegador só solta o som depois do primeiro clique.
    Com "reduzir movimento" no sistema, não há sangue escorrendo nem pulso. */
 (function () {
@@ -109,7 +109,7 @@
         c.beginPath(); c.ellipse(f.x - f.w * .42, ate - f.w * 1.15, f.w * .16, f.w * .38, .25, 0, 6.3); c.fill();
       }
     }
-    const t0 = performance.now(); let cobriu = false;
+    const t0 = cena.t0; let cobriu = false;
     const cobrir = () => { if (!cobriu) { cobriu = true; aoCobrir(); mostrarTitulo("O Crepúsculo chegou", T_COBRE + 1500); } };
     function animar(t) {
       const d = t - t0;
@@ -121,7 +121,7 @@
     }
     quadro = requestAnimationFrame(animar);
     // aba do navegador em segundo plano congela o rAF: garante o vermelho mesmo assim
-    setTimeout(() => { if (ativa) { cobrir(); } }, T_DESCE + 400);
+    const desta = cena; setTimeout(() => { if (ativa && cena === desta) cobrir(); }, T_DESCE + 400);
   }
   function pararSangue() { cancelAnimationFrame(quadro); tela?.remove(); tela = null; }
 
@@ -284,77 +284,197 @@
   let medida = 0;
   addEventListener("resize", () => { clearTimeout(medida); medida = setTimeout(() => { const v = document.getElementById("crepVeu"); if (v && v.querySelector("svg")?.getAttribute("width") !== String(innerWidth)) franja(v); }, 200); });
 
-  /* ---------- música ---------- */
-  let ctx = null, mestre = null, vozes = null, relogio = 0, espera = null;
-  const volume = () => { const p = window.Som?.prefs; return p ? (p.mudo ? 0 : p.musica) : .35; };
-  function ruido(c, seg) {
-    const b = c.createBuffer(1, c.sampleRate * seg, c.sampleRate), d = b.getChannelData(0);
-    let a = 0; for (let i = 0; i < d.length; i++) { a = (a + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = a * 3.5; }
-    return b;
-  }
-  // monta a trilha num contexto qualquer (o teste usa um OfflineAudioContext)
-  function montarTrilha(c, saida) {
-    const nos = [], t = c.currentTime;
-    const som = (tipo, freq, ganho, destino) => {
-      const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.value = freq; g.gain.value = ganho;
-      o.connect(g).connect(destino); o.start(t); nos.push(o); return { o, g };
+  /* ---------- som ----------
+     Três partes, todas sintetizadas:
+     - abertura: presa aos tempos do sangue (desce, cobre, escoa). Segue o volume de Efeitos.
+     - fundo: sem laço. Acordes, coração, sinos, lamentos, rangidos e gotas têm hora sorteada.
+       Segue o volume de Música.
+     - fecho: na volta ao normal. Volume de Efeitos.
+     Tudo recebe o contexto por parâmetro, para dar para medir num OfflineAudioContext. */
+  const sorte = (a, b) => a + Math.random() * (b - a);
+  const um = lista => lista[Math.floor(Math.random() * lista.length)];
+  function criarSom(c, saida) {
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8;
+    const final = c.createGain(); final.gain.value = .72; // o compressor deixa passar o ataque da pancada: a curva final arredonda o pico e nunca passa de 0,95
+    const teto = c.createWaveShaper(), forma = new Float32Array(2049);
+    for (let n = 0; n < 2049; n++) forma[n] = Math.tanh((n / 1024 - 1) * 2) * .95;
+    teto.curve = forma; teto.oversample = "2x"; final.gain.value *= .5; lim.connect(final).connect(teto).connect(saida);
+    const efeitos = c.createGain(), musica = c.createGain(), fundo = c.createGain(), eco = c.createConvolver(), ecoG = c.createGain();
+    const abre = c.createGain(); abre.connect(efeitos);
+    efeitos.connect(lim); musica.connect(lim); fundo.connect(musica); fundo.gain.value = 0;
+    // eco de lugar grande e vazio
+    const cauda = c.createBuffer(2, c.sampleRate * 3.2, c.sampleRate);
+    for (let k = 0; k < 2; k++) { const d = cauda.getChannelData(k); let a = 0; for (let n = 0; n < d.length; n++) { a += .35 * (Math.random() * 2 - 1 - a); d[n] = a * (1 - n / d.length) ** 3; } }
+    eco.buffer = cauda; ecoG.gain.value = .9; eco.connect(ecoG);
+    // ruído com a emenda fundida: repete sem estalo
+    const N = c.sampleRate * 7, sobra = c.sampleRate, ruido = c.createBuffer(1, N, c.sampleRate), rd = ruido.getChannelData(0), cru = new Float32Array(N + sobra);
+    for (let n = 0, a = 0; n < cru.length; n++) { a += .06 * (Math.random() * 2 - 1 - a); cru[n] = a * 4; }
+    for (let n = 0; n < N; n++) rd[n] = n < sobra ? cru[n] * Math.sqrt(n / sobra) + cru[N + n] * Math.sqrt(1 - n / sobra) : cru[n];
+
+    // envelope: lista de [tempo, valor], em rampas
+    const curva = (par, pontos, exp) => pontos.forEach(([t, v], n) => n ? (exp ? par.exponentialRampToValueAtTime(v, t) : par.linearRampToValueAtTime(v, t)) : par.setValueAtTime(v, t));
+    // liga a fonte a um destino, com posição (esquerda/direita) e parte no eco
+    function ligar(no, destino, pan = 0, molhado = 0) {
+      const p = c.createStereoPanner(); p.pan.value = pan; no.connect(p).connect(destino);
+      if (molhado) { const m = c.createGain(); m.gain.value = molhado; p.connect(m).connect(destino === fundo ? ecoFu : destino === abre ? ecoAb : ecoEf); }
+    }
+    const ecoEf = c.createGain(), ecoFu = c.createGain(), ecoAb = c.createGain();
+    ecoAb.connect(ecoEf);
+    ecoEf.connect(eco); ecoG.connect(efeitos);
+    const eco2 = c.createConvolver(); eco2.buffer = cauda; ecoFu.connect(eco2).connect(fundo);
+    function tom({ t, dur, tipo = "sine", freq, vol, corte, destino = fundo, pan, molhado }) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = tipo;
+      curva(o.frequency, freq, true); g.gain.value = 0; curva(g.gain, vol);
+      let fim = o.connect(g);
+      if (corte) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 2; curva(f.frequency, corte, true); fim = g.connect(f); }
+      ligar(fim, destino, pan, molhado); o.start(t); o.stop(t + dur); return o;
+    }
+    function sopro({ t, dur, tipo = "bandpass", freq, q = 1, vol, destino = fundo, pan, molhado }) {
+      const b = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      b.buffer = ruido; b.loop = true; f.type = tipo; f.Q.value = q; curva(f.frequency, freq, true); g.gain.value = 0; curva(g.gain, vol);
+      ligar(b.connect(f).connect(g), destino, pan, molhado); b.start(t, Math.random() * 6); b.stop(t + dur);
+    }
+    function coracao(t, forca, destino = fundo) {
+      for (const [d, f] of [[0, 1], [.27, .62]]) tom({ t: t + d, dur: .4, freq: [[t + d, 82], [t + d + .15, 38]], vol: [[t + d, 0], [t + d + .012, forca * f], [t + d + .13, forca * f * .45], [t + d + .36, 0]], destino });
+    }
+    function sino(t, nota, forca, destino = fundo, pan = 0) {
+      for (const [m, f, d] of [[1, 1, 7], [1.19, .55, 5.5], [1.5, .3, 4.5], [2, .45, 4], [2.74, .28, 2.6], [4.07, .13, 1.6]])
+        tom({ t, dur: d, freq: [[t, nota * m]], vol: [[t, 0], [t + .008, forca * f], [t + d * .22, forca * f * .32], [t + d * .55, forca * f * .08], [t + d - .02, 0]], destino, pan, molhado: .5 });
+    }
+    function pingo(t, forca, destino = fundo) {
+      const f = sorte(620, 1250);
+      tom({ t, dur: .16, freq: [[t, f], [t + .03, f * .62], [t + .12, f * 1.5]], vol: [[t, 0], [t + .004, forca], [t + .13, 0]], destino, pan: sorte(-.8, .8), molhado: 1 });
+    }
+
+    /* T = instante, no relógio do áudio, em que o sangue começou a descer.
+       Quem liberou o som atrasado entra no ponto certo e perde só o que já passou. */
+    function abertura(T, tCobre, tEscoa, dEscoa) {
+      const agora = c.currentTime, cobre = T + tCobre, escoa = T + tEscoa, e = abre;
+      if (agora < T + .8 && tCobre > 2) {
+        const t = Math.max(T, agora);
+        // baque surdo no primeiro filete, e a subida que cresce até cobrir
+        tom({ t, dur: 1.4, freq: [[t, 95], [t + .9, 30]], vol: [[t, 0], [t + .01, .75], [t + 1.3, 0]], destino: e, molhado: .4 });
+        sopro({ t, dur: cobre - t + .05, tipo: "lowpass", freq: [[t, 90], [cobre - .8, 700], [cobre, 2600]], q: 2, vol: [[t, 0], [t + 1.5, .22], [cobre - .6, .7], [cobre - .05, 1], [cobre, 0]], destino: e });
+        for (const [m, p] of [[1, -.4], [1.06, .4], [1.414, 0]]) tom({ t, dur: cobre - t + .05, tipo: "sawtooth", freq: [[t, 46 * m], [cobre, 185 * m]], vol: [[t, 0], [t + 2, .05], [cobre - .1, .2], [cobre, 0]], corte: [[t, 120], [cobre, 1500]], destino: e, pan: p });
+        // coração que dispara
+        for (let h = t + .7, passo = .95; h < cobre - .45; h += passo, passo = Math.max(.4, passo * .84)) coracao(h, .5 + .4 * (h - t) / tCobre, e);
+        for (let n = 0; n < 9; n++) pingo(t + sorte(.4, tCobre - .6), sorte(.05, .12), e);
+      }
+      if (agora < cobre + .4) {
+        // a tela fecha: pancada, acorde torto e sino junto com o título
+        const t = Math.max(cobre, agora);
+        tom({ t, dur: 3.2, freq: [[t, 120], [t + .25, 44], [t + 3, 27]], vol: [[t, 0], [t + .006, 1], [t + .5, .6], [t + 3, 0]], destino: e, molhado: .3 });
+        sopro({ t, dur: 1.6, tipo: "lowpass", freq: [[t, 3800], [t + 1.3, 110]], vol: [[t, 0], [t + .006, 1], [t + .3, .4], [t + 1.5, 0]], destino: e, molhado: .7 });
+        for (const [f, p] of [[110, -.6], [116.5, .6], [155.6, -.2], [233, .3], [311, 0]]) tom({ t, dur: 4.6, tipo: "sawtooth", freq: [[t, f], [t + 4.4, f * .94]], vol: [[t, 0], [t + .02, .13], [t + 1.2, .06], [t + 4.5, 0]], corte: [[t, 2400], [t + 3, 260]], destino: e, pan: p, molhado: .6 });
+        sino(t + .06, 98, .3, e);
+      }
+      if (agora < escoa + .8 && dEscoa) {
+        // o sangue escoa: tudo escorre para o grave
+        const t = Math.max(escoa, agora), f = escoa + dEscoa;
+        sopro({ t, dur: f - t, tipo: "lowpass", freq: [[t, 1500], [f, 110]], q: 3, vol: [[t, 0], [t + .7, .5], [f - 1, .25], [f - .05, 0]], destino: e, molhado: .3 });
+        for (const p of [-.5, .5]) tom({ t, dur: f - t, tipo: "triangle", freq: [[t, 208 + p * 9], [f, 52 + p]], vol: [[t, 0], [t + .8, .1], [f - .05, 0]], destino: e, pan: p, molhado: .6 });
+        for (let n = 0; n < 8; n++) pingo(sorte(t + .3, f), sorte(.05, .11), e);
+      }
+    }
+
+    /* ---------- fundo sem laço ---------- */
+    const ACORDES = [[55, 82.4, 116.5], [51.9, 77.8, 110], [49, 73.4, 103.8], [58.3, 82.4, 123.5], [46.2, 69.3, 98], [55, 77.8, 116.5]];
+    let ultimo = -1, prox = null;
+    function comecarFundo(t, dur) {
+      fundo.gain.cancelScheduledValues(t); fundo.gain.setValueAtTime(0, t); fundo.gain.linearRampToValueAtTime(1, t + dur);
+      prox = { acorde: t, vento: t, coracao: t + sorte(3, 6), sino: t + sorte(14, 24), lamento: t + sorte(9, 18), rangido: t + sorte(18, 32), pingo: t + sorte(4, 9) };
+      batidas = 0;
+    }
+    let batidas = 0, passo = 1.3;
+    const FAZ = {
+      acorde(t) { // cada acorde incha e some por cima do próximo
+        let n; do n = Math.floor(Math.random() * ACORDES.length); while (n === ultimo); ultimo = n;
+        const d = sorte(15, 24), brilho = sorte(320, 950);
+        ACORDES[n].forEach((f, k) => { for (const des of [-.35, .3]) tom({ t, dur: d + 6, tipo: "sawtooth", freq: [[t, f + des], [t + d + 6, f * sorte(.985, 1.01) + des]], vol: [[t, 0], [t + 5, [.13, .09, .055][k]], [t + d, [.1, .07, .05][k]], [t + d + 5.9, 0]], corte: [[t, 110], [t + d * .5, brilho], [t + d + 5, 120]], pan: des * 1.8 }); });
+        tom({ t, dur: d + 6, freq: [[t, ACORDES[n][0] / (n % 2 ? 1 : 2) * (n % 2 ? .5 : 1) + 14]], vol: [[t, 0], [t + 5, .12], [t + d, .12], [t + d + 5.9, 0]] });
+        return d;
+      },
+      vento(t) {
+        const d = sorte(7, 15), a = sorte(180, 420);
+        sopro({ t, dur: d + 4, freq: [[t, a], [t + d * sorte(.3, .7), a * sorte(1.6, 3)], [t + d + 4, a * .8]], q: sorte(1, 4), vol: [[t, 0], [t + d * .5, sorte(.16, .42)], [t + d + 3.9, 0]], pan: sorte(-.7, .7) });
+        return d * sorte(.6, 1);
+      },
+      coracao(t) { // vem em levas, com passo próprio, e depois se cala
+        if (!batidas) { batidas = Math.floor(sorte(8, 22)); passo = sorte(.95, 1.6); }
+        coracao(t, sorte(.38, .55));
+        return --batidas ? passo * sorte(.96, 1.05) : sorte(9, 24);
+      },
+      sino(t) { sino(t, um([73.4, 82.4, 98, 103.8, 116.5]), sorte(.08, .17), fundo, sorte(-.6, .6)); return sorte(22, 58); },
+      lamento(t) { // voz distante
+        const d = sorte(3.5, 7), f = um([207, 233, 277, 311, 349]), cai = sorte(.8, .92), p = sorte(-.8, .8);
+        for (const m of [1, 1.008, 2.01]) tom({ t, dur: d, tipo: "triangle", freq: [[t, f * m * .95], [t + d * .3, f * m], [t + d, f * m * cai]], vol: [[t, 0], [t + d * .4, m > 2 ? .012 : .035], [t + d - .05, 0]], pan: p, molhado: 1 });
+        return sorte(14, 40);
+      },
+      rangido(t) {
+        const d = sorte(.9, 2.2), f = sorte(90, 170), p = sorte(-.9, .9);
+        tom({ t, dur: d, tipo: "sawtooth", freq: [[t, f], [t + d * .6, f * sorte(1.2, 1.7)], [t + d, f * .8]], vol: [[t, 0], [t + d * .3, .05], [t + d * .5, .015], [t + d * .75, .045], [t + d - .02, 0]], corte: [[t, 500], [t + d, 1100]], pan: p, molhado: .9 });
+        return sorte(18, 50);
+      },
+      pingo(t) { pingo(t, sorte(.03, .09)); return Math.random() < .3 ? sorte(.25, .8) : sorte(4, 15); }
     };
-    const lfo = (freq, prof, param) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = freq; g.gain.value = prof; o.connect(g).connect(param); o.start(t); nos.push(o); };
-    // drone grave, com trítono e batimento lento
-    const filtro = c.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 260; filtro.Q.value = 3; filtro.connect(saida);
-    lfo(.05, 130, filtro.frequency);
-    som("sawtooth", 55, .2, filtro); som("sawtooth", 55.6, .2, filtro); som("sawtooth", 77.8, .1, filtro); som("sine", 41.2, .3, saida);
-    // vozes agudas que incham e somem
-    for (const [f, r] of [[466.2, .031], [493.9, .043], [698.5, .023]]) { const v = som("sine", f, .008, saida); lfo(r, .011, v.g.gain); lfo(.21, 5, v.o.frequency); }
-    // vento
-    const v = c.createBufferSource(), vf = c.createBiquadFilter(), vg = c.createGain();
-    v.buffer = ruido(c, 5); v.loop = true; vf.type = "bandpass"; vf.frequency.value = 420; vf.Q.value = 1.4; vg.gain.value = .3;
-    v.connect(vf).connect(vg).connect(saida); v.start(t); nos.push(v); lfo(.07, 230, vf.frequency);
-    return { parar: () => nos.forEach(n => { try { n.stop(); } catch {} }) };
+    // marca tudo o que acontece até o instante dado
+    function agendar(ate) {
+      if (prox) for (const k in FAZ) while (prox[k] < ate) { const t = Math.max(prox[k], c.currentTime + .02); prox[k] = t + FAZ[k](t); }
+    }
+    function fecho(t) {
+      prox = null;
+      fundo.gain.cancelScheduledValues(t); fundo.gain.setTargetAtTime(0, t, .9);
+      abre.gain.setTargetAtTime(0, t, .25); ecoAb.gain.setTargetAtTime(0, t, .25); // encerrou no meio da abertura
+      // o peso vai embora: último sino, ar subindo e um acorde que enfim resolve
+      sino(t + .05, 110, .16, efeitos);
+      sopro({ t, dur: 3.4, freq: [[t, 260], [t + 3.2, 2400]], q: .8, vol: [[t, 0], [t + 1.4, .3], [t + 3.3, 0]], destino: efeitos, molhado: .4 });
+      for (const [f, p] of [[110, -.4], [164.8, .4], [220, 0], [277.2, .2]]) tom({ t: t + .9, dur: 5, tipo: "triangle", freq: [[t + .9, f]], vol: [[t + .9, 0], [t + 2.6, .07], [t + 5.8, 0]], destino: efeitos, pan: p, molhado: .5 });
+    }
+    return { abertura, comecarFundo, agendar, fecho, efeitos, musica, desligar: () => teto.disconnect() };
   }
-  function batida(c, saida, t, forca) {
-    const o = c.createOscillator(), g = c.createGain();
-    o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(36, t + .16);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(forca, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .34);
-    o.connect(g).connect(saida); o.start(t); o.stop(t + .4);
+
+  let ctx = null, som = null, relogio = 0, espera = null, cena = null;
+  const volumes = () => { const p = window.Som?.prefs; return !p ? [.6, .35] : p.mudo ? [0, 0] : [p.efeitos, p.musica]; };
+  function ajustarVolume(tau) {
+    if (!som) return;
+    const [e, m] = document.hidden ? [0, 0] : volumes();
+    som.efeitos.gain.setTargetAtTime(e * 1.4, ctx.currentTime, tau); som.musica.gain.setTargetAtTime(m * 2.4, ctx.currentTime, tau);
   }
-  function sino(c, saida, t, forca = .3) {
-    [[1, 1], [1.19, .5], [2, .45], [2.74, .3], [4.1, .14]].forEach(([m, f]) => {
-      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 98 * m;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(forca * f, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 6.5 / Math.sqrt(m));
-      o.connect(g).connect(saida); o.start(t); o.stop(t + 7);
-    });
-  }
+  document.addEventListener("visibilitychange", () => ajustarVolume(.15));
   function tocar() {
-    if (!ativa || vozes) return;
+    if (!ativa || som) return;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { ctx = ctx || new C(); } catch { return; }
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
     if (ctx.state !== "running") {
+      ctx.resume().catch(() => {});
       if (!espera) {
-        espera = () => { ctx?.resume().then(() => { soltarEspera(); tocar(); }).catch(() => {}); };
+        espera = () => { ctx.resume().catch(() => {}); if (ctx.state === "running") { soltarEspera(); tocar(); } };
         for (const e of ["pointerdown", "keydown"]) addEventListener(e, espera, true);
-        ctx.addEventListener("statechange", () => { if (ctx.state === "running") { soltarEspera(); tocar(); } });
+        ctx.addEventListener("statechange", espera);
       }
       return;
     }
-    mestre = ctx.createGain(); mestre.gain.value = 0;
-    const lim = ctx.createDynamicsCompressor(); mestre.connect(lim).connect(ctx.destination);
-    vozes = montarTrilha(ctx, mestre);
-    let prox = ctx.currentTime + .3, proxSino = ctx.currentTime + .2;
-    relogio = setInterval(() => {
-      if (!mestre) return;
-      mestre.gain.setTargetAtTime(document.hidden ? 0 : volume(), ctx.currentTime, .9);
-      if (prox < ctx.currentTime) prox = ctx.currentTime + .05; // voltou de segundo plano
-      while (prox < ctx.currentTime + 1.5) { batida(ctx, mestre, prox, .9); batida(ctx, mestre, prox + .3, .6); prox += 1.5; }
-      if (ctx.currentTime > proxSino) { sino(ctx, mestre, ctx.currentTime + .05); proxSino = ctx.currentTime + 17 + Math.random() * 14; }
-    }, 300);
+    som = criarSom(ctx, ctx.destination);
+    const [e, m] = document.hidden ? [0, 0] : volumes(); som.efeitos.gain.value = e * 1.4; som.musica.gain.value = m * 2.4;
+    // converte o começo da cena para o relógio do áudio, descontando o atraso da caixa de som
+    const T = ctx.currentTime + (cena.t0 - performance.now()) / 1000 - Math.min(.3, ctx.outputLatency || 0), agora = ctx.currentTime;
+    if (cena.cobre !== null) {
+      som.abertura(T, cena.cobre / 1000, cena.escoa / 1000, cena.dura / 1000);
+      som.comecarFundo(Math.max(agora, T + cena.escoa / 1000 + .4), 6);
+    } else som.comecarFundo(agora, 4);
+    relogio = setInterval(() => { ajustarVolume(.3); som.agendar(ctx.currentTime + 2.5); }, 400);
+    som.agendar(agora + 2.5);
   }
-  function soltarEspera() { if (espera) for (const e of ["pointerdown", "keydown"]) removeEventListener(e, espera, true); espera = null; }
+  function soltarEspera() {
+    if (!espera) return;
+    for (const e of ["pointerdown", "keydown"]) removeEventListener(e, espera, true);
+    ctx?.removeEventListener("statechange", espera); espera = null;
+  }
   function calar() {
     soltarEspera(); clearInterval(relogio);
-    const v = vozes, m = mestre; vozes = mestre = null;
-    if (m) { m.gain.setTargetAtTime(0, ctx.currentTime, .6); setTimeout(() => { v.parar(); m.disconnect(); }, 3500); }
+    const v = som; som = null; if (!v) return;
+    v.fecho(ctx.currentTime + .02);
+    setTimeout(() => v.desligar(), 8000);
   }
 
   /* ---------- entrada e saída ---------- */
@@ -362,6 +482,9 @@
     if (ativa) return;
     ativa = true;
     const chegar = () => { if (ativa) { avermelhar(true); aoCobrir?.(); } };
+    // os tempos que o som segue; sem sangue, a pancada vem na hora
+    const sangra = animar && !calmo();
+    cena = { t0: performance.now(), cobre: sangra ? T_DESCE : animar ? 0 : null, escoa: sangra ? T_DESCE + T_COBRE : 1500, dura: sangra ? T_ESCOA : 0 };
     tocar();
     if (!animar) chegar();
     else if (calmo()) { chegar(); mostrarTitulo("O Crepúsculo chegou", 3500); }
@@ -415,5 +538,5 @@ html.crep-outra::view-transition-new(root){animation:crepSome 2.2s 1s ease-out r
 @media print{#crepSangue,#crepTitulo,#crepVeu{display:none}}`;
   document.head.append(css);
 
-  window.CrepusculoCena = { iniciar, encerrar, ativa: () => ativa, tocando: () => !!vozes, CENARIOS, cenarioDe, ESTADOS, FRENTES, _trilha: { montarTrilha, batida, sino } };
+  window.CrepusculoCena = { iniciar, encerrar, ativa: () => ativa, tocando: () => !!som, CENARIOS, cenarioDe, ESTADOS, FRENTES, _som: criarSom };
 })();
