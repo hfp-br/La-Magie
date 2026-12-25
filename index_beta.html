@@ -1356,7 +1356,7 @@ body.editing .attribute-score-value {
 
   .skill {
     display: grid;
-    grid-template-columns: 28px 1fr 45px 42px;
+    grid-template-columns: 28px 1fr 24px 45px 42px;
     align-items: center;
     gap: 5px;
 
@@ -1381,6 +1381,32 @@ body.editing .attribute-score-value {
     background: var(--sand-4);
     box-shadow: inset 0 0 0 3px var(--sand-0);
   }
+
+  .skill-esp {
+    visibility: hidden;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    opacity: .5;
+    cursor: pointer;
+  }
+
+  .skill-prof:checked ~ .skill-esp { visibility: visible; }
+  .skill-esp:hover, .skill-esp:focus-visible { opacity: 1; }
+  .skill-esp[aria-pressed="true"] { opacity: 1; color: var(--sand-4); }
+  /* no modo Jogo só aparece a estrela de quem já é especialista */
+  body:not(.editing) .skill-esp { cursor: default; }
+  body:not(.editing) .skill-esp[aria-pressed="false"] { visibility: hidden; }
+
+  .passive-value { position: relative; }
+  .passive-value .skill-tooltip { white-space: pre-line; text-transform: none; letter-spacing: normal; }
+  .passive-value:hover .skill-tooltip,
+  .passive-value:focus .skill-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }
 
   .skill-attr {
     color: var(--muted);
@@ -4363,9 +4389,10 @@ body.editing
           <span id="initiative" class="big">+4</span>
         </div>
 
-        <div class="vital">
+        <div class="vital passive-value sheet-tooltip-trigger" tabindex="0">
           <span class="label">Percepção Passiva</span>
           <span id="passivePerception" class="big">15</span>
+          <div id="passivePerceptionTooltip" class="skill-tooltip"></div>
         </div>
 
         <div class="vital">
@@ -9456,6 +9483,11 @@ if (configUsesSlots) {
                     dados.proficiencias
                         .includes(name);
 
+                row.querySelector(".skill-esp").setAttribute(
+                    "aria-pressed",
+                    String(dados.proficiencias.includes(name + SUFIXO_ESPECIALISTA))
+                );
+
             });
     }
 
@@ -9518,18 +9550,7 @@ async function salvarPericias() {
 if (!isOwner) {
     return;
 }
-    const treinadas =
-        [...document.querySelectorAll(
-            ".skill"
-        )]
-        .filter(row =>
-            row
-                .querySelector(".skill-prof")
-                .checked
-        )
-        .map(row =>
-            row.dataset.name
-        );
+    const treinadas = listaProficiencias();
 
 
     const { error } = await sb
@@ -11846,6 +11867,9 @@ function renderizarEditorProgressaoSlots() {
   const attributeBonus =
     mods[stat];
 
+  const especializada =
+    trained && periciaEspecializada(name);
+
   /*
      A tabela de progressão já contém a metade do nível.
      Ex.: nível 20 treinado = +16 (+10 do nível +6 do treino).
@@ -11853,7 +11877,8 @@ function renderizarEditorProgressaoSlots() {
   const progressionBonus =
     skillProgressionBonus(
       level,
-      trained
+      trained,
+      especializada
     );
 
   const halfLevel =
@@ -11896,7 +11921,7 @@ const attributeScore =
     `${statNames[stat]} ${attributeScore}: ${fmt(attributeBonus)}`,
     `½ nível (${level}): ${fmt(halfLevel)}`,
     trained
-      ? `Treinamento: ${fmt(trainingOnlyBonus)} (progressão total ${fmt(progressionBonus)})`
+      ? `${especializada ? "Especialização (treino em dobro)" : "Treinamento"}: ${fmt(trainingOnlyBonus)} (progressão total ${fmt(progressionBonus)})`
       : `Não treinada: progressão ${fmt(progressionBonus)}`
   ];
 
@@ -11929,7 +11954,31 @@ const attributeScore =
   };
 }
 
-    function skillProgressionBonus(level, trained) {
+/* Especialização: dobra o bônus de treinamento. Fica salva junto das perícias treinadas,
+       como "Percepção::especialista"; páginas antigas ignoram essa entrada. */
+    const SUFIXO_ESPECIALISTA = "::especialista";
+
+    function linhaDaPericia(name) {
+        return [...document.querySelectorAll(".skill")].find(row => row.dataset.name === name);
+    }
+
+    function periciaEspecializada(name) {
+        const row = linhaDaPericia(name);
+        return Boolean(
+            row?.querySelector(".skill-prof")?.checked &&
+            row.querySelector(".skill-esp")?.getAttribute("aria-pressed") === "true"
+        );
+    }
+
+    function listaProficiencias() {
+        return [...document.querySelectorAll(".skill")]
+            .filter(row => row.dataset.name && row.querySelector(".skill-prof")?.checked)
+            .flatMap(row => periciaEspecializada(row.dataset.name)
+                ? [row.dataset.name, row.dataset.name + SUFIXO_ESPECIALISTA]
+                : [row.dataset.name]);
+    }
+
+    function skillProgressionBonus(level, trained, especializada = false) {
         let bonus = trained
             ? skillProgression[0].trained
             : skillProgression[0].untrained;
@@ -11943,6 +11992,10 @@ const attributeScore =
             }
 
         }
+    if (trained && especializada) {
+        bonus += bonus - halfLevelBonus(level);
+    }
+
     return bonus;
     }
 
@@ -12712,6 +12765,8 @@ if (addSpellButton) {
           ${name}
         </label>
 
+        <button type="button" class="skill-esp" aria-pressed="false" aria-label="Especialização em ${name}" title="Especialização: dobra o bônus de treinamento">★</button>
+
         <span class="skill-attr">
           ${statNames[stat]}
         </span>
@@ -12736,6 +12791,14 @@ if (addSpellButton) {
 
       row.dataset.stat = stat;
       row.dataset.name = name;
+
+      row.querySelector(".skill-esp").addEventListener("click", ev => {
+        if (!isOwner || row.querySelector(".skill-prof").disabled) return;
+        const b = ev.currentTarget;
+        b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+        salvarPericias();
+        updateSheet();
+      });
 
       container.appendChild(row);
     });
@@ -14080,7 +14143,8 @@ async function excluirAtaque(id) {
   const progressionBonus =
     skillProgressionBonus(
       level,
-      trained
+      trained,
+      periciaEspecializada(skillName)
     );
 
 
@@ -14156,8 +14220,8 @@ function montarLinhasBaseAcerto(attack, hitStat, mods, level) {
     const trained = Boolean(skillRow.querySelector(".skill-prof")?.checked);
     rows.push({
         label: attack.skill,
-        detail: trained ? "Perícia treinada (inclui metade do nível)" : "Perícia sem treino (metade do nível)",
-        value: skillProgressionBonus(level, trained)
+        detail: periciaEspecializada(attack.skill) ? "Perícia especializada (inclui metade do nível)" : trained ? "Perícia treinada (inclui metade do nível)" : "Perícia sem treino (metade do nível)",
+        value: skillProgressionBonus(level, trained, periciaEspecializada(attack.skill))
     });
     getSkillEffects(attack.skill).forEach(effect => {
         const valor = Number(effect.bonus || 0);
@@ -14870,16 +14934,31 @@ document
     );
 
 
+    const passiveEffects =
+        coletarEfeitosCaracteristicas("passivePerception")
+            .filter(efeitoEstaAtivo);
+
     const passive =
         10 +
         (
             perceptionResult?.total ??
             0
-        );
+        ) +
+        passiveEffects.reduce((soma, effect) => soma + Number(effect.bonus || 0), 0);
 
 
     document.getElementById("passivePerception").textContent =
       passive;
+
+    document.getElementById("passivePerceptionTooltip").textContent = [
+        "Percepção Passiva",
+        "",
+        "Base: 10",
+        `Percepção: ${fmt(perceptionResult?.total ?? 0)}`,
+        ...passiveEffects.map(effect => `${effect.source || "Efeito"}: ${fmt(Number(effect.bonus || 0))}`),
+        "",
+        `Total: ${passive}`
+    ].join("\n");
 
     /* conjuração */
 
@@ -16012,7 +16091,8 @@ renderizarFonteEfeito(
                   [
     "carryCapacity",
     "Peso carregável"
-]
+],
+                  ["passivePerception", "Percepção passiva"]
               ].forEach(
                 ([value, label]) => {
 
@@ -16735,6 +16815,22 @@ renderizarFonteEfeito(
         bonus
     );
 }
+
+                    else if (effect.type === "passivePerception") {
+                        const bonus = document.createElement("input");
+                        bonus.type = "number";
+                        bonus.step = "1";
+                        bonus.placeholder = "Passiva +0";
+                        bonus.title = "Bônus só na Percepção Passiva";
+                        bonus.value = Number(effect.bonus || 0);
+                        bonus.addEventListener("input", () => {
+                            effect.bonus = Number(bonus.value || 0);
+                            agendarSalvamentoConteudo();
+                            updateSheet();
+                        });
+                        fields.appendChild(bonus);
+                    }
+
 
                     /*====================
                     PESO CARREGÁVEL
@@ -17878,7 +17974,8 @@ function normalizarTipoEfeitoItem(effect) {
         "pm por nivel": "pmPerLevel", "pm por nível": "pmPerLevel", pmperlevel: "pmPerLevel",
         movimento: "movement", movement: "movement",
         carga: "carryCapacity", capacidade: "carryCapacity", carrycapacity: "carryCapacity",
-        ataque: "attack", attack: "attack"
+        ataque: "attack", attack: "attack",
+        "percepcao passiva": "passivePerception", "percepção passiva": "passivePerception", passiveperception: "passivePerception"
     };
     return mapa[raw] || raw;
 }
@@ -17903,7 +18000,7 @@ function converterEfeitoItem(effect, item) {
         text: effect?.text ?? effect?.descricao ?? ""
     };
 
-    if (["ac", "maxHp", "hpPerLevel", "maxPm", "pmPerLevel", "movement", "carryCapacity"].includes(type)) {
+    if (["ac", "maxHp", "hpPerLevel", "maxPm", "pmPerLevel", "movement", "carryCapacity", "passivePerception"].includes(type)) {
         converted.bonus = bonus;
     }
     if (type === "skill") {
@@ -18007,10 +18104,10 @@ function descreverEfeitoItem(effect) {
     const bonus = numeroDoEfeitoItem(effect);
     const valor = String(effect?.valor ?? "").trim();
     const sign = bonus > 0 ? `+${bonus}` : String(bonus);
-    const nomes = {ac:"CA",skill:"Perícia",attribute:"Atributo",maxHp:"PV Máx.",hpPerLevel:"PV/nível",maxPm:"PM Máx.",pmPerLevel:"PM/nível",movement:"Movimento",carryCapacity:"Carga",attack:"Ataque"};
+    const nomes = {ac:"CA",skill:"Perícia",attribute:"Atributo",maxHp:"PV Máx.",hpPerLevel:"PV/nível",maxPm:"PM Máx.",pmPerLevel:"PM/nível",movement:"Movimento",carryCapacity:"Carga",passivePerception:"Percepção passiva",attack:"Ataque"};
     let texto = effect?.text ?? effect?.descricao ?? "";
     if (!texto) {
-        if (["ac","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity"].includes(type)) texto = `${sign} ${nomes[type] || type}`;
+        if (["ac","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity","passivePerception"].includes(type)) texto = `${sign} ${nomes[type] || type}`;
         else if (["skill","attribute"].includes(type)) texto = `${sign} ${target || (nomes[type] || type)}`;
         else texto = valor || `${nomes[type] || type}`;
     }
@@ -18228,6 +18325,7 @@ function opcoesTipoEfeitoInventario(valor) {
         ["pmPerLevel", "PM por nível"],
         ["movement", "Movimento"],
         ["carryCapacity", "Carga"],
+        ["passivePerception", "Percepção passiva"],
         ["attack", "Ataque"],
         ["damage", "Dano"],
         ["resource", "Recurso"],
@@ -18322,7 +18420,7 @@ function coletarEfeitosDetalhadosInventario() {
         };
 
         const numeric = String(rawValue).replace(",", ".").match(/[+-]?\d+(?:\.\d+)?/);
-        if (numeric && ["ac","skill","attribute","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity"].includes(type)) {
+        if (numeric && ["ac","skill","attribute","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity","passivePerception"].includes(type)) {
             effect.bonus = Number(numeric[0]);
         } else {
             delete effect.bonus;

@@ -54,7 +54,7 @@
       const vazio = ficha[campo] == null && !atual;
       if (!vazio && String(atual) !== String(ficha[campo] ?? "")) ficha[campo] = atual;
     });
-    ficha.proficiencias = [...document.querySelectorAll(".skill")]
+    ficha.proficiencias = typeof listaProficiencias === "function" ? listaProficiencias() : [...document.querySelectorAll(".skill")]
       .filter(linha => linha.querySelector(".skill-prof")?.checked).map(linha => linha.dataset.name);
     ficha.conteudo_dinamico = { ...ficha.conteudo_dinamico, ...conteudo };
 
@@ -154,7 +154,8 @@
 
     const pericias = [...document.querySelectorAll(".skill")].map(linha => {
       const treinada = linha.querySelector(".skill-prof")?.checked;
-      return `<li class="${treinada ? "t" : ""}"><i></i><span>${esc(linha.dataset.name)} <small>${esc(linha.querySelector(".skill-attr")?.textContent.trim())}</small></span><b>${esc(linha.querySelector(".skill-total")?.textContent.trim())}</b></li>`;
+      const especializada = typeof periciaEspecializada === "function" && periciaEspecializada(linha.dataset.name);
+      return `<li class="${treinada ? "t" : ""}"><i></i><span>${esc(linha.dataset.name)}${especializada ? " ★" : ""} <small>${esc(linha.querySelector(".skill-attr")?.textContent.trim())}</small></span><b>${esc(linha.querySelector(".skill-total")?.textContent.trim())}</b></li>`;
     }).join("");
 
     const ativos = lista(c.togglesCombate).filter(t => t.active).map(t => t.name).filter(Boolean);
@@ -257,7 +258,7 @@ article .sub{break-after:avoid}
 <dl class="identidade">${par("Nível", String(nivel))}${par("Classe", valor("configClassName"))}${par("Raça", valor("configRaceName"))}${par("Antecedente", valor("configBackgroundName"))}${par("Origem", valor("configOriginName") || c.origemNome)}${par("Experiência", decimal(num("xp")))}</dl></div>
 ${retrato ? `<div class="retrato"><img src="${esc(retrato)}" alt="Retrato de ${esc(nome)}" onerror="this.parentNode.remove()" style="object-position:${numero(ajuste.x ?? 50)}% ${numero(ajuste.y ?? 30)}%;transform-origin:${numero(ajuste.x ?? 50)}% ${numero(ajuste.y ?? 30)}%;transform:scale(${zoom})"></div>` : ""}</header>
 <div class="caixas vitais">${vitais}</div><div class="caixas">${atributos}</div>
-${secao("Perícias", `<ul class="pericias">${pericias}</ul><p class="nota">Círculo cheio: treinada.</p>`)}
+${secao("Perícias", `<ul class="pericias">${pericias}</ul><p class="nota">Círculo cheio: treinada. ★: especializada.</p>`)}
 ${secao("Ataques", ataques)}${secao("Recursos", recursos && `<dl class="fichas">${recursos}</dl>`)}${secao("Conjuração", conjuracao && `<dl class="fichas">${conjuracao}</dl>`)}${secao("Ações de combate", acoes && `<dl class="fichas">${acoes}</dl>`)}${secao("Lembretes", lembretes && `<ul class="lembretes">${lembretes}</ul>`)}
 ${secao("Magias", magias.map(magia).join(""), "colunas")}
 ${grupo(valor("configClassName") || "Classe", c.classe)}${grupo(valor("configRaceName") || "Raça", c.raca)}${grupo("Talentos", c.talentos)}${grupo("Obsidiana", c.obsidiana)}${grupo("Origem", c.origem)}${grupo("Antecedente", c.antecedente)}
