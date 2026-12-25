@@ -104,6 +104,16 @@ li:hover .pin,.pin:focus-visible{opacity:1}
 .pin[aria-pressed="true"] .ico{background:#ffd88c}
 @media(hover:none){.pin{opacity:.85}}
 
+/* Crepúsculo: preto e vermelho, pulsando no ritmo da aba da ficha */
+.destinos li.crep{border-top-color:transparent}
+.crep .destino{margin:4px 0;padding-left:12px;background:radial-gradient(ellipse at 20% 0,#4a0a0d,#180104 75%);border:1px solid #ff3b2f;animation:crepPulsa 1.5s ease-in-out infinite}
+.crep .destino:hover,.crep .destino:focus-visible{background:radial-gradient(ellipse at 20% 0,#6d1013,#2a0307 75%)}
+.crep .destino b{color:#ffcfc6}.crep .destino span{color:#eebbb1}
+.crep .destino .ico,.fixado.crep .ico{background:linear-gradient(165deg,#ff8a7a,#e0261b 55%,#8d0710)}
+.crep .pin{right:4px}
+.fixado.crep{background:#180104;border-color:#ff3b2f;color:#ffcfc6;animation:crepPulsa 1.5s ease-in-out infinite}
+@keyframes crepPulsa{0%,50%,100%{box-shadow:0 0 6px #ff1e1299}14%{box-shadow:0 0 22px 3px #ff1e12cc}30%{box-shadow:0 0 12px 1px #ff1e12aa}}
+
 /* mesa do mestre */
 .mestre{margin-top:8px;padding-top:28px;border-top:1px solid #d36a5c55}
 .mestre[hidden]{display:none}
@@ -212,7 +222,10 @@ const GRUPOS=[
   {id:"cambio",icon:"moedas",title:"Câmbio",desc:"Converta T$, PO, Yan e outras moedas",url:raiz+"Cambio.html"},
   {id:"acampamento",icon:"acampamento",title:"Acampamentos",desc:"Gere o mapa de um acampamento",url:raiz+"acampamento.html",dono:true}]}
 ];
+/* Crepúsculo: só o Mestre e as contas do dono veem. Na conta do dono sem ser Mestre, fica em Ferramentas */
+const CREP={id:"crepusculo",icon:"gota",title:"Crepúsculo",desc:"Iniciar o evento, frentes e cenário",url:raiz+"crepusculo.html",classe:"crep"};
 const MESTRE=[
+ CREP,
  {id:"npcs",icon:"npcs",title:"NPCs",desc:"Personagens não jogáveis",url:raiz+"npcssync.html"},
  {id:"monstros",icon:"monstros",title:"Monstruário",desc:"Monstros da campanha",url:raiz+"monstruario.html"},
  {id:"g-combate",icon:"combate",title:"Gerenciador de Combate",desc:"Equipes, iniciativa e treino",url:raiz+"combate.html"},
@@ -230,20 +243,20 @@ async function contaDoDono(email){try{const h=await crypto.subtle.digest("SHA-25
 const CHAVE_AT="laMagie.portal.atalhos";
 let fixados=[];try{fixados=JSON.parse(localStorage.getItem(CHAVE_AT)||"[]")}catch{}
 const salvarFix=()=>{try{localStorage.setItem(CHAVE_AT,JSON.stringify(fixados))}catch{}};
-const visivel=id=>TODOS[id]&&(ehMestre||!MESTRE.includes(TODOS[id]))&&(ehDono||!TODOS[id].dono);
+const visivel=id=>TODOS[id]===CREP?ehMestre||ehDono:TODOS[id]&&(ehMestre||!MESTRE.includes(TODOS[id]))&&(ehDono||!TODOS[id].dono);
 const estaFixo=id=>fixados.includes(id);
 const pin=id=>`<button class="pin" type="button" data-pin="${id}" aria-pressed="${estaFixo(id)}" aria-label="${estaFixo(id)?"Desafixar":"Fixar"} ${esc(TODOS[id].title)}" title="${estaFixo(id)?"Desafixar":"Fixar no topo"}">${ico("alfinete")}</button>`;
-const linha=i=>`<li><a class="destino" href="${i.url}">${ico(i.icon)}<span><b>${esc(i.title)}</b><span>${esc(i.desc)}</span></span></a>${pin(i.id)}</li>`;
+const linha=i=>`<li${i.classe?` class="${i.classe}"`:""}><a class="destino" href="${i.url}">${ico(i.icon)}<span><b>${esc(i.title)}</b><span>${esc(i.desc)}</span></span></a>${pin(i.id)}</li>`;
 
 function desenharCaminhos(){
-  document.getElementById("grupos").innerHTML=GRUPOS.map(g=>`<section class="grupo" style="--cor:${g.cor}" aria-label="${esc(g.titulo)}"><h3>${esc(g.titulo)}</h3><ul class="destinos">${g.itens.filter(i=>visivel(i.id)).map(linha).join("")}</ul></section>`).join("");
+  document.getElementById("grupos").innerHTML=GRUPOS.map(g=>`<section class="grupo" style="--cor:${g.cor}" aria-label="${esc(g.titulo)}"><h3>${esc(g.titulo)}</h3><ul class="destinos">${[...g.itens.filter(i=>visivel(i.id)),...(g.id==="ferramentas"&&ehDono&&!ehMestre?[CREP]:[])].map(linha).join("")}</ul></section>`).join("");
   document.getElementById("destinosMestre").innerHTML=MESTRE.map(linha).join("");
 }
 function desenharFixados(){
   const ids=fixados.filter(visivel);
   document.getElementById("fixados").hidden=!ids.length;
   document.getElementById("dicaPin").hidden=!!ids.length;
-  document.getElementById("listaFixados").innerHTML=ids.map(id=>{const i=TODOS[id];return `<a class="fixado" href="${i.url}">${ico(i.icon)}${esc(i.title)}</a>`}).join("");
+  document.getElementById("listaFixados").innerHTML=ids.map(id=>{const i=TODOS[id];return `<a class="fixado${i.classe?" "+i.classe:""}" href="${i.url}">${ico(i.icon)}${esc(i.title)}</a>`}).join("");
 }
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-pin]");if(!b)return;

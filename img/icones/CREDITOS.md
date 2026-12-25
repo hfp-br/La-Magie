@@ -64,3 +64,4 @@ torre ← stone-tower, lobo ← wolf-head, sol ← sun, lua ← moon, olho ← e
 corvo ← raven, serpente ← snake, balanca ← scales, mao ← hand, estrela ← star-swirl, aguia ← eagle-emblem, rosa ← rose,
 tridente ← trident, lanterna ← lantern-flame, machado ← battle-axe, ankh ← ankh, lotus ← lotus, escudo-partido ← cracked-shield.
 delapouite: acampamento ← camping-tent (ícone do Portal).
+Desenho próprio do site: gota (Crepúsculo, no Portal).
