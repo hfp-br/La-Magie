@@ -1128,7 +1128,7 @@ body.editing
 
 .vitals {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(8, 1fr);
     gap: 10px;
   }
 
@@ -4393,6 +4393,12 @@ body.editing
           <span class="label">Percepção Passiva</span>
           <span id="passivePerception" class="big">15</span>
           <div id="passivePerceptionTooltip" class="skill-tooltip"></div>
+        </div>
+
+        <div class="vital passive-value sheet-tooltip-trigger" tabindex="0">
+          <span class="label">Investigação Passiva</span>
+          <span id="passiveInvestigation" class="big">10</span>
+          <div id="passiveInvestigationTooltip" class="skill-tooltip"></div>
         </div>
 
         <div class="vital">
@@ -14958,6 +14964,23 @@ document
         ...passiveEffects.map(effect => `${effect.source || "Efeito"}: ${fmt(Number(effect.bonus || 0))}`),
         "",
         `Total: ${passive}`
+    ].join("\n");
+
+    /* investigação passiva */
+
+    const investigationTotal =
+        getSkillResult("Investigação", mods, level)?.total ?? 0;
+
+    document.getElementById("passiveInvestigation").textContent =
+        10 + investigationTotal;
+
+    document.getElementById("passiveInvestigationTooltip").textContent = [
+        "Investigação Passiva",
+        "",
+        "Base: 10",
+        `Investigação: ${fmt(investigationTotal)}`,
+        "",
+        `Total: ${10 + investigationTotal}`
     ].join("\n");
 
     /* conjuração */
