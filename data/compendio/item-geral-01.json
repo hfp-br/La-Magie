@@ -6509,6 +6509,41 @@
         "item geral"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-eixo-de-madeira-reserva",
+      "nome": "Eixo de madeira reserva",
+      "categoria": "item geral",
+      "subtipo": "peça de veículo",
+      "peso": 0,
+      "preco": {
+        "valor": 8,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "item geral",
+        "peça de veículo"
+      ],
+      "descricao": "Barra de madeira dura que liga as rodas de uma carroça. Levar um de reserva evita ficar parado no meio da viagem.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
