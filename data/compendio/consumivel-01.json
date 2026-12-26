@@ -7595,6 +7595,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.290Z"
+    },
+    {
+      "id": "catalogo-carne-salgada-e-defumada-10-kg",
+      "nome": "Carne salgada e defumada (10 kg)",
+      "categoria": "consumivel",
+      "subtipo": "suprimento em quantidade",
+      "peso": 10,
+      "preco": {
+        "valor": 6.5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "suprimento em quantidade"
+      ],
+      "descricao": "Peças de carne conservadas em sal e fumaça para aguentar viagens longas.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.290Z"
     }
   ]
 }
