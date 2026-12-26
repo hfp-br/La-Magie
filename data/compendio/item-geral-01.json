@@ -6439,6 +6439,41 @@
         "item geral"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-ferradura",
+      "nome": "Ferradura",
+      "categoria": "item geral",
+      "subtipo": "equipamento de montaria",
+      "peso": 0,
+      "preco": {
+        "valor": 0.9,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "item geral",
+        "equipamento de montaria"
+      ],
+      "descricao": "Peça de ferro pregada ao casco para protegê-lo em estradas de pedra. Cada cavalo usa quatro.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
