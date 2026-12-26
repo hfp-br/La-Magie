@@ -7840,6 +7840,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-ervas-e-especiarias-culinarias-1-kg",
+      "nome": "Ervas e especiarias culinárias (1 kg)",
+      "categoria": "consumivel",
+      "subtipo": "suprimento em quantidade",
+      "peso": 1,
+      "preco": {
+        "valor": 2,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "suprimento em quantidade"
+      ],
+      "descricao": "Mistura de temperos secos, com maioria de ervas locais.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
