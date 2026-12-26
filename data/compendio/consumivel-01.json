@@ -7980,6 +7980,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-aveia-e-cevada-para-cavalos-10-kg",
+      "nome": "Aveia e cevada para cavalos (10 kg)",
+      "categoria": "consumivel",
+      "subtipo": "alimento para animais",
+      "peso": 10,
+      "preco": {
+        "valor": 1,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "alimento para animais"
+      ],
+      "descricao": "Grãos ensacados para alimentar cavalos e outros animais de tração em dias de trabalho pesado.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
