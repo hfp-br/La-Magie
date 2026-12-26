@@ -6369,6 +6369,41 @@
         "item geral"
       ],
       "updatedAt": "2026-12-26T19:25:02.290Z"
+    },
+    {
+      "id": "catalogo-recipientes-e-embalagens-15-kg",
+      "nome": "Recipientes e embalagens (15 kg)",
+      "categoria": "item geral",
+      "subtipo": "suprimento em quantidade",
+      "peso": 15,
+      "preco": {
+        "valor": 5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "item geral",
+        "suprimento em quantidade"
+      ],
+      "descricao": "Sacos, jarros e outras embalagens para guardar e transportar mantimentos.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
