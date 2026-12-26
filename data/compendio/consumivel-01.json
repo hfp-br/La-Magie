@@ -7420,6 +7420,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.290Z"
+    },
+    {
+      "id": "catalogo-ervas-medicinais-1-kg",
+      "nome": "Ervas medicinais (1 kg)",
+      "categoria": "consumivel",
+      "subtipo": "medicamento",
+      "peso": 1,
+      "preco": {
+        "valor": 4,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "medicamento"
+      ],
+      "descricao": "Folhas, raízes e flores secas usadas em chás, compressas e pomadas.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.290Z"
     }
   ]
 }
