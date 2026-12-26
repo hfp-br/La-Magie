@@ -6194,6 +6194,41 @@
       "categorias": [
         "item geral"
       ]
+    },
+    {
+      "id": "catalogo-pregos-rebites-e-pecas-metalicas-1-kg",
+      "nome": "Pregos, rebites e peças metálicas (1 kg)",
+      "categoria": "item geral",
+      "subtipo": "equipamento de aventura",
+      "peso": 1,
+      "preco": {
+        "valor": 1.8,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "item geral",
+        "equipamento de aventura"
+      ],
+      "descricao": "Pregos, rebites, grampos e pequenas chapas de metal para consertos em veículos, caixas e construções.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.290Z"
     }
   ]
 }
