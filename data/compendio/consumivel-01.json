@@ -7700,6 +7700,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.290Z"
+    },
+    {
+      "id": "catalogo-biscoitos-de-viagem-10-kg",
+      "nome": "Biscoitos de viagem (10 kg)",
+      "categoria": "consumivel",
+      "subtipo": "suprimento em quantidade",
+      "peso": 10,
+      "preco": {
+        "valor": 2,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "suprimento em quantidade"
+      ],
+      "descricao": "Biscoitos duros e secos, feitos para não estragar na estrada ou no mar.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.290Z"
     }
   ]
 }
