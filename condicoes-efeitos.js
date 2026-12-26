@@ -3,7 +3,8 @@
 window.CondicoesEfeitos = (() => {
   const TIPOS = {
     skill: "Perícia", attack: "Ataque", ac: "CA", maxHp: "PV Máximo", hpPerLevel: "PV por nível", maxPm: "PM Máximo", pmPerLevel: "PM por nível",
-    attribute: "Atributo", spell: "Conjuração", movement: "Movimento", carryCapacity: "Peso carregável"
+    attribute: "Atributo", spell: "Conjuração", movement: "Movimento", carryCapacity: "Peso carregável",
+    critMargin: "Margem de ameaça"
   };
   const ATRIBUTOS = { str: "FOR", dex: "DES", con: "CON", int: "INT", wis: "SAB", cha: "CAR" };
   const PERICIAS = ["Acrobacia", "Adestramento", "Atletismo", "Atuação", "Cavalgar", "Conhecimento", "Cura", "Diplomacia", "Enganação", "Fortitude", "Furtividade", "Guerra", "Iniciativa", "Intimidação", "Intuição", "Investigação", "Jogatina", "Ladinagem", "Luta", "Misticismo", "Nobreza", "Ofício", "Percepção", "Pilotagem", "Pontaria", "Reflexos", "Religião", "Sobrevivência", "Vontade"];

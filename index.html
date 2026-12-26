@@ -14451,13 +14451,19 @@ if (damageTooltip) {
         montarTooltipComposicaoAtaque("Composição do dano", damageRows, damage || "—", "Rolagem final de dano", false);
 }
 
-    // bônus condicionais de margem de ameaça, como Dança a Dois
-    const bonusMargemCritica = effects.reduce((total, effect) => total + Number(effect.bonusCritMargin || 0), 0);
-    const margemCritica = Math.max(1, Math.min(20, Number(attack.critMargin ?? 20) - bonusMargemCritica));
+    // efeitos de margem de ameaça: +1 faz 20 virar 19–20
+    const margemBase = Number(attack.critMargin ?? 20);
+    const efeitosMargem = effects.filter(effect => Number(effect.bonusCritMargin || 0));
+    const bonusMargemCritica = efeitosMargem.reduce((total, effect) => total + Number(effect.bonusCritMargin), 0);
+    const margemCritica = Math.max(1, Math.min(20, margemBase - bonusMargemCritica));
     const critElement = element.querySelector(".attack-critical");
     if (critElement) {
         const multiplicador = Number(attack.critMultiplier ?? 2);
         critElement.textContent = `${margemCritica === 20 ? "20" : `${margemCritica}–20`}/×${multiplicador}`;
+        critElement.title = efeitosMargem.length
+            ? [`Margem do ataque: ${margemBase === 20 ? "20" : `${margemBase}–20`}`,
+                ...efeitosMargem.map(effect => `${rotuloEfeitoAtaque(effect)}: ${fmt(Number(effect.bonusCritMargin))}`)].join("\n")
+            : "";
     }
 
   });
@@ -15897,6 +15903,12 @@ function somarEfeitos(
     );
 }
 
+// O efeito guarda quanto a margem aumenta. Quem digitar a margem pronta (19, 18…) também acerta.
+function bonusDeMargem(valor) {
+    const n = Number(valor || 0);
+    return n > 10 ? Math.max(0, 20 - n) : n;
+}
+
 function getAttackEffectDefinitions() {
 
     // bônus definidos direto no marcador valem como efeitos de ataque
@@ -15917,6 +15929,12 @@ function getAttackEffectDefinitions() {
         ...coletarEfeitosCaracteristicas(
             "attack"
         ),
+        ...coletarEfeitosCaracteristicas("critMargin").map(effect => ({
+            ...effect,
+            bonusHit: 0,
+            bonusDamage: "",
+            bonusCritMargin: bonusDeMargem(effect.bonus)
+        })),
         ...doMarcador
     ];
 }
@@ -16115,7 +16133,8 @@ renderizarFonteEfeito(
     "carryCapacity",
     "Peso carregável"
 ],
-                  ["passivePerception", "Percepção passiva"]
+                  ["passivePerception", "Percepção passiva"],
+                  ["critMargin", "Margem de ameaça"]
               ].forEach(
                 ([value, label]) => {
 
@@ -16838,6 +16857,21 @@ renderizarFonteEfeito(
         bonus
     );
 }
+
+                    else if (effect.type === "critMargin") {
+                        const bonus = document.createElement("input");
+                        bonus.type = "number";
+                        bonus.step = "1";
+                        bonus.placeholder = "Margem +1";
+                        bonus.title = "Quanto a margem de ameaça aumenta: +1 faz 20 virar 19–20";
+                        bonus.value = Number(effect.bonus || 0);
+                        bonus.addEventListener("input", () => {
+                            effect.bonus = Number(bonus.value || 0);
+                            agendarSalvamentoConteudo();
+                            updateSheet();
+                        });
+                        fields.appendChild(bonus);
+                    }
 
                     else if (effect.type === "passivePerception") {
                         const bonus = document.createElement("input");
@@ -17998,7 +18032,8 @@ function normalizarTipoEfeitoItem(effect) {
         movimento: "movement", movement: "movement",
         carga: "carryCapacity", capacidade: "carryCapacity", carrycapacity: "carryCapacity",
         ataque: "attack", attack: "attack",
-        "percepcao passiva": "passivePerception", "percepção passiva": "passivePerception", passiveperception: "passivePerception"
+        "percepcao passiva": "passivePerception", "percepção passiva": "passivePerception", passiveperception: "passivePerception",
+        "margem de ameaca": "critMargin", "margem de ameaça": "critMargin", critmargin: "critMargin"
     };
     return mapa[raw] || raw;
 }
@@ -18023,7 +18058,7 @@ function converterEfeitoItem(effect, item) {
         text: effect?.text ?? effect?.descricao ?? ""
     };
 
-    if (["ac", "maxHp", "hpPerLevel", "maxPm", "pmPerLevel", "movement", "carryCapacity", "passivePerception"].includes(type)) {
+    if (["ac", "maxHp", "hpPerLevel", "maxPm", "pmPerLevel", "movement", "carryCapacity", "passivePerception", "critMargin"].includes(type)) {
         converted.bonus = bonus;
     }
     if (type === "skill") {
@@ -18127,10 +18162,10 @@ function descreverEfeitoItem(effect) {
     const bonus = numeroDoEfeitoItem(effect);
     const valor = String(effect?.valor ?? "").trim();
     const sign = bonus > 0 ? `+${bonus}` : String(bonus);
-    const nomes = {ac:"CA",skill:"Perícia",attribute:"Atributo",maxHp:"PV Máx.",hpPerLevel:"PV/nível",maxPm:"PM Máx.",pmPerLevel:"PM/nível",movement:"Movimento",carryCapacity:"Carga",passivePerception:"Percepção passiva",attack:"Ataque"};
+    const nomes = {ac:"CA",skill:"Perícia",attribute:"Atributo",maxHp:"PV Máx.",hpPerLevel:"PV/nível",maxPm:"PM Máx.",pmPerLevel:"PM/nível",movement:"Movimento",carryCapacity:"Carga",passivePerception:"Percepção passiva",critMargin:"Margem de ameaça",attack:"Ataque"};
     let texto = effect?.text ?? effect?.descricao ?? "";
     if (!texto) {
-        if (["ac","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity","passivePerception"].includes(type)) texto = `${sign} ${nomes[type] || type}`;
+        if (["ac","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity","passivePerception","critMargin"].includes(type)) texto = `${sign} ${nomes[type] || type}`;
         else if (["skill","attribute"].includes(type)) texto = `${sign} ${target || (nomes[type] || type)}`;
         else texto = valor || `${nomes[type] || type}`;
     }
@@ -18350,6 +18385,7 @@ function opcoesTipoEfeitoInventario(valor) {
         ["carryCapacity", "Carga"],
         ["passivePerception", "Percepção passiva"],
         ["attack", "Ataque"],
+        ["critMargin", "Margem de ameaça"],
         ["damage", "Dano"],
         ["resource", "Recurso"],
         ["outro", "Outro"]
@@ -18443,7 +18479,7 @@ function coletarEfeitosDetalhadosInventario() {
         };
 
         const numeric = String(rawValue).replace(",", ".").match(/[+-]?\d+(?:\.\d+)?/);
-        if (numeric && ["ac","skill","attribute","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity","passivePerception"].includes(type)) {
+        if (numeric && ["ac","skill","attribute","maxHp","hpPerLevel", "maxPm", "pmPerLevel","movement","carryCapacity","passivePerception","critMargin"].includes(type)) {
             effect.bonus = Number(numeric[0]);
         } else {
             delete effect.bonus;

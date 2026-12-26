@@ -320,7 +320,7 @@ function renderEffects(effects,viewOnly=false){
     else if(tipo==="spell") value=[e.dcBonus??0,e.attackBonus??0].join(" | ");
     else value=e.bonus??e.valor??"";
     const descricao=e.text||e.descricao||"";
-    const options=[["skill","Perícia"],["attack","Ataque"],["ac","CA"],["maxHp","PV Máximo"],["hpPerLevel","PV por nível"],["attribute","Atributo"],["spell","Conjuração"],["movement","Movimento"],["carryCapacity","Peso carregável"],["other","Outro"]];
+    const options=[["skill","Perícia"],["attack","Ataque"],["ac","CA"],["maxHp","PV Máximo"],["hpPerLevel","PV por nível"],["attribute","Atributo"],["spell","Conjuração"],["movement","Movimento"],["carryCapacity","Peso carregável"],["critMargin","Margem de ameaça"],["other","Outro"]];
     row.innerHTML=`
       <select class="effect-type" ${viewOnly?"disabled":""}>${options.map(([v,l])=>`<option value="${v}" ${v===tipo?"selected":""}>${l}</option>`).join("")}</select>
       <select class="effect-mode" ${viewOnly?"disabled":""}>${[["always","Sempre ativo (ficha)"],["toggle","Toggle ON/OFF do item"],["conditional","Condicional (modificador de combate)"],["use","Ao usar"]].map(([v,l])=>`<option value="${v}" ${v===modo?"selected":""}>${l}</option>`).join("")}</select>
@@ -343,7 +343,7 @@ function collectEffectsFromEditor(){
     const e={id:crypto.randomUUID(),type,modo:mode,mode,text,descricao:text};
     if(type==="skill"){e.skill=target||"Iniciativa";e.bonus=Number(raw||0)}
     else if(type==="attribute"){e.stat=target||"str";e.bonus=Number(raw||0)}
-    else if(["ac","maxHp","hpPerLevel","movement","carryCapacity"].includes(type)){e.bonus=Number(raw||0)}
+    else if(["ac","maxHp","hpPerLevel","movement","carryCapacity","critMargin"].includes(type)){e.bonus=Number(raw||0)}
     else if(type==="attack"){const [h,d]=raw.split("|").map(v=>v.trim());e.bonusHit=Number(h||0);e.bonusDamage=d||""}
     else if(type==="spell"){const [dc,atk]=raw.split("|").map(v=>v.trim());e.dcBonus=Number(dc||0);e.attackBonus=Number(atk||0)}
     else if(type==="other"){e.target=target;e.valor=raw}
@@ -519,6 +519,7 @@ body{padding:18px!important}.app{width:min(1320px,100%)!important}.content{paddi
       if(type==="skill")main=`${e.skill||e.alvo||"Perícia"} ${Number(e.bonus||0)>=0?"+":""}${Number(e.bonus||0)}`;
       else if(type==="attribute")main=`${statNameV5(e.stat||e.alvo)} ${Number(e.bonus||0)>=0?"+":""}${Number(e.bonus||0)}`;
       else if(type==="ac")main=`CA ${Number(e.bonus||0)>=0?"+":""}${Number(e.bonus||0)}`;
+      else if(type==="critMargin")main=`Margem de ameaça ${Number(e.bonus||0)>=0?"+":""}${Number(e.bonus||0)}`;
       else if(type==="attack")main=`Ataque: ${Number(e.bonusHit||0)>=0?"+":""}${Number(e.bonusHit||0)} acerto${e.bonusDamage?`, ${e.bonusDamage} dano`:""}`;
       else main=e?.valor||e?.target||e?.alvo||"Efeito";
     }
