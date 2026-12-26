@@ -7910,6 +7910,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-oleo-culinario-10-litros",
+      "nome": "Óleo culinário (10 litros)",
+      "categoria": "consumivel",
+      "subtipo": "suprimento em quantidade",
+      "peso": 0,
+      "preco": {
+        "valor": 3,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "suprimento em quantidade"
+      ],
+      "descricao": "Óleo comum para cozinhar e fritar.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
