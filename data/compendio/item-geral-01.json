@@ -6474,6 +6474,41 @@
         "item geral"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-roda-reserva",
+      "nome": "Roda reserva",
+      "categoria": "item geral",
+      "subtipo": "peça de veículo",
+      "peso": 0,
+      "preco": {
+        "valor": 13,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "item geral",
+        "peça de veículo"
+      ],
+      "descricao": "Roda de madeira com aro de ferro, para trocar a de uma carroça ou carruagem quebrada na estrada.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
