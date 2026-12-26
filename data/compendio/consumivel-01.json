@@ -7945,6 +7945,41 @@
         "consumivel"
       ],
       "updatedAt": "2026-12-26T19:25:02.291Z"
+    },
+    {
+      "id": "catalogo-agua-potavel-120-litros",
+      "nome": "Água potável (120 litros)",
+      "categoria": "consumivel",
+      "subtipo": "suprimento em quantidade",
+      "peso": 120,
+      "preco": {
+        "valor": 1,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "consumivel",
+        "suprimento em quantidade"
+      ],
+      "descricao": "Água limpa para beber e cozinhar. O barril não está incluído.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "consumivel"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.291Z"
     }
   ]
 }
