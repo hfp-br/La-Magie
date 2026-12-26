@@ -6299,6 +6299,41 @@
         "item geral"
       ],
       "updatedAt": "2026-12-26T19:25:02.290Z"
+    },
+    {
+      "id": "catalogo-oleo-para-manutencao-litro",
+      "nome": "Óleo para manutenção (litro)",
+      "categoria": "item geral",
+      "subtipo": "equipamento de aventura",
+      "peso": 0,
+      "preco": {
+        "valor": 0.5,
+        "moeda": "T$"
+      },
+      "sistema": "",
+      "fonte": "Catálogo de Malkharya",
+      "pagina": null,
+      "tags": [
+        "item geral",
+        "equipamento de aventura"
+      ],
+      "descricao": "Óleo grosso para lubrificar eixos e dobradiças e proteger metal e couro da umidade.",
+      "schemaVersion": 4,
+      "efeitos": [],
+      "consumable": {
+        "enabled": false,
+        "amountPerUse": 1,
+        "label": "Usar"
+      },
+      "defenses": {
+        "resistances": "",
+        "immunities": ""
+      },
+      "resources": [],
+      "categorias": [
+        "item geral"
+      ],
+      "updatedAt": "2026-12-26T19:25:02.290Z"
     }
   ]
 }
