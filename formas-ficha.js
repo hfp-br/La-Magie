@@ -5,20 +5,25 @@
    coluna nova. As colunas normais da ficha sempre têm a forma ATIVA, então combate, loja, cozinha e as outras
    páginas continuam lendo a ficha como antes.
 
-   O que muda com a forma (FORMA_COLUNAS e FORMA_CONTEUDO): atributos, PV atual e temporário, CA, perícias treinadas,
-   subtítulos, retrato, PV por nível, atributo de conjuração, ataques, magias, recursos (PM incluído), ações,
+   O que muda com a forma (FORMA_COLUNAS e FORMA_CONTEUDO): nome, classe, raça, antecedente, origem e talentos (nomes
+   e listas; uma forma pode ser outra criatura, como um familiar), atributos, PV atual e temporário, CA, perícias
+   treinadas, subtítulos, retrato, PV por nível, atributo de conjuração, ataques, magias, recursos (PM incluído), ações,
    lembretes e opções de combate, movimento, armadura e conjuração.
-   O que é do personagem e não muda: nome, nível, XP, dinheiro, inventário, notas, talentos, classe, raça,
-   antecedente, origem, fundo, tema, cozinha.
+   O que é do personagem e não muda: nível, XP, dinheiro, inventário, notas, obsidiana, fundo, tema, cozinha.
+
+   Formas guardadas antes da versão 2 não têm nome, classe, raça, antecedente, origem e talentos: na primeira troca
+   elas ficam com os que estão na ficha, e daí em diante cada forma tem os seus.
 
    Trocar de forma: lê a ficha do banco, guarda o estado da forma atual nela, põe na ficha o estado da forma escolhida
    e recarrega a página. Só o dono da ficha troca; quem só vê (o Mestre por ?ficha=) vê o nome da forma ativa. */
 (function () {
-  const FORMA_COLUNAS = ["vida_atual", "vida_temp", "modo_ca", "ca_manual",
+  const FORMA_VERSAO = 2;
+  const FORMA_COLUNAS = ["nome_personagem", "classe_nome", "raca_nome", "antecedente_nome", "vida_atual", "vida_temp", "modo_ca", "ca_manual",
     "forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma",
     "proficiencias", "subtitulo", "subtitulo_combate", "retrato_url",
     "pv_base_nivel_1", "pv_por_nivel", "atributo_conjuracao"];
-  const FORMA_CONTEUDO = ["ataques", "magias", "recursos", "lembretesCombate", "acoesCombate", "togglesCombate",
+  const FORMA_CONTEUDO = ["classe", "raca", "antecedente", "origem", "origemNome", "talentos", "pmConfig", "chiConfig",
+    "ataques", "magias", "recursos", "lembretesCombate", "acoesCombate", "togglesCombate",
     "efeitosPericia", "efeitosAtaque", "portrait", "movement", "armor", "spellcasting"];
 
   const g = name => { try { return eval(name); } catch (e) { return undefined; } };   // variáveis globais da ficha (let)
@@ -48,7 +53,7 @@
     const colunas = {}, conteudo = {};
     FORMA_COLUNAS.forEach(k => { if (k in row) colunas[k] = row[k]; });
     FORMA_CONTEUDO.forEach(k => { if (k in cd) conteudo[k] = cd[k]; });
-    return { colunas, conteudo };
+    return { versao: FORMA_VERSAO, colunas, conteudo };
   }
 
   async function ler() {
@@ -70,6 +75,8 @@
     const upd = { updated_at: new Date().toISOString() };
     if (dadosAlvo) {
       Object.entries(dadosAlvo.colunas || {}).forEach(([k, v]) => { upd[k] = v; });
+      // o que a forma escolhida não tinha não pode sobrar da forma anterior
+      if (dadosAlvo.versao >= FORMA_VERSAO) FORMA_CONTEUDO.forEach(k => { delete cd[k]; });
       Object.entries(dadosAlvo.conteudo || {}).forEach(([k, v]) => { cd[k] = v; });
     }
     upd.conteudo_dinamico = cd;
