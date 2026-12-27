@@ -362,6 +362,13 @@ let DADOS = {ingredientes:[],receitas:[]};
 let estado = carregar();
 let aba = "prontas", busca = "", selecionada = null, toqueAtivo = false, girando = false;
 const prato = {monstros:[], deserto:false, tempero:"", cuca:true, aditivo:""};
+let nivel = 4;               // nível do Rek'No (vem da ficha quando ligada)
+const proficiencia = () => 2+Math.floor((Math.max(1,nivel)-1)/4);
+// habilidade de Destino do Rek'No (ficha, aba Destino)
+function textoDeserto(){
+  const n=proficiencia();
+  return `O Deserto Provê: até ${n} criaturas que comerem recuperam ${n} PM e também espaços de magia gastos com soma de círculos até ${n}, sem passar do máximo.`;
+}
 let equipes = [];            // equipes em que o Rek'No está (só com a ficha ligada)
 let equipeEnvio = "";        // id da equipe que recebe o próximo prato ("" = só o Rek'No)
 
@@ -431,7 +438,7 @@ function itemPrato(p){
     ...(p.refeicao?{refeicao:p.refeicao}:{}) };
 }
 async function lerFicha(){
-  const {data,error}=await SB.from("fichas").select("conteudo_dinamico,owner_id").eq("id",FICHA).maybeSingle();
+  const {data,error}=await SB.from("fichas").select("conteudo_dinamico,owner_id,nivel").eq("id",FICHA).maybeSingle();
   if(error||!data) throw error||new Error("ficha não encontrada");
   return data;
 }
@@ -484,6 +491,7 @@ async function conectarFicha(){
   let dados;
   try{ dados=await lerFicha(); }catch(e){ return modoTeste("Esta conta não tem acesso à ficha do Rek'No. Usando o modo teste."); }
   MODO="ficha"; podeEditar = dados.owner_id===session.user.id;
+  nivel=Number(dados.nivel)||nivel;
   aplicarFicha(dados.conteudo_dinamico||{});
   document.querySelectorAll(".so-teste").forEach(b=>b.hidden=true);
   $("notaModo").textContent = podeEditar
@@ -494,6 +502,7 @@ async function conectarFicha(){
   if(podeEditar) carregarEquipes();
   SB.channel("cozinha-rekno").on("postgres_changes",{event:"UPDATE",schema:"public",table:"fichas",filter:`id=eq.${FICHA}`},payload=>{
     if(Date.now()-ultimoSalvar<2500||salvando||timerSalvar) return;   // eco do nosso próprio salvamento
+    nivel=Number(payload.new.nivel)||nivel;
     aplicarFicha(payload.new.conteudo_dinamico||{}); tudo();
   }).subscribe();
   tudo();
@@ -806,7 +815,7 @@ function renderPrato(){
     mec?`<li class="mec">${mecanicaHtml(mec)} <small>(${efeitosFicha(mec).length?"vale na ficha ao comer":"anotado no prato"})</small></li>`:"",
     ...notasCozinheiro(mec).map(n=>`<li>${esc(n)}</li>`),
     ...prato.monstros.filter(Boolean).map(m=>`<li>${esc(m)}: ${esc((infoIng(m)||{}).descricao||"efeito do ingrediente monstruoso")}</li>`),
-    prato.deserto?`<li>O Deserto Provê: recuperação de PM conforme a habilidade.</li>`:"",
+    prato.deserto?`<li>${esc(textoDeserto())}</li>`:"",
     pessoa?`<li>Para ${esc(pessoa.nome)}: ${esc(pessoa.bonus)}.</li>`:""
   ].join("");
 
@@ -842,7 +851,7 @@ function renderPrato(){
     </div>
     <div class="opcao">
       <input type="checkbox" id="optDeserto" ${prato.deserto?"checked":""}>
-      <label for="optDeserto">O Deserto Provê<small>Gasta 1 PA. Recuperação garantida de PM.</small></label>
+      <label for="optDeserto">O Deserto Provê<small>Gasta 1 PA ao preparar a refeição num descanso curto ou longo, uma vez por descanso. Até ${proficiencia()} criaturas que comerem recuperam ${proficiencia()} PM e também espaços de magia gastos com soma de círculos até ${proficiencia()} (bônus de proficiência), sem passar do máximo.</small></label>
     </div>
     <div class="opcao">
       <span style="width:18px">❤️</span>
@@ -877,14 +886,14 @@ async function cozinhar(){
   const efTxt = toqueAtivo&&!mec ? aprimorar(r.efeito).html.replace(/<[^>]+>/g,"") : r.efeito;
   const pessoa = estado.temperos.find(t=>t.nome===prato.tempero);
   const notas = [...notasCozinheiro(mec), ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
-    prato.deserto?"O Deserto Provê: recuperação de PM conforme a habilidade.":"",
+    prato.deserto?textoDeserto():"",
     pessoa?`Para ${pessoa.nome}: ${pessoa.bonus}.`:""].filter(Boolean);
   const soma = t => [...(mec||[]),...(aditivo?aditivo.efeitos:[])].filter(e=>e.type===t).reduce((a,e)=>a+e.bonus,0);
   const refeicao = { receita:r.nome, toqueDoAcaso:toqueAtivo, efeitos: mec?efeitosFicha(mec):[],
     pvTemp: soma("pvTemp"), pmTemp: soma("pmTemp"), textos: mec?mec.map(textoEfeito):[efTxt], notas,
     preparadoPor: "Rek'No Çöl" };
   const desc = [efTxt, mec?`Bônus: ${refeicao.textos.join(", ")}${toqueAtivo?" (com Toque do Acaso)":""}.`:"", ...notasCozinheiro(mec), ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
-    prato.deserto?"O Deserto Provê: recuperação de PM conforme a habilidade.":"",
+    prato.deserto?textoDeserto():"",
     pessoa?`Para ${pessoa.nome}: ${pessoa.bonus}.`:"", `Preparado pela Cozinha do Deserto. Receita: ${r.nome} (${r.fonte}).`].filter(Boolean).join(" ");
   const pratoFeito={nome:nomePrato, receita:r.nome, descricao:desc, refeicao};
   const equipe = equipeSel();
