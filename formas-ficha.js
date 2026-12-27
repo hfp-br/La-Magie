@@ -6,19 +6,19 @@
    páginas continuam lendo a ficha como antes.
 
    O que muda com a forma (FORMA_COLUNAS e FORMA_CONTEUDO): nome, classe, raça, antecedente, origem e talentos (nomes
-   e listas; uma forma pode ser outra criatura, como um familiar), atributos, PV atual e temporário, CA, perícias
-   treinadas, subtítulos, retrato, PV por nível, atributo de conjuração, ataques, magias, recursos (PM incluído), ações,
+   e listas; uma forma pode ser outra criatura, como um familiar), nível, XP, atributos, PV atual e temporário, CA,
+   perícias treinadas, subtítulos, retrato, PV por nível, atributo de conjuração, ataques, magias, recursos (PM incluído), ações,
    lembretes e opções de combate, movimento, armadura e conjuração.
-   O que é do personagem e não muda: nível, XP, dinheiro, inventário, notas, obsidiana, fundo, tema, cozinha.
+   O que é do personagem e não muda: dinheiro, inventário, notas, obsidiana, fundo, tema, cozinha.
 
-   Formas guardadas antes da versão 2 não têm nome, classe, raça, antecedente, origem e talentos: na primeira troca
+   Formas guardadas antes da versão 2 não têm nome, classe, raça, antecedente, origem, talentos, nível e XP: na primeira troca
    elas ficam com os que estão na ficha, e daí em diante cada forma tem os seus.
 
    Trocar de forma: lê a ficha do banco, guarda o estado da forma atual nela, põe na ficha o estado da forma escolhida
    e recarrega a página. Só o dono da ficha troca; quem só vê (o Mestre por ?ficha=) vê o nome da forma ativa. */
 (function () {
   const FORMA_VERSAO = 2;
-  const FORMA_COLUNAS = ["nome_personagem", "classe_nome", "raca_nome", "antecedente_nome", "vida_atual", "vida_temp", "modo_ca", "ca_manual",
+  const FORMA_COLUNAS = ["nome_personagem", "classe_nome", "raca_nome", "antecedente_nome", "nivel", "xp", "vida_atual", "vida_temp", "modo_ca", "ca_manual",
     "forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma",
     "proficiencias", "subtitulo", "subtitulo_combate", "retrato_url",
     "pv_base_nivel_1", "pv_por_nivel", "atributo_conjuracao"];
