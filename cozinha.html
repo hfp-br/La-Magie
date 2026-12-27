@@ -361,7 +361,7 @@ function bolsaTeste(){ const inv={}; for(const [n,q] of Object.entries(BOLSA_TES
 let DADOS = {ingredientes:[],receitas:[]};
 let estado = carregar();
 let aba = "prontas", busca = "", selecionada = null, toqueAtivo = false, girando = false;
-const prato = {monstros:[], deserto:false, tesouro:false, tempero:""};
+const prato = {monstros:[], deserto:false, tesouro:false, tempero:"", cuca:true, aditivo:""};
 let equipes = [];            // equipes em que o Rek'No está (só com a ficha ligada)
 let equipeEnvio = "";        // id da equipe que recebe o próximo prato ("" = só o Rek'No)
 
@@ -569,9 +569,50 @@ function comToque(lista){
   else e.bonus+= e.type==="movement"?1.5:1;
   return l;
 }
-const mecanicaDe = r => Array.isArray(r.mecanica)&&r.mecanica.length ? (toqueAtivo?comToque(r.mecanica):r.mecanica) : null;
+/* ---------- poderes de cozinheiro do Rek'No ----------
+   Mestre Cuca: +1 em todo bônus numérico do prato (deslocamento +1,5 m).
+   Não mexe em penalidades, dados, cura nem redução de custo.
+   Cozinheiro Aventureiro: +2 em Ofício (cozinheiro) e um aditivo por prato,
+   que vale para todas as porções. O efeito do aditivo entra depois do +1. */
+const ADITIVOS = [
+  {id:"ervas", nome:"Ervas Medicinais", efeitos:[
+    {type:"nota",formato:"Remove uma condição: enjoado, envenenado ou fatigado"},
+    {type:"nota",formato:"Em Fortitude contra doença, rola 2 dados e usa o melhor"}]},
+  {id:"restos", nome:"Restos da Última Refeição", efeitos:[{type:"pvTemp",bonus:2}]},
+  {id:"mandragora", nome:"Raiz de Mandrágora", gasta:"Mandrágora", efeitos:[{type:"pmTemp",bonus:4}]},
+  {id:"slime", nome:"Miúdos de Slime Curados", gasta:"Miúdos de slime", efeitos:[]}
+];
+const aditivoAtual = () => ADITIVOS.find(a=>a.id===prato.aditivo)||null;
+// quanto somar nos bônus numéricos do prato
+const bonusCozinheiro = () => (prato.cuca?1:0)+(prato.aditivo==="slime"?1:0);
+function somarBonus(lista,n){
+  if(!n) return lista;
+  return lista.map(o=>{
+    const campo=["bonus","bonusDamage","dcBonus"].find(c=>typeof o[c]==="number");
+    if(!campo||o[campo]<=0||/custo/i.test(o.formato||"")) return o;
+    const e={...o}; e.era=o.era||textoEfeito(o); e[campo]+= e.type==="movement"?1.5*n:n;
+    return e;
+  });
+}
+// tudo o que o prato gasta, somando repetidos (ex.: mandrágora na receita e no aditivo)
+function gastoDoPrato(r){
+  const ad=aditivoAtual(), soma={};
+  [...ingredientesDe(r), ...prato.monstros.filter(Boolean).map(m=>({nome:m,qtd:1})), ...(ad&&ad.gasta?[{nome:ad.gasta,qtd:1}]:[])]
+    .forEach(i=>{ const k=canon(i.nome); soma[k]=soma[k]||{nome:i.nome,qtd:0}; soma[k].qtd+=i.qtd; });
+  return Object.values(soma);
+}
+function mecanicaDe(r){
+  if(!Array.isArray(r.mecanica)||!r.mecanica.length) return null;
+  return somarBonus(toqueAtivo?comToque(r.mecanica):r.mecanica, bonusCozinheiro());
+}
+// receitas sem efeitos em dados: o bônus vai como aviso no texto
+function notasCozinheiro(mec){
+  const n=bonusCozinheiro(), ad=aditivoAtual();
+  return [!mec&&n?`Some +${n} aos bônus numéricos deste prato.`:"",
+    ad&&ad.efeitos.length?`${ad.nome}: ${ad.efeitos.map(textoEfeito).join("; ")}.`:""].filter(Boolean);
+}
 function mecanicaHtml(mec){
-  return mec.map(e=>e.toque?`<mark title="era ${esc(e.era)}">${esc(textoEfeito(e))}</mark>`:esc(textoEfeito(e))).join(", ");
+  return mec.map(e=>e.era?`<mark title="era ${esc(e.era)}">${esc(textoEfeito(e))}</mark>`:esc(textoEfeito(e))).join(", ");
 }
 // efeitos que a ficha soma sozinha (o resto vai como texto)
 function efeitosFicha(mec){
@@ -745,6 +786,7 @@ function renderPrato(){
   const r=selecionada, ings=ingredientesDe(r), falta=faltando(r);
   const monstrosBolsa=Object.values(estado.inventario).filter(i=>i.qtd>0&&ehMonstro(i.nome));
   const temperoLivre=!estado.temperoUsado;
+  const faltaAditivo = !!aditivoAtual()?.gasta && gastoDoPrato(r).some(g=>canon(g.nome)===canon(aditivoAtual().gasta)&&qtd(g.nome)<g.qtd);
   const mec = mecanicaDe(r);
   const ef = toqueAtivo&&!mec ? aprimorar(r.efeito).html : esc(r.efeito);
   const pessoa = estado.temperos.find(t=>t.nome===prato.tempero);
@@ -755,12 +797,15 @@ function renderPrato(){
     toqueAtivo?`<li class="extra"><span class="ic">🎰</span><span>Toque do Acaso</span></li>`:"",
     prato.deserto?`<li class="extra"><span class="ic">☀️</span><span>O Deserto Provê (1 PA)</span></li>`:"",
     prato.tesouro?`<li class="extra"><span class="ic">🌵</span><span>Tesouros do Deserto</span></li>`:"",
+    prato.cuca?`<li class="extra"><span class="ic">👨‍🍳</span><span>Mestre Cuca</span></li>`:"",
+    aditivoAtual()?`<li class="extra"><span class="ic">🧂</span><span>Aditivo: ${esc(aditivoAtual().nome)}</span></li>`:"",
     pessoa?`<li class="extra"><span class="ic">❤️</span><span>Tempero favorito de ${esc(pessoa.nome)}: ${esc(pessoa.sabor)}</span></li>`:""
   ].join("");
 
   const efeitos = [
     `<li>${ef}</li>`,
     mec?`<li class="mec">${mecanicaHtml(mec)} <small>(${efeitosFicha(mec).length?"vale na ficha ao comer":"anotado no prato"})</small></li>`:"",
+    ...notasCozinheiro(mec).map(n=>`<li>${esc(n)}</li>`),
     ...prato.monstros.filter(Boolean).map(m=>`<li>${esc(m)}: ${esc((infoIng(m)||{}).descricao||"efeito do ingrediente monstruoso")}</li>`),
     prato.deserto?`<li>O Deserto Provê: recuperação de PM conforme a habilidade.</li>`:"",
     prato.tesouro?`<li>Tesouros do Deserto: recursos naturais recuperam 1d4+1 PM.</li>`:"",
@@ -769,7 +814,7 @@ function renderPrato(){
 
   box.innerHTML = `
     <div class="prato-nome">${esc(r.nome)}</div>
-    <p class="sub" style="margin-top:6px">${esc(r.fonte)}${r.cd?`, Ofício (cozinheiro) CD ${r.cd}`:""}. <a href="#" id="verDesc" style="color:var(--turquesa)">texto completo</a></p>
+    <p class="sub" style="margin-top:6px">${esc(r.fonte)}${r.cd?`, Ofício (cozinheiro) CD ${r.cd}`:""}. Some +2 no teste (Cozinheiro Aventureiro). <a href="#" id="verDesc" style="color:var(--turquesa)">texto completo</a></p>
     ${ings.length?"":`<p class="aviso">Esta receita não tem ingredientes cadastrados. Defina abaixo para poder cozinhar.</p>
       <div class="add-ing" style="margin:8px 0"><input id="ingCustom" placeholder="ex.: carne, fruta, 2 legume" value="${esc((estado.ingredientesCustom[r.id]||[]).map(i=>(i.qtd>1?i.qtd+" ":"")+i.nome).join(", "))}"><button class="btn" id="salvarCustom" type="button">Definir</button></div>`}
     <ul class="camadas">${camadas}</ul>
@@ -777,6 +822,17 @@ function renderPrato(){
     <div class="opcao">
       <input type="checkbox" id="optToque" ${toqueAtivo?"checked":""}>
       <label for="optToque">Toque do Acaso<small>Só vale se o prato foi sorteado pelo deserto. Melhora o primeiro efeito com número: +1 no bônus, um passo de dado ou +25% de PV/PM temporários. O prato já sai com o valor melhorado.</small></label>
+    </div>
+    <div class="opcao">
+      <input type="checkbox" id="optCuca" ${prato.cuca?"checked":""}>
+      <label for="optCuca">Mestre Cuca<small>+1 em todo bônus numérico do prato (deslocamento +1,5 m). Dados, cura, penalidades e redução de custo não mudam.</small></label>
+    </div>
+    <div class="opcao">
+      <span style="width:18px">🧂</span>
+      <label for="optAditivo">Cozinheiro Aventureiro<small>Um aditivo por prato, em todas as porções. Mandrágora e slime saem da bolsa.</small>
+        <select id="optAditivo"><option value="">Sem aditivo</option>${ADITIVOS.map(a=>`<option value="${a.id}" ${a.id===prato.aditivo?"selected":""}>${esc(a.nome)}${a.gasta?` (tem ${qtd(a.gasta)})`:""}</option>`).join("")}</select>
+        ${faltaAditivo?`<small style="color:var(--flor)">Falta ${esc(aditivoAtual().gasta)} na bolsa.</small>`:""}
+      </label>
     </div>
     <div class="opcao">
       <span style="width:18px">◆</span>
@@ -810,30 +866,30 @@ function renderPrato(){
       </label>
     </div>`:""}
     <div class="acoes">
-      <button class="btn primario" id="cozinhar" type="button" ${falta.length||!ings.length?"disabled":""}>${equipeSel()?`Cozinhar e enviar para ${esc(equipeSel().nome)}`:"Cozinhar e gastar ingredientes"}</button>
+      <button class="btn primario" id="cozinhar" type="button" ${falta.length||faltaAditivo||!ings.length?"disabled":""}>${equipeSel()?`Cozinhar e enviar para ${esc(equipeSel().nome)}`:"Cozinhar e gastar ingredientes"}</button>
       <button class="btn" id="limpar" type="button">Limpar prato</button>
     </div>`;
 }
 async function cozinhar(){
   if(MODO==="ficha"&&!podeEditar){ toast("Só o dono da ficha pode cozinhar."); return; }
   const r=selecionada; if(!r||!pronta(r)) return;
-  const gasto=[...ingredientesDe(r).map(i=>({nome:i.nome,qtd:i.qtd})), ...prato.monstros.filter(Boolean).map(m=>({nome:m,qtd:1}))];
+  const gasto=gastoDoPrato(r), aditivo=aditivoAtual();
   for(const g of gasto){ if(qtd(g.nome)<g.qtd){ toast(`Falta ${g.nome} na bolsa.`); return; } }
   gasto.forEach(g=>mudarQtdSilencioso(g.nome,-g.qtd));
   if(prato.tempero){ estado.temperoUsado=prato.tempero; }
-  const extras=[toqueAtivo&&"Toque do Acaso",prato.monstros.filter(Boolean).join(", "),prato.deserto&&"O Deserto Provê",prato.tesouro&&"Tesouros do Deserto",prato.tempero&&`tempero de ${prato.tempero}`].filter(Boolean);
+  const extras=[toqueAtivo&&"Toque do Acaso",prato.cuca&&"Mestre Cuca",aditivo&&aditivo.nome,prato.monstros.filter(Boolean).join(", "),prato.deserto&&"O Deserto Provê",prato.tesouro&&"Tesouros do Deserto",prato.tempero&&`tempero de ${prato.tempero}`].filter(Boolean);
   const nomePrato = extras.length ? `${r.nome} (${extras.join(", ")})` : r.nome;
   const mec = mecanicaDe(r);
   const efTxt = toqueAtivo&&!mec ? aprimorar(r.efeito).html.replace(/<[^>]+>/g,"") : r.efeito;
   const pessoa = estado.temperos.find(t=>t.nome===prato.tempero);
-  const notas = [...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
+  const notas = [...notasCozinheiro(mec), ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
     prato.deserto?"O Deserto Provê: recuperação de PM conforme a habilidade.":"", prato.tesouro?"Tesouros do Deserto: 1d4+1 PM.":"",
     pessoa?`Para ${pessoa.nome}: ${pessoa.bonus}.`:""].filter(Boolean);
-  const soma = t => (mec||[]).filter(e=>e.type===t).reduce((a,e)=>a+e.bonus,0);
+  const soma = t => [...(mec||[]),...(aditivo?aditivo.efeitos:[])].filter(e=>e.type===t).reduce((a,e)=>a+e.bonus,0);
   const refeicao = { receita:r.nome, toqueDoAcaso:toqueAtivo, efeitos: mec?efeitosFicha(mec):[],
     pvTemp: soma("pvTemp"), pmTemp: soma("pmTemp"), textos: mec?mec.map(textoEfeito):[efTxt], notas,
     preparadoPor: "Rek'No Çöl" };
-  const desc = [efTxt, mec?`Bônus: ${refeicao.textos.join(", ")}${toqueAtivo?" (com Toque do Acaso)":""}.`:"", ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
+  const desc = [efTxt, mec?`Bônus: ${refeicao.textos.join(", ")}${toqueAtivo?" (com Toque do Acaso)":""}.`:"", ...notasCozinheiro(mec), ...prato.monstros.filter(Boolean).map(m=>`${m}: ${(infoIng(m)||{}).descricao||""}`),
     prato.deserto?"O Deserto Provê: recuperação de PM conforme a habilidade.":"", prato.tesouro?"Tesouros do Deserto: 1d4+1 PM.":"",
     pessoa?`Para ${pessoa.nome}: ${pessoa.bonus}.`:"", `Preparado pela Cozinha do Deserto. Receita: ${r.nome} (${r.fonte}).`].filter(Boolean).join(" ");
   const pratoFeito={nome:nomePrato, receita:r.nome, descricao:desc, refeicao};
@@ -843,7 +899,7 @@ async function cozinhar(){
   estado.diario=estado.diario.slice(0,20);
   salvar();
   toast(MODO==="ficha"?`${r.nome} pronto e guardado no inventário da ficha.`:`${r.nome} pronto.`);
-  toqueAtivo=false; prato.monstros=[]; prato.deserto=false; prato.tesouro=false; prato.tempero="";
+  toqueAtivo=false; prato.monstros=[]; prato.deserto=false; prato.tesouro=false; prato.tempero=""; prato.cuca=true; prato.aditivo="";
   tudo();
   if(equipe){
     const entrada=estado.diario[0];
@@ -903,7 +959,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.rm){ estado.temperos.splice(+t.dataset.rm,1); salvar(); return tudo(); }
   if(t.dataset.aba){ aba=t.dataset.aba; document.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-pressed",b===t)); return renderReceitas(); }
   if(t.id==="cozinhar") return cozinhar();
-  if(t.id==="limpar"){ selecionada=null; toqueAtivo=false; Object.assign(prato,{monstros:[],deserto:false,tesouro:false,tempero:""}); return tudo(); }
+  if(t.id==="limpar"){ selecionada=null; toqueAtivo=false; Object.assign(prato,{monstros:[],deserto:false,tesouro:false,tempero:"",cuca:true,aditivo:""}); return tudo(); }
   if(t.id==="desfazer") return desfazer();
   if(t.id==="verDesc"){ e.preventDefault(); $("dlgTitulo").textContent=selecionada.nome; $("dlgTexto").textContent=selecionada.descricao; return $("dlg").showModal(); }
   if(t.id==="salvarCustom"){
@@ -918,6 +974,8 @@ document.addEventListener("change",e=>{
   if(t.id==="optToque"){ toqueAtivo=t.checked; if(t.checked&&!$("resultado").textContent) toast("O Toque do Acaso só vale para pratos sorteados."); return renderPrato(); }
   if(t.id==="optDeserto"){ prato.deserto=t.checked; return renderPrato(); }
   if(t.id==="optTesouro"){ prato.tesouro=t.checked; return renderPrato(); }
+  if(t.id==="optCuca"){ prato.cuca=t.checked; return renderPrato(); }
+  if(t.id==="optAditivo"){ prato.aditivo=t.value; return renderPrato(); }
   if(t.id==="optTempero"){ prato.tempero=t.value; return renderPrato(); }
   if(t.id==="optEquipe"){ equipeEnvio=t.value; return renderPrato(); }
   if(t.id==="nMonstros"){ const n=Math.max(0,Math.min(5,+t.value||0)); prato.monstros=Array.from({length:n},(_,i)=>prato.monstros[i]||""); return renderPrato(); }
