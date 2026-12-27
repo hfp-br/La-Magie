@@ -887,6 +887,7 @@ function renderPrato(){
     </div>
 
     <div class="efeitos"><h3>Efeitos do prato</h3><ul>${efeitos}</ul></div>
+    ${recemFeito?"":`<div class="efeitos adendo"><h3>Adendo: não faz parte da comida</h3>${adendoHtml({extras:prato.deserto?["O Deserto Provê"]:[]})}</div>`}
     ${falta.length?`<p class="aviso">Faltam ingredientes na bolsa para cozinhar este prato.</p>`:""}
     ${MODO==="ficha"&&podeEditar&&equipes.length?`<div class="opcao envio">
       <span style="width:18px">🎒</span>
@@ -1015,6 +1016,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList?.contains("receita")) e.target.click(); });
 document.addEventListener("change",e=>{
   const t=e.target;
+  if(t.closest("#prato")) recemFeito=null;      // mexeu no próximo prato: sai o cartão do anterior
   if(t.id==="optToque"){ toqueAtivo=t.checked; if(t.checked&&!$("resultado").textContent) toast("O Toque do Acaso só vale para pratos sorteados."); return renderPrato(); }
   if(t.id==="optFrutos"){ prato.frutos=Math.max(0,Math.min(200,Math.trunc(+t.value)||0)); return renderPrato(); }
   if(t.id==="optDeserto"){ prato.deserto=t.checked; return renderPrato(); }
