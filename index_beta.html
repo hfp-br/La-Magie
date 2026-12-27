@@ -6444,6 +6444,12 @@ function normalizarConteudo(dados) {
                 ? dados.pmConfig
                 : undefined,
 
+        /* Chi do Monge (chi-ficha.js) */
+        chiConfig:
+            dados?.chiConfig && typeof dados.chiConfig === "object"
+                ? dados.chiConfig
+                : undefined,
+
         classe:
             Array.isArray(dados?.classe)
                 ? dados.classe
@@ -22054,6 +22060,7 @@ setInterval(atualizarLinkCozinha, 1500);
 <script src="crepusculo-cena.js"></script>
 <script src="crepusculo-ficha.js"></script>
 <script src="pm-ficha.js"></script>
+<script src="chi-ficha.js"></script>
 <script src="refeicoes-ficha.js"></script>
 <script src="base-ficha.js"></script>
 <script src="salvar-status.js"></script>
