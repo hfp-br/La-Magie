@@ -175,6 +175,7 @@ Page adapters, one per page family:
 - `timeline-mundo.css` re-themes only the header and the timeline bar. The ruler keeps each timeline's saved Aparência (colour and mode), just as the character sheet keeps each player's hue.
 - `paginas-mundo.css` covers the second group: Guilda, Mapa, Códice, Facções, Reputação, Câmbio and the Mestre tools (Monstruário, Monstro, NPCs, and the managers for Condições, Equipes and Maestria). Each page marks `<html data-lm="name">`, and its rules are scoped to that page. The hall is dark, while panels and sheets stay parchment with explicit dark ink.
 - Exceptions: `cozinha.html` (Rek'No's desert kitchen) keeps its own identity and only gains the dock. `npcsync.html` (the NPC sheet) keeps its per-NPC theme, just as the player sheet does.
+- `receitas.html` (the public recipe book) is an open parchment book on the dark table, with its own CSS. It reads `data/cozinha/receitas.json`, shared with `cozinha.html`.
 - `diario-mundo.css` aligns the Diário, which already sat in this world, to the shared buttons, tokens and 12 px floor. The book keeps IM Fell and Alegreya for reading.
 
 ## Overview

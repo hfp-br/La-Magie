@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR" class="lm-mundo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livro de receitas</title>
+<meta name="description" content="Pratos e bebidas de Malkharya: efeitos, ingredientes, preços e testes para cozinhar.">
+<meta name="theme-color" content="#14120f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="tema-mundo.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;color:var(--lm-texto);font:17px/1.5 var(--lm-texto-fonte);
+  background:var(--lm-bg) linear-gradient(180deg,#221a12 0,#14120f 400px) no-repeat}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.mesa{flex:1;min-height:0;width:100%;max-width:1320px;margin:auto;padding:24px 76px;display:flex}
+
+/* o livro */
+.livro{--papel:#f3ead6;--tinta:#2a2018;--suave:#6e5a42;--rubrica:#7a3b2e;--fio:#2a201829;
+  position:relative;flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);color:var(--tinta);
+  padding:10px 12px;border-radius:14px;background:#4a2a1c;box-shadow:0 18px 40px #0008,inset 0 0 0 1px #8a6e4a66}
+.pag{background:var(--papel);display:flex;flex-direction:column;min-height:0}
+.esq{border-radius:8px 0 0 8px;background:linear-gradient(90deg,#f3ead6 82%,#cdbb99)}
+.dir{border-radius:0 8px 8px 0;background:linear-gradient(270deg,#f3ead6 88%,#d6c6a6);overflow-y:auto;scrollbar-color:#a98f6b transparent}
+.livro :focus-visible{outline-color:var(--rubrica)}
+h1,h2,h3{font-family:var(--lm-display);font-weight:600;margin:0;text-wrap:balance}
+
+/* página do sumário */
+.topo{padding:24px 30px 14px 28px;border-bottom:1px solid var(--fio)}
+.topo h1{font-size:28px;line-height:1.1}
+.topo h1 a{color:inherit;text-decoration:none}
+.busca{width:100%;height:46px;margin-top:14px;padding:0 14px;border:1px solid #a98f6b;border-radius:8px;background:#fffaf0;font-size:16px}
+.busca::placeholder{color:#6e5a42}
+.abas{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:6px}
+.abas button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;font:600 14px var(--lm-display);color:var(--suave)}
+.abas button[aria-pressed=true]{color:var(--rubrica);border-color:var(--rubrica)}
+.lista{flex:1;overflow-y:auto;padding:6px 30px 30px 28px;scrollbar-color:#a98f6b transparent}
+.lista h2{font-size:16px;color:var(--rubrica);margin:20px 0 4px}
+.lista ul{list-style:none;margin:0;padding:0}
+.linha{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:9px 8px;margin:0 -8px;border-radius:6px;color:inherit;text-decoration:none}
+.linha:hover{background:#2a20180f}
+.linha[aria-current]{background:#7a3b2e1f;font-weight:700}
+.linha i{flex:1;border-bottom:2px dotted #a98f6b;min-width:16px}
+.linha small{font-size:15px;color:var(--suave);font-weight:400;font-variant-numeric:tabular-nums}
+.linha .fita{flex:none;align-self:center;width:9px;height:15px;background:var(--rubrica);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.nada{color:var(--suave);padding:20px 0}
+
+/* página da receita */
+.folha{max-width:680px;margin:0 auto;width:100%;padding:32px 40px 28px;flex:1 0 auto}
+.capitulo{margin:0 0 6px;color:var(--rubrica);font-size:16px}
+.folha h2{font-size:clamp(28px,2.9vw,40px);line-height:1.08}
+.beneficio{margin:18px 0;padding:16px 0;border-block:1px solid #7a3b2e66;font:600 20px/1.4 Georgia,serif;color:var(--rubrica)}
+.prosa{font:17px/1.65 Georgia,"Times New Roman",serif;margin:0 0 14px;max-width:66ch}
+.folha h3{font-size:17px;color:var(--rubrica);margin:26px 0 6px}
+.ings{list-style:none;margin:0;padding:0;max-width:440px}
+.ings a{color:var(--tinta)}
+.total{color:var(--suave);margin:6px 0 0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}
+dt{color:var(--suave)}dd{margin:0}
+.pe{display:flex;justify-content:space-between;gap:12px;max-width:680px;width:100%;margin:0 auto;padding:8px 40px 24px}
+.pe a,.marcar,.voltar{display:inline-flex;align-items:center;min-height:44px;color:var(--rubrica);font:600 14px/1.25 var(--lm-display);text-decoration:none;background:none;border:0;padding:0}
+.pe a:hover,.marcar:hover,.voltar:hover{text-decoration:underline}
+.pe a:last-child{text-align:right;margin-left:auto}
+.acoes{display:flex;gap:24px;margin-top:4px}
+.voltar{display:none}
+.passos{margin:0;padding-left:1.3em;font:17px/1.6 Georgia,serif}.passos li{margin-bottom:8px}
+.panela{display:block;width:min(150px,45%);aspect-ratio:1;margin:0 auto 14px;background:var(--rubrica);
+  -webkit-mask:url(img/icones/comida.svg) center/contain no-repeat;mask:url(img/icones/comida.svg) center/contain no-repeat}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(min-width:1001px){body.lm-com-dock{padding-bottom:0}}
+@media(max-width:1000px){.mesa{padding:16px 16px 10px}}
+@media(max-width:820px){
+  html,body{height:auto}
+  .mesa{padding:10px}
+  .livro{display:block;padding:6px}
+  .pag{border-radius:8px;background:var(--papel);min-height:calc(100dvh - 100px)}
+  .lista,.dir{overflow:visible}
+  .livro .dir,.livro.lendo .esq{display:none}
+  .livro.lendo .dir{display:flex}
+  .topo{padding:20px 18px 10px}.lista{padding:4px 18px 24px}
+  .folha{padding:12px 20px 20px}.pe{padding:8px 20px 20px}
+  .voltar{display:inline-flex}
+}
+@media print{body{background:none}.esq,.pe,.acoes,.voltar{display:none!important}.livro{display:block;box-shadow:none;background:none}.dir{overflow:visible;background:none}}
+</style>
+</head>
+<body>
+<main class="mesa">
+ <div class="livro" id="livro">
+  <section class="pag esq" aria-label="Sumário">
+   <div class="topo">
+    <h1><a href="#">Livro de receitas</a></h1>
+    <label class="so-leitor" for="busca">Buscar prato, ingrediente ou efeito</label>
+    <input class="busca" id="busca" type="search" placeholder="Prato, ingrediente ou efeito" autocomplete="off">
+    <div class="abas" id="abas" role="group" aria-label="Mostrar">
+     <button type="button" data-aba="receitas" aria-pressed="true">Receitas</button>
+     <button type="button" data-aba="despensa" aria-pressed="false">Ingredientes</button>
+     <button type="button" data-aba="marcadas" aria-pressed="false">Marcadas</button>
+    </div>
+   </div>
+   <nav class="lista" id="lista" aria-label="Receitas"><p class="nada">Abrindo o livro…</p></nav>
+  </section>
+  <article class="pag dir" id="pagina" tabindex="-1" aria-live="polite"></article>
+ </div>
+</main>
+<script>
+"use strict";
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const canon=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const chaveIng=n=>"ingrediente-"+canon(n).replace(/ /g,"-");
+const CAPITULOS=["Sopas e cozidos","Carnes e assados","Peixes e frutos do mar","Massas e pães","Saladas, ovos e petiscos","Doces e frutas","Bebidas"];
+const CHAVE="laMagie.receitas.marcadas";
+let receitas=[],ingredientes=[],porId={},ingPorChave={},aba="receitas",marcadas=[];
+try{const m=JSON.parse(localStorage.getItem(CHAVE)||"[]");if(Array.isArray(m))marcadas=m}catch{}
+
+/* ---------- textos ---------- */
+const num=n=>String(n).replace(".",",");
+const sinal=n=>(n<0?"−":"+")+num(Math.abs(n));
+const ATR={str:"Força",dex:"Destreza",con:"Constituição",int:"Inteligência",wis:"Sabedoria",cha:"Carisma"};
+function efeito(e){
+  switch(e.type){
+    case"skill":return `${sinal(e.bonus)} em ${e.skills?e.grupo||e.skills.join(", "):e.skill}`;
+    case"attribute":return `${sinal(e.bonus)} em ${ATR[e.stat]||e.stat}`;
+    case"ac":return `${sinal(e.bonus)} na Defesa`;
+    case"movement":return `${sinal(e.bonus)} m de deslocamento`;
+    case"attack":return `${sinal(e.bonusDamage)} em rolagens de dano${e.obs?` (${e.obs})`:""}`;
+    case"spell":return `${sinal(e.dcBonus)} na CD das magias${e.obs?` (${e.obs})`:""}`;
+    case"pvTemp":return `${e.bonus} PV temporários`;
+    case"pmTemp":return `${e.bonus} PM temporários`;
+    case"cura":return `Recupera ${e.dados} ${e.recurso}`;
+    case"dado":return `${e.semSinal?"":"+"}${e.dado} ${e.texto}`;
+    default:return String(e.formato||"").replace("{n}",num(e.bonus??""));
+  }
+}
+const beneficio=r=>r.mecanica?.length?r.mecanica.map(efeito).join("; "):r.efeito;
+/* a descrição traz junto dados que a página já mostra em campos próprios */
+function prosa(r){
+  return r.descricao
+    .replace(/\s*Receita \(culinária avançada[\s\S]*$/,"")
+    .replace(/\s*Vício do Castelo do Sabor:[\s\S]*$/,"")
+    .replace(/\s*Efeito dura 1 dia; só um bônus de alimentação por dia\./,"")
+    .replace(/\s*Apenas um bônus de alimentação pode ser recebido por dia\./,"")
+    .replace(/\s*(Benefício|Ingredientes\/requisitos):[^.]*(\.(?=\S)[^.]*)*\.?\s*$/,"")
+    .replace(/(\s|;\s*)CD \d+\.\s*$/,"")
+    .replace(/; a preparação exige teste de Ofício \(cozinheiro\)$/,".")
+    .replace(/^Receita adaptada para Tormenta20\.[\s\S]*$/,"")
+    .replace(/\bEfeitos?: /,"").trim();
+}
+const vicio=r=>(r.descricao.match(/Vício do Castelo do Sabor:\s*([\s\S]*)$/)||[])[1]||"";
+const textoIng=i=>i.descricao==="Ingrediente citado em receita."?"":i.descricao.replace(/ Ingrediente de culinária avançada \([^)]*\)\./,"");
+const usam=i=>receitas.filter(r=>r.ingredientes.some(x=>canon(x.nome)===canon(i.nome)));
+
+/* ---------- sumário ---------- */
+const linha=(id,nome,extra)=>`<li><a class="linha" href="#${id}"${location.hash==="#"+id?' aria-current="page"':""}>${marcadas.includes(id)?'<span class="fita" title="Marcada"></span>':""}<span>${esc(nome)}</span><i></i><small>${extra}</small></a></li>`;
+const grupo=(t,itens)=>itens.length?`<h2>${esc(t)}</h2><ul>${itens.join("")}</ul>`:"";
+const preco=v=>v?`T$\u00a0${num(v)}`:"";
+function sumario(){
+  const q=canon($("busca").value).split(" ").filter(Boolean),bate=t=>{const c=canon(t);return q.every(p=>c.includes(p))};
+  let h;
+  if(aba==="despensa"){
+    const l=ingredientes.filter(i=>bate(i.nome+" "+textoIng(i)));
+    const li=i=>linha(chaveIng(i.nome),i.nome,preco(i.preco));
+    h=grupo("De feira e empório",l.filter(i=>i.tipo==="comum"&&i.preco).map(li))+grupo("De caça e coleta",l.filter(i=>i.tipo==="comum"&&!i.preco).map(li))+grupo("Monstruosos",l.filter(i=>i.tipo!=="comum").map(li));
+  }else{
+    const l=receitas.filter(r=>(aba!=="marcadas"||marcadas.includes(r.id))&&bate([r.nome,r.capitulo,r.efeito,beneficio(r),...r.ingredientes.map(i=>i.nome)].join(" ")));
+    h=CAPITULOS.map(c=>grupo(c,l.filter(r=>r.capitulo===c).map(r=>linha(r.id,r.nome,preco(r.preco))))).join("");
+  }
+  $("lista").innerHTML=h||`<p class="nada">${aba==="marcadas"&&!marcadas.length?"Nenhuma página marcada. Abra uma receita e toque em “Marcar página”.":"Nada no livro com essa busca. Tente outro ingrediente ou efeito."}</p>`;
+}
+
+/* ---------- página da direita ---------- */
+const VOLTAR='<a class="voltar" href="#">← Sumário</a>';
+const abertura=()=>`<div class="folha"><span class="panela" aria-hidden="true"></span>
+  <h2>Como cozinhar</h2>
+  <p class="prosa" style="margin-top:12px">São ${receitas.length} pratos e bebidas. Escolha um no sumário ou busque pelo que tem na bolsa.</p>
+  <ol class="passos">
+   <li><b>Saiba a receita.</b> Quem é treinado em Ofício (cozinheiro) começa com 1 + Inteligência receitas. Aprender outra leva, em geral, 1 dia e T$&nbsp;100.</li>
+   <li><b>Junte os ingredientes.</b> Cada um ocupa 0,5 espaço.</li>
+   <li><b>Cozinhe por 1 hora</b> e teste Ofício (cozinheiro) contra a CD do prato. Se passar, a comida dá para o grupo inteiro, cerca de 5 pessoas.</li>
+   <li><b>Coma na hora.</b> O efeito dura 1 dia, e só vale um bônus de comida por dia.</li>
+  </ol>
+  <h3>Bebidas</h3>
+  <p class="prosa">Fazer uma bebida pede Ofício (cozinheiro) CD 20 e 1 dia. O benefício também dura 1 dia, mas soma com o da comida e o de outras bebidas.</p>
+  <p class="prosa">Se tiver álcool, quem bebe testa Fortitude contra a CD da bebida, +5 por dose extra no dia. Falhou uma vez, fica embriagado; de novo, bebum; na terceira, inconsciente.</p>
+  <p class="total">Regras de Heróis de Arton, p. 237 e 305. Cada receita traz a própria fonte; se o texto dela disser outra coisa, vale o texto.</p></div>`;
+function folhaReceita(r){
+  const ings=r.ingredientes.map(i=>({...i,g:ingPorChave[chaveIng(i.nome)]})),custo=ings.every(i=>i.g?.preco)?ings.reduce((s,i)=>s+i.g.preco*i.qtd,0):0;
+  const txt=prosa(r),vic=vicio(r),ordem=CAPITULOS.flatMap(c=>receitas.filter(x=>x.capitulo===c)),n=ordem.indexOf(r),ant=ordem[n-1],prox=ordem[n+1];
+  const teste=r.cd?`${esc(r.cdTeste||"Ofício (cozinheiro)")}, CD ${r.cd}`:"";
+  const dados=[teste&&["Teste",teste],r.preco&&["Preço pronto",preco(r.preco)+(r.capitulo==="Bebidas"?" a dose":" a porção")],["Fonte",esc(r.fonte)]].filter(Boolean);
+  return `<div class="folha">${VOLTAR}<p class="capitulo">${esc(r.capitulo)}</p><h2>${esc(r.nome)}</h2>
+   <div class="acoes"><button class="marcar" type="button" data-marcar="${r.id}" aria-pressed="${marcadas.includes(r.id)}">${marcadas.includes(r.id)?"Desmarcar página":"Marcar página"}</button></div>
+   <p class="beneficio">${esc(beneficio(r))}</p>
+   ${txt?`<p class="prosa">${esc(txt[0].toUpperCase()+txt.slice(1))}</p>`:""}
+   ${vic?`<h3>Vício do Castelo do Sabor</h3><p class="prosa">${esc(vic[0].toUpperCase()+vic.slice(1))}</p>`:""}
+   <h3>Ingredientes</h3>${ings.length?`<ul class="ings">${ings.map(i=>linha(chaveIng(i.nome),(i.qtd>1?i.qtd+" × ":"")+i.nome,i.g?.preco?preco(i.g.preco*i.qtd):"sem preço")).join("")}</ul>${custo?`<p class="total">Custo total: ${preco(custo)}</p>`:""}`:`<p class="prosa">A fonte não lista os ingredientes. Combine com o Mestre.</p>`}
+   <h3>${r.capitulo==="Bebidas"?"Para beber":"Para servir"}</h3><dl>${dados.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div>
+   <nav class="pe" aria-label="Virar página">${ant?`<a href="#${ant.id}">← ${esc(ant.nome)}</a>`:""}${prox?`<a href="#${prox.id}">${esc(prox.nome)} →</a>`:""}</nav>`;
+}
+function folhaIng(i){
+  const l=usam(i),t=textoIng(i);
+  return `<div class="folha">${VOLTAR}<p class="capitulo">Ingrediente${i.tipo==="monstruoso"?" monstruoso":""}</p><h2>${esc(i.nome)}</h2>
+   ${i.preco?`<p class="beneficio">${preco(i.preco)}</p>`:""}
+   <p class="prosa" style="margin-top:18px">${esc(t||"O livro não descreve este ingrediente. Ele só aparece na receita abaixo.")}</p>
+   <h3>Vai em</h3>${l.length?`<ul class="ings">${l.map(r=>linha(r.id,r.nome,preco(r.preco))).join("")}</ul>`:`<p class="prosa">Nenhuma receita do livro pede este ingrediente.</p>`}
+   ${i.fonte?`<h3>Fonte</h3><p class="prosa">${esc(i.fonte)}</p>`:""}</div>`;
+}
+let rolagem=0;
+function abrir(foco){
+  let id="";try{id=decodeURIComponent(location.hash.slice(1))}catch{}
+  const r=porId[id],i=ingPorChave[id],lia=$("livro").classList.contains("lendo"),lendo=!!(r||i);
+  if(!lia&&lendo)rolagem=scrollY;
+  $("pagina").innerHTML=r?folhaReceita(r):i?folhaIng(i):abertura();
+  $("livro").classList.toggle("lendo",lendo);
+  document.title=(r||i)?`${(r||i).nome} | Livro de receitas`:"Livro de receitas";
+  for(const a of $("lista").querySelectorAll(".linha"))a.getAttribute("href")==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  $("pagina").scrollTop=0;
+  if(matchMedia("(max-width:820px)").matches)scrollTo(0,lendo?0:rolagem);
+  else $("lista").querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});
+  if(foco&&lendo)$("pagina").focus({preventScroll:true});
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-aba]"),m=ev.target.closest("[data-marcar]");
+  if(b){aba=b.dataset.aba;for(const x of $("abas").children)x.setAttribute("aria-pressed",x===b);sumario();$("lista").scrollTop=0}
+  if(m){const id=m.dataset.marcar;marcadas=marcadas.includes(id)?marcadas.filter(x=>x!==id):[...marcadas,id];
+    try{localStorage.setItem(CHAVE,JSON.stringify(marcadas))}catch{}
+    const on=marcadas.includes(id);m.setAttribute("aria-pressed",on);m.textContent=on?"Desmarcar página":"Marcar página";sumario()}
+});
+$("busca").addEventListener("input",()=>{sumario();$("lista").scrollTop=0});
+addEventListener("hashchange",()=>abrir(true));
+fetch("data/cozinha/receitas.json").then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  const az=(a,b)=>a.nome.localeCompare(b.nome,"pt");
+  receitas=d.receitas.sort(az);ingredientes=d.ingredientes.sort(az);
+  for(const r of receitas)porId[r.id]=r;for(const i of ingredientes)ingPorChave[chaveIng(i.nome)]=i;
+  sumario();abrir();
+}).catch(()=>{$("lista").innerHTML='<p class="nada">O livro não abriu. Confira a internet e recarregue a página.</p>'});
+}
+</script>
+<script src="portal-link.js"></script>
+<script src="som.js"></script>
+<script src="tema-mundo.js"></script>
+</body>
+</html>

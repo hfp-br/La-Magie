@@ -12,7 +12,7 @@
    "nome": "Avelã de Norba",
    "tipo": "comum",
    "preco": 40,
-   "descricao": "Um tipo específico de avelã, que apenas os esquilos de Norba (nas Repúblicas Livres de Sambúrdia) conseguem encontrar. Regras Opcionais 305 Carne. De ovelha, gado ou trobo. Um alimento caro, pois esses animais são criados primariamente para outros usos — respectivamente, lã, leite e tração. Ingrediente de culinária avançada (insumo de ótima qualidade, necessário para pratos especiais). Ocupa 0,5 espaço.",
+   "descricao": "Um tipo específico de avelã, que apenas os esquilos de Norba (nas Repúblicas Livres de Sambúrdia) conseguem encontrar. Ingrediente de culinária avançada (insumo de ótima qualidade, necessário para pratos especiais). Ocupa 0,5 espaço.",
    "fonte": "Heróis de Arton"
   },
   {
@@ -327,7 +327,8 @@
      "formato": "Redução de dano {n}",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "algravia",
@@ -353,7 +354,9 @@
      "grupo": "perícias de Carisma",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "alqui-fruta",
@@ -370,7 +373,8 @@
      "type": "movement",
      "bonus": 3
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "assado-de-carnes",
@@ -401,7 +405,8 @@
      "formato": "+{n} em rolagens de dano corpo a corpo",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "assado-deheoni",
@@ -427,7 +432,8 @@
      "type": "nota",
      "formato": "Até o fim do dia, pode rolar de novo um teste recém-feito (exceto ataque) e fica com o segundo resultado"
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "baba-de-troll",
@@ -445,7 +451,8 @@
      "dado": "1d4",
      "texto": "em um teste à sua escolha até o fim do dia"
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "baga-celeste-cozida",
@@ -464,7 +471,8 @@
      "texto": "de redução em todo dano de queda",
      "semSinal": true
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "balinhas",
@@ -491,7 +499,8 @@
      "formato": "+{n} em rolagens de dano de magias",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "banquete-de-canceronte",
@@ -515,7 +524,8 @@
      "texto": "dados de auxílio",
      "semSinal": true
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "banquete-dos-herois",
@@ -546,18 +556,28 @@
      "formato": "+{n} em um atributo à sua escolha",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "barba-queimada",
    "nome": "Barba queimada",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "Forte e amarga, esta cerveja próximas não serão mais ativadas como ação livre). anã fortalece o corpo e o espírito. Fornece redução de Sistema de Refrigeração.",
-   "descricao": "Forte e amarga, esta cerveja próximas não serão mais ativadas como ação livre). anã fortalece o corpo e o espírito. Fornece redução de Sistema de Refrigeração.",
+   "efeito": "Fornece redução de dano 2.",
+   "descricao": "Forte e amarga, esta cerveja anã fortalece o corpo e o espírito. Fornece redução de dano 2. CD 20.",
    "ingredientes": [],
-   "cd": null,
-   "preco": 45
+   "cd": 20,
+   "preco": 45,
+   "mecanica": [
+    {
+     "type": "nota",
+     "formato": "Redução de dano {n}",
+     "bonus": 2
+    }
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "basilisco-assado",
@@ -584,7 +604,8 @@
      "type": "nota",
      "formato": "PV recuperados além do máximo viram PV temporários"
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "batata-do-castelo",
@@ -602,7 +623,8 @@
      "dado": "1d4",
      "texto": "em um único teste"
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "batata-valkariana",
@@ -629,7 +651,8 @@
      "dado": "1d6",
      "texto": "em um único teste à sua escolha neste dia"
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "batatas-grelhadas",
@@ -647,7 +670,8 @@
      "skill": "Ofício",
      "bonus": 4
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "biscoito-de-cafe",
@@ -670,7 +694,8 @@
      "skill": "Percepção",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "bolo-de-linhaca",
@@ -693,7 +718,8 @@
      "skill": "Iniciativa",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "bolo-de-cenoura",
@@ -724,7 +750,8 @@
      "skill": "Percepção",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "bolo-do-panteao",
@@ -759,7 +786,8 @@
      "formato": "O custo da habilidade escolhida diminui em {n} PM (mínimo 1)",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "buque-de-thantalla",
@@ -786,7 +814,8 @@
      "formato": "Efeitos que recuperam seus PM recuperam {n} PM a mais",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "cafe-da-manha-do-fazendeiro",
@@ -813,7 +842,8 @@
      "type": "pvTemp",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "cerveja-barbas-de-heredrimm",
@@ -831,7 +861,8 @@
      "dado": "1d6",
      "texto": "em um teste à sua escolha até o fim do dia"
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "cerveja-beluhga-no-caneco",
@@ -849,7 +880,8 @@
      "formato": "Redução de fogo {n}",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "cerveja-rangedente",
@@ -867,17 +899,18 @@
      "skill": "Fortitude",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "cerveja-deheoni",
    "nome": "Cerveja deheoni",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "Fornece +1 em testes de resisque dissipam calor por sua correnteza interna.",
-   "descricao": "A bebida mais comum nas componentes da engenhoca e tubos cheios d’água, tavernas do Reinado. Fornece +1 em testes de resisque dissipam calor por sua correnteza interna. Uma tência.",
+   "efeito": "Fornece +1 em testes de resistência.",
+   "descricao": "A bebida mais comum nas tavernas do Reinado. Fornece +1 em testes de resistência. CD 15.",
    "ingredientes": [],
-   "cd": null,
+   "cd": 15,
    "preco": 15,
    "mecanica": [
     {
@@ -890,7 +923,9 @@
      "grupo": "testes de resistência",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "cerveja-do-escavador",
@@ -912,7 +947,8 @@
      "type": "movement",
      "bonus": -3
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "cerveja-agua-de-sangue",
@@ -930,7 +966,8 @@
      "skill": "Vontade",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "cestinha-uivante",
@@ -938,7 +975,7 @@
    "tipo": "prato",
    "fonte": "Jornada Heroica",
    "efeito": "+2 PM temporários",
-   "descricao": "Outra criação do Castelo do Sabor. um creme gelado e muito doce, servido em uma cesta comestível. Não pergunte como o restaurante mantém a substância gelada, você não quer saber. Muitos valkarianos que já provaram a Cestinha Uivante dizem que é a melhor coisa que já experimentaram. Concede 2 PM extras. Benefício: +2 PM temporários. Vício do Castelo do Sabor: quem come no Castelo do Sabor mais de três vezes (três refeições diferentes) sofre –2 PM; cada dia sem comer lá impõe mais –2 PM. Só se livra do vício ao chegar a 0 PM pelas penalidades e receber a magia Purificação.",
+   "descricao": "Outra criação do Castelo do Sabor: um creme gelado e muito doce, servido em uma cesta comestível. Não pergunte como o restaurante mantém a substância gelada, você não quer saber. Muitos valkarianos que já provaram a Cestinha Uivante dizem que é a melhor coisa que já experimentaram. Concede 2 PM extras. Benefício: +2 PM temporários. Vício do Castelo do Sabor: quem come no Castelo do Sabor mais de três vezes (três refeições diferentes) sofre –2 PM; cada dia sem comer lá impõe mais –2 PM. Só se livra do vício ao chegar a 0 PM pelas penalidades e receber a magia Purificação.",
    "ingredientes": [],
    "cd": null,
    "preco": 0,
@@ -947,7 +984,8 @@
      "type": "pmTemp",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "coc-au-triz",
@@ -970,7 +1008,8 @@
      "formato": "O custo de uma habilidade diminui em {n} PM",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "coxa-de-trobo-assada",
@@ -998,18 +1037,27 @@
      "dados": "1d6",
      "recurso": "PV"
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "cozido-de-pimenta",
    "nome": "Cozido de pimenta",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "Um prato forte, capaz no limite de itens vestidos). Contudo, ela modifica de trazer lágrimas aos olhos do mais resistente dos drasticamente o item de vestuário. Qualquer um que comensais.",
-   "descricao": "Um prato forte, capaz no limite de itens vestidos). Contudo, ela modifica de trazer lágrimas aos olhos do mais resistente dos drasticamente o item de vestuário. Qualquer um que comensais.",
+   "efeito": "Fornece +1 em Fortitude (cumulativo com bônus de outros itens).",
+   "descricao": "Um prato forte, capaz de trazer lágrimas aos olhos do mais resistente dos comensais. Fornece +1 em Fortitude (cumulativo com bônus de outros itens).",
    "ingredientes": [],
    "cd": null,
-   "preco": 10
+   "preco": 10,
+   "mecanica": [
+    {
+     "type": "skill",
+     "skill": "Fortitude",
+     "bonus": 1
+    }
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "cozido-de-serpe",
@@ -1063,7 +1111,8 @@
      "grupo": "todas as perícias",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "destilado-limpa-ventas",
@@ -1081,7 +1130,8 @@
      "formato": "Redução de frio {n}",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "destilado-tuku-tu",
@@ -1099,7 +1149,8 @@
      "skill": "Reflexos",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "dilinio",
@@ -1117,7 +1168,9 @@
      "formato": "Seu limite de gasto de PM aumenta em {n}",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "doppelganger",
@@ -1125,7 +1178,7 @@
    "tipo": "prato",
    "fonte": "Jornada Heroica",
    "efeito": "Redução de dano 1",
-   "descricao": "Um sanduiche com dois pedaços de carne de procedência duvidosa (que recebe nome por ser \"duplo\"), além de cebola, algace e o Molho do Castelo. A sensação de estar empanturrado concede RD 1 por dia. Benefício: Redução de dano 1. Vício do Castelo do Sabor: quem come no Castelo do Sabor mais de três vezes (três refeições diferentes) sofre –2 PM; cada dia sem comer lá impõe mais –2 PM. Só se livra do vício ao chegar a 0 PM pelas penalidades e receber a magia Purificação.",
+   "descricao": "Um sanduíche com dois pedaços de carne de procedência duvidosa (que recebe nome por ser \"duplo\"), além de cebola, alface e o Molho do Castelo. A sensação de estar empanturrado concede RD 1 por dia. Benefício: Redução de dano 1. Vício do Castelo do Sabor: quem come no Castelo do Sabor mais de três vezes (três refeições diferentes) sofre –2 PM; cada dia sem comer lá impõe mais –2 PM. Só se livra do vício ao chegar a 0 PM pelas penalidades e receber a magia Purificação.",
    "ingredientes": [],
    "cd": null,
    "preco": 0,
@@ -1135,7 +1188,8 @@
      "formato": "Redução de dano {n}",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "ensopado-de-coelho-e-caneca-de-cerveja",
@@ -1153,7 +1207,8 @@
      "formato": "+{n} em um teste à escolha, até o fim da aventura",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "ensopado-de-rabo-de-lagarto-e-olho-de-sapo",
@@ -1171,7 +1226,8 @@
      "dcBonus": 1,
      "obs": "magias arcanas"
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "ensopado-reforcado",
@@ -1200,8 +1256,13 @@
     {
      "type": "pvTemp",
      "bonus": 20
+    },
+    {
+     "type": "movement",
+     "bonus": -1.5
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "estrogonofe",
@@ -1232,7 +1293,8 @@
      "skill": "Vontade",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "fruto-da-espada-mae",
@@ -1259,7 +1321,8 @@
      "type": "nota",
      "formato": "Remove todas as condições negativas, doenças e venenos"
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "futomaki",
@@ -1286,7 +1349,8 @@
      "skill": "Diplomacia",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Peixes e frutos do mar"
   },
   {
    "id": "gorad-quente",
@@ -1312,7 +1376,8 @@
      "type": "pmTemp",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "gorlogg-ensopado",
@@ -1335,7 +1400,8 @@
      "formato": "Recuperação de PV e PM +{n} por nível",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "gorvela",
@@ -1361,18 +1427,28 @@
      "type": "pmTemp",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "grogue-negro",
    "nome": "Grogue negro",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "Rum misturado com especiapenalidade de –5 no teste). rias. Seu nome não vem de sua coloração (a bebida tem um tom dourado claro), mas de sua origem — a Consumir uma bebida leva alguns receita foi criada por piratas do Co",
-   "descricao": "Rum misturado com especiapenalidade de –5 no teste). rias. Seu nome não vem de sua coloração (a bebida tem um tom dourado claro), mas de sua origem — a Consumir uma bebida leva alguns receita foi criada por piratas do Conclave, que atuam minutos — embora seja possível tomar no Mar Negro.",
+   "efeito": "Quando você usa Audácia, o bônus fornecido pelo poder aumenta em +1.",
+   "descricao": "Rum misturado com especiarias. Seu nome não vem de sua coloração (a bebida tem um tom dourado claro), mas de sua origem — a receita foi criada por piratas do Conclave, que atuam no Mar Negro. Quando você usa Audácia, o bônus fornecido pelo poder aumenta em +1. CD 15.",
    "ingredientes": [],
-   "cd": null,
-   "preco": 15
+   "cd": 15,
+   "preco": 15,
+   "mecanica": [
+    {
+     "type": "nota",
+     "formato": "O bônus do poder Audácia aumenta em +{n}",
+     "bonus": 1
+    }
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "grogue-rubro",
@@ -1389,7 +1465,9 @@
      "type": "nota",
      "formato": "Você pode usar Audácia em testes de ataque"
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "hidromel-artusiano",
@@ -1407,7 +1485,8 @@
      "formato": "+{n} em testes de ataque corpo a corpo",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "hidromel-uivante",
@@ -1425,7 +1504,9 @@
      "formato": "+{n} em rolagens de dano corpo a corpo",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "javali-do-bosque-enevoado",
@@ -1455,7 +1536,8 @@
      "type": "ac",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "laghman",
@@ -1483,7 +1565,8 @@
      "formato": "+{n} PV",
      "bonus": 4
     }
-   ]
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "licor-bafo-de-elfa",
@@ -1501,7 +1584,8 @@
      "skill": "Misticismo",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "licor-de-lagrima",
@@ -1519,18 +1603,21 @@
      "skill": "Vontade",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "licor-de-tinta-de-kraken-com-algas",
    "nome": "Licor de Tinta de Kraken com Algas",
    "tipo": "bebida",
    "fonte": "Jornada Heroica",
-   "efeito": "Um personagem que beba o licor deve rolar 1d6:",
-   "descricao": "Um teste de Misticismo ou Ofício (alquimia) contra CD 20 indica que a bebida possui propriedades mágicas, mas não qual é o efeito dela. Um personagem que beba o licor deve rolar 1d6:",
+   "efeito": "Role 1d6 para saber o efeito (a tabela está em Jornada Heroica).",
+   "descricao": "Um teste de Misticismo ou Ofício (alquimia) contra CD 20 indica que a bebida possui propriedades mágicas, mas não qual é o efeito dela. Um personagem que beba o licor deve rolar 1d6 e consultar a tabela em Jornada Heroica.",
    "ingredientes": [],
    "cd": 20,
-   "preco": 0
+   "preco": 0,
+   "capitulo": "Bebidas",
+   "cdTeste": "Misticismo ou Ofício (alquimia), para identificar"
   },
   {
    "id": "licor-feerico",
@@ -1548,7 +1635,9 @@
      "formato": "O custo para ativar a habilidade diminui em {n} PM",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "macarrao-de-yuvalin",
@@ -1578,7 +1667,8 @@
      "type": "pvTemp",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "macarrao-de-caravana",
@@ -1609,33 +1699,35 @@
      "formato": "+{n} em Fortitude contra marcha forçada e nos testes da jornada pelos ermos",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "manjar-de-sombras",
    "nome": "Manjar de sombras",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "Fornece +1d4 em um teste a sua escolha até o fim do dia.",
-   "descricao": "A origem da receita original deste prato se perdeu, mas sua essência se manteve inalterada. Consiste em um manjar com ingredientes cultivados em terras próximas de cemitérios, que protege o corpo contra energias sombrias. Você ignora os próximos 10 pontos de dano de trevas que sofrer. Bebidas Baba de Troll. Uma bebida sem álcool, à base de leite, castanhas, nozes e mel. Fornece +1d4 em um teste a sua escolha até o fim do dia. Não é alcoólica e não exige teste de Fortitude.",
+   "efeito": "Você ignora os próximos 10 pontos de dano de trevas que sofrer.",
+   "descricao": "A origem da receita original deste prato se perdeu, mas sua essência se manteve inalterada. Consiste em um manjar com ingredientes cultivados em terras próximas de cemitérios, que protege o corpo contra energias sombrias. Você ignora os próximos 10 pontos de dano de trevas que sofrer.",
    "ingredientes": [],
    "cd": null,
    "preco": 20,
    "mecanica": [
     {
-     "type": "dado",
-     "dado": "1d4",
-     "texto": "em um teste à sua escolha até o fim do dia"
+     "type": "nota",
+     "formato": "Ignora os próximos {n} pontos de dano de trevas",
+     "bonus": 10
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "manjar-dos-titas",
    "nome": "Manjar dos titãs",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "Pão de trigo fermentado com leveduras alquimicamente tratadas, recheado com pasta de nozes e queijo de leite de urso-coruja. Este prato robusto deixa qualquer um ousado e. Receita (culinária avançada, Heróis de Arton p. ",
-   "descricao": "Pão de trigo fermentado com leveduras alquimicamente tratadas, recheado com pasta de nozes e queijo de leite de urso-coruja. Este prato robusto deixa qualquer um ousado e. Receita (culinária avançada, Heróis de Arton p. 306): avelã de Norba, farinha, ovo de monstro (ingredientes T$ 91); Ofício (cozinheiro) CD 30; ao cozinhar, serve o grupo inteiro.",
+   "efeito": "Você recebe +1d4 em testes de perícias físicas.",
+   "descricao": "Pão de trigo fermentado com leveduras alquimicamente tratadas, recheado com pasta de nozes e queijo de leite de urso-coruja. Este prato robusto deixa qualquer um ousado. Você recebe +1d4 em testes de perícias físicas. Receita (culinária avançada, Heróis de Arton p. 306): avelã de Norba, farinha, ovo de monstro (ingredientes T$ 91); Ofício (cozinheiro) CD 30; ao cozinhar, serve o grupo inteiro.",
    "ingredientes": [
     {
      "nome": "Avelã de Norba",
@@ -1651,18 +1743,27 @@
     }
    ],
    "cd": 30,
-   "preco": 150
+   "preco": 150,
+   "mecanica": [
+    {
+     "type": "dado",
+     "dado": "1d4",
+     "texto": "em testes de perícias físicas"
+    }
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "misturadinho-dos-deuses",
    "nome": "Misturadinho dos Deuses",
    "tipo": "prato",
    "fonte": "Jornada Heroica",
-   "efeito": "Prato exclusivo feito com insumos fornecidos pelos heróis. Cada porção pode ter até três acompanhamentos diferentes, exigindo um ingrediente ou um mantimento por acompanhamento. Os efeitos dos acompanhamentos são cumulat",
+   "efeito": "Até três acompanhamentos por porção; os efeitos deles se somam e contam como um único bônus de alimentação.",
    "descricao": "Prato exclusivo feito com insumos fornecidos pelos heróis. Cada porção pode ter até três acompanhamentos diferentes, exigindo um ingrediente ou um mantimento por acompanhamento. Os efeitos dos acompanhamentos são cumulativos e contam como um único bônus de alimentação.",
    "ingredientes": [],
    "cd": null,
-   "preco": 50
+   "preco": 50,
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "omelete-de-basilisco-e-mandragora",
@@ -1689,7 +1790,8 @@
      "formato": "Resistência a veneno +{n}",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "omelete-monstruosa",
@@ -1724,7 +1826,8 @@
      "grupo": "perícias de Sabedoria",
      "bonus": -2
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "ovo-de-monstro-frito",
@@ -1750,7 +1853,8 @@
      "type": "pvTemp",
      "bonus": 10
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "panelada-de-escorpiao-enorme-e-cogumelo-andante",
@@ -1777,7 +1881,8 @@
      "formato": "Na próxima noite de sono, recuperação de PV e PM +{n} por nível",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "pavao-celestial",
@@ -1808,7 +1913,8 @@
      "dado": "1d4",
      "texto": "em perícias de Inteligência, Sabedoria e Carisma"
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "peixe-empanado",
@@ -1836,7 +1942,8 @@
      "skill": "Vontade",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Peixes e frutos do mar"
   },
   {
    "id": "pizza",
@@ -1872,7 +1979,8 @@
      "grupo": "testes de resistência",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "porco-deheoni",
@@ -1903,7 +2011,8 @@
      "formato": "+{n} em testes de ataque corpo a corpo",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "prato-do-aventureiro",
@@ -1930,7 +2039,8 @@
      "formato": "Na próxima noite de sono, recuperação de PV +{n} por nível",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "pao-de-bacon",
@@ -1952,7 +2062,8 @@
      "formato": "+{n} de dano em acertos críticos",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "pao-de-queijo",
@@ -1979,7 +2090,8 @@
      "skill": "Fortitude",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Massas e pães"
   },
   {
    "id": "queijo-da-torre",
@@ -2006,7 +2118,8 @@
      "type": "nota",
      "formato": "Rende 10 porções"
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "refeicao-completa-de-armadura-animada",
@@ -2028,7 +2141,8 @@
      "type": "nota",
      "formato": "Escolha dois: +1 em Defesa; +1 em Atletismo e Reflexos; 5 PV temporários; ou 2 PM temporários"
     }
-   ]
+   ],
+   "capitulo": "Carnes e assados"
   },
   {
    "id": "rubromel",
@@ -2046,7 +2160,8 @@
      "formato": "+{n} na recuperação de PV e PM (Lefou)",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "salada-de-salistick",
@@ -2076,7 +2191,8 @@
      "type": "movement",
      "bonus": 1.5
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "salada-de-gengibre",
@@ -2103,7 +2219,8 @@
      "type": "pmTemp",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "salada-imperial",
@@ -2134,7 +2251,8 @@
      "skill": "Iniciativa",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "salada-elfica",
@@ -2165,7 +2283,8 @@
      "formato": "+{n} em testes de ataque à distância",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "sashimi",
@@ -2192,7 +2311,8 @@
      "formato": "+{n} em rolagens de dano à distância",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Peixes e frutos do mar"
   },
   {
    "id": "sashimi-de-kraken",
@@ -2219,7 +2339,8 @@
      "type": "pmTemp",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Peixes e frutos do mar"
   },
   {
    "id": "sidra-ahleniense",
@@ -2245,7 +2366,9 @@
      "grupo": "perícias de Carisma",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "sidra-de-zibrene",
@@ -2271,7 +2394,8 @@
      "grupo": "perícias de Carisma",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "sopa-leblanc",
@@ -2289,7 +2413,8 @@
      "formato": "+{n} em um atributo à sua escolha por um dia",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "sopa-sombria",
@@ -2304,14 +2429,15 @@
      "qtd": 1
     }
    ],
-   "cd": 20,
+   "cd": 25,
    "preco": 0,
    "mecanica": [
     {
      "type": "nota",
      "formato": "Causa 4d12 de dano de veneno ou 4d6 de dano de trevas (mortos-vivos podem consumir)"
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "sopa-de-cebola-assada",
@@ -2329,7 +2455,8 @@
      "skill": "Ofício",
      "bonus": 3
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "sopa-de-cogumelos",
@@ -2360,7 +2487,8 @@
      "skill": "Misticismo",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "sopa-de-peixe",
@@ -2387,7 +2515,8 @@
      "formato": "Na próxima noite de sono, recuperação de PM +{n} por nível",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Sopas e cozidos"
   },
   {
    "id": "sorvete",
@@ -2413,7 +2542,8 @@
      "type": "pmTemp",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "tako-yaki",
@@ -2440,7 +2570,8 @@
      "formato": "+{n} de dano em acertos críticos",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Peixes e frutos do mar"
   },
   {
    "id": "tempura-de-mandragora-e-morcego-atroz",
@@ -2472,7 +2603,8 @@
      "skill": "Vontade",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Saladas, ovos e petiscos"
   },
   {
    "id": "torta-de-planta-devoradora-de-homens",
@@ -2503,7 +2635,8 @@
      "grupo": "perícias de Sabedoria",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "torta-de-maca",
@@ -2530,7 +2663,8 @@
      "formato": "Resistência a veneno +{n}",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "torta-de-nozes",
@@ -2552,7 +2686,8 @@
      "type": "pmTemp",
      "bonus": 5
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "treckodimm",
@@ -2579,7 +2714,8 @@
      "formato": "+{n} em resistência a cansaço",
      "bonus": 2
     }
-   ]
+   ],
+   "capitulo": "Doces e frutas"
   },
   {
    "id": "vinho-pruss",
@@ -2596,7 +2732,9 @@
      "type": "pmTemp",
      "bonus": 3
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   },
   {
    "id": "vinho-da-floresta-alta",
@@ -2613,15 +2751,16 @@
      "type": "spell",
      "dcBonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas"
   },
   {
    "id": "vinho-elfico",
    "nome": "Vinho élfico",
    "tipo": "prato",
    "fonte": "Heróis de Arton",
-   "efeito": "De sabor complexo, aguça a prejudiciais de itens ingeríveis (como mente, fornecendo +1 na CD para resistir a suas pelo poder Vida Rústica) pode abrir mão habilidades.",
-   "descricao": "De sabor complexo, aguça a prejudiciais de itens ingeríveis (como mente, fornecendo +1 na CD para resistir a suas pelo poder Vida Rústica) pode abrir mão habilidades. CD 20. dessa imunidade ao beber para receber os benefícios da bebida.",
+   "efeito": "Fornece +1 na CD para resistir a suas habilidades.",
+   "descricao": "De sabor complexo, aguça a mente, fornecendo +1 na CD para resistir a suas habilidades. CD 20.",
    "ingredientes": [],
    "cd": 20,
    "preco": 90,
@@ -2631,7 +2770,9 @@
      "formato": "+{n} na CD para resistir às suas habilidades",
      "bonus": 1
     }
-   ]
+   ],
+   "capitulo": "Bebidas",
+   "cdTeste": "Fortitude"
   }
  ]
 }
