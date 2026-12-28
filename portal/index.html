@@ -211,8 +211,7 @@ const GRUPOS=[
  {id:"mundo",titulo:"Malkharya",cor:"var(--lm-mundo)",itens:[
   {id:"mapa",icon:"mapa",title:"Mapa",desc:"Continentes, reinos e cidades",url:raiz+"mapa.html"},
   {id:"compendio",icon:"livro",title:"Compêndio",desc:"Itens, equipamentos e a loja",url:raiz+"compendio_pack/compendio.html"},
-  {id:"codice",icon:"codice",title:"Códice",desc:"As condições e seus efeitos",url:raiz+"condicoes.html"},
-  {id:"receitas",icon:"comida",title:"Livro de receitas",desc:"Pratos, bebidas e seus ingredientes",url:raiz+"receitas.html"}]},
+  {id:"codice",icon:"codice",title:"Códice",desc:"As condições e seus efeitos",url:raiz+"condicoes.html"}]},
  {id:"cronicas",titulo:"Crônicas",cor:"var(--lm-cronicas)",itens:[
   {id:"tl-mestre",icon:"timeline",title:"Timeline da campanha",desc:"A história e os acontecimentos",url:raiz+"Timeline.html"},
   {id:"tl-individual",icon:"vela",title:"Timelines individuais",desc:"A história de cada personagem",url:raiz+"Timeline%20Individual.html"},
@@ -232,7 +231,8 @@ const MESTRE=[
  {id:"g-combate",icon:"combate",title:"Gerenciador de Combate",desc:"Equipes, iniciativa e treino",url:raiz+"combate.html"},
  {id:"g-equipes",icon:"equipes",title:"Equipes da Guilda",desc:"Quem faz parte de cada equipe",url:raiz+"gerenciador_equipes.html"},
  {id:"g-maestria",icon:"maestria",title:"Maestria",desc:"PV, PM e Iluminação de cada um",url:raiz+"gerenciador_maestria.html"},
- {id:"g-condicoes",icon:"codice",title:"Gerenciador de Condições",desc:"Aprovar e liberar condições",url:raiz+"gerenciador_condicoes.html"}
+ {id:"g-condicoes",icon:"codice",title:"Gerenciador de Condições",desc:"Aprovar e liberar condições",url:raiz+"gerenciador_condicoes.html"},
+ {id:"receitas",icon:"comida",title:"Livro de receitas",desc:"Pratos, bebidas e seus ingredientes",url:raiz+"receitas.html"}
 ];
 const TODOS={};GRUPOS.forEach(g=>g.itens.forEach(i=>TODOS[i.id]=i));MESTRE.forEach(i=>TODOS[i.id]=i);
 let ehMestre=false,ehDono=false;
